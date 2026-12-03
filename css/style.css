@@ -260,3 +260,18 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
   .hero h1 { font-size: 21px; }
   .wrap { padding: 0 12px; }
 }
+
+/* Pencere (sözleşme) */
+.modal-bg { position: fixed; inset: 0; z-index: 90; background: rgba(5, 7, 12, .62); backdrop-filter: blur(4px); display: grid; place-items: center; padding: 16px; animation: fade .15s; }
+.modal { width: min(640px, 100%); max-height: min(80vh, 720px); display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; animation: pop .18s; }
+.modal-b { padding: 6px 22px 10px; overflow-y: auto; }
+.modal-b h3 { font-size: 15px; margin: 16px 0 4px; color: var(--acc); }
+.modal-b p { margin: 0 0 8px; color: var(--tx2); }
+.modal-f { padding: 12px 18px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; }
+.consent { gap: 8px; margin-bottom: 14px; align-items: flex-start; flex-wrap: nowrap; line-height: 1.5; }
+.consent input { margin-top: 3px; accent-color: var(--acc); }
+.linkish { background: none; border: 0; padding: 0; color: var(--acc); font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Profil resmi düzenleme */
+.av-edit { display: flex; gap: 18px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }
+.av-edit .hint { margin: 8px 0 0; }

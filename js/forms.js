@@ -1,8 +1,8 @@
 // Etkileşim sayfaları: konu açma, giriş/kayıt, profil, canlı sohbet
 import { api } from './api.js';
 import { SITE } from './config.js';
-import { esc, format, ago, num, avatar, userLink, ROLE_LABEL, toast, errMsg, safeUrl, $ } from './util.js';
-import { editorHtml, bindEditor, topicRow } from './views.js';
+import { esc, format, ago, num, avatar, userLink, ROLE_LABEL, toast, errMsg, safeUrl, modal, compressImage, $ } from './util.js';
+import { editorHtml, bindEditor, topicRow, RULES_HTML, PRIVACY_HTML } from './views.js';
 
 const needLogin = (el) => {
   el.innerHTML = `<div class="card auth-box"><div class="card-b empty">Bu sayfa için giriş yapmalısın.<br><br>
@@ -97,10 +97,15 @@ export function register(el, { go }) {
     <div class="field"><label>Kullanıcı adı</label><input id="rUser" required pattern="[A-Za-z0-9_.\\-]{3,24}" title="3-24 karakter: harf, rakam, _ . -" autocomplete="username"><span class="hint">3-24 karakter; harf, rakam, _ . -</span></div>
     <div class="field"><label>E-posta</label><input id="rEmail" type="email" required autocomplete="email"></div>
     <div class="field"><label>Şifre</label><input id="rPass" type="password" required minlength="8" autocomplete="new-password"><span class="hint">En az 8 karakter</span></div>
-    <label class="row sm" style="gap:8px;margin-bottom:14px"><input type="checkbox" required> <span><a href="#/rules" target="_blank">Forum kurallarını</a> okudum, kabul ediyorum.</span></label>
+    <label class="row sm consent"><input type="checkbox" required> <span><button type="button" class="linkish" data-doc="rules">Forum Kuralları</button>'nı ve <button type="button" class="linkish" data-doc="privacy">Gizlilik Politikası</button>'nı okudum, kabul ediyorum.</span></label>
     <button class="btn pri" style="width:100%" type="submit">Kayıt ol</button>
     <p class="sm" style="text-align:center;margin:14px 0 0"><a href="#/login">Zaten üye misin? <b>Giriş yap</b></a></p>
   </div></form>`;
+  el.querySelectorAll('[data-doc]').forEach((b) => b.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (b.dataset.doc === 'rules') modal('Forum Kuralları', RULES_HTML);
+    else modal('Gizlilik Politikası', PRIVACY_HTML);
+  }));
   $('#rf', el).addEventListener('submit', (e) => {
     e.preventDefault();
     busy(e.submitter, async () => {
@@ -132,15 +137,32 @@ export async function profile(el, { params, go }) {
   $('#ut', el).innerHTML = items.length ? items.map((t) => topicRow(t)).join('') : '<div class="empty">Henüz konu açmamış.</div>';
   $('#editProf', el)?.addEventListener('click', () => {
     $('#editBox', el).innerHTML = `<form class="card" id="pf"><div class="card-b">
-      <div class="grid2"><div class="field"><label>Cihazın</label><input id="pDev" maxlength="60" value="${esc(u.device || '')}" placeholder="Redmi Note 13 Pro"></div>
-      <div class="field"><label>Avatar URL (https)</label><input id="pAv" type="url" value="${esc(u.avatar_url || '')}" placeholder="https://…/avatar.jpg"></div></div>
+      <div class="av-edit"><span id="avPrev">${avatar(u, 88)}</span><div>
+        <label class="btn" for="avFile">📷 Profil resmi seç</label>
+        <input id="avFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+        ${u.avatar_url ? '<button type="button" class="btn ghost" id="avDel">Resmi kaldır</button>' : ''}
+        <p class="hint">JPG, PNG veya WebP. Otomatik olarak kare kırpılır ve 256×256 boyutuna sıkıştırılır.</p></div></div>
+      <div class="field"><label>Cihazın</label><input id="pDev" maxlength="60" value="${esc(u.device || '')}" placeholder="Redmi Note 13 Pro"></div>
       <div class="field"><label>Hakkında</label><textarea id="pBio" maxlength="300" style="min-height:80px">${esc(u.bio || '')}</textarea></div>
       <div class="row" style="justify-content:flex-end"><button class="btn pri">Kaydet</button></div></div></form>`;
+    let avatarBlob = null; let removeAvatar = false;
+    $('#avFile', el).addEventListener('change', async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      try {
+        avatarBlob = await compressImage(file); removeAvatar = false;
+        $('#avPrev', el).innerHTML = `<img class="av" style="--s:88px" src="${URL.createObjectURL(avatarBlob)}" alt="">`;
+        toast(`Resim hazır (${Math.max(1, Math.round(avatarBlob.size / 1024))} KB). Kaydet'e bas.`);
+      } catch (err) { toast(errMsg(err), 'err'); }
+    });
+    $('#avDel', el)?.addEventListener('click', () => { removeAvatar = true; avatarBlob = null; $('#avPrev', el).innerHTML = avatar({ username: u.username }, 88); });
     $('#pf', el).addEventListener('submit', (e) => {
       e.preventDefault();
       busy(e.submitter, async () => {
         try {
-          await api.updateProfile({ device: $('#pDev', el).value.trim(), avatar_url: safeUrl($('#pAv', el).value) || null, bio: $('#pBio', el).value.trim() });
+          const patch = { device: $('#pDev', el).value.trim(), bio: $('#pBio', el).value.trim() };
+          if (avatarBlob) patch.avatar_url = await api.uploadAvatar(avatarBlob);
+          else if (removeAvatar) patch.avatar_url = null;
+          await api.updateProfile(patch);
           toast('Profil güncellendi'); go(location.hash, true);
         } catch (err) { toast(errMsg(err), 'err'); }
       });

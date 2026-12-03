@@ -54,7 +54,8 @@ export const num = (n) => new Intl.NumberFormat('tr-TR', { notation: 'compact', 
 const COLORS = ['#ff6900', '#3b82f6', '#10b981', '#a855f7', '#ef4444', '#f59e0b', '#06b6d4', '#ec4899'];
 export function avatar(user, size = 40) {
   const name = user?.username || '?';
-  const url = safeUrl(user?.avatar_url || '');
+  const raw = user?.avatar_url || '';
+  const url = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(raw) ? raw : safeUrl(raw);
   if (url) return `<img class="av" style="--s:${size}px" src="${esc(url)}" alt="" loading="lazy">`;
   let h = 0;
   for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -83,6 +84,37 @@ export function errMsg(e) {
   if (/kilitli/i.test(m)) return 'Bu konu kilitli.';
   if (/rate limit/i.test(m)) return 'Çok hızlı işlem yaptın, biraz bekle.';
   return m;
+}
+
+/** Sayfa içi pencere (sözleşme vb.) */
+export function modal(title, html) {
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-bg';
+  wrap.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="card-h"><h2>${esc(title)}</h2><button class="icon-btn" data-close aria-label="Kapat">✕</button></div>
+    <div class="modal-b prose">${html}</div>
+    <div class="modal-f"><button class="btn pri" data-close>Anladım</button></div></div>`;
+  const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  wrap.addEventListener('click', (e) => { if (e.target === wrap || e.target.closest('[data-close]')) close(); });
+  document.addEventListener('keydown', onKey);
+  document.body.append(wrap);
+  wrap.querySelector('[data-close]').focus();
+}
+
+/** Resmi kare kırpıp küçültür ve WebP olarak sıkıştırır (≈ 15-40 KB) */
+export async function compressImage(file, size = 256, quality = 0.82) {
+  if (!/^image\//.test(file.type)) throw new Error('Lütfen bir resim dosyası seç.');
+  if (file.size > 10 * 1024 * 1024) throw new Error('Resim 10 MB\'tan küçük olmalı.');
+  const bmp = await createImageBitmap(file);
+  const side = Math.min(bmp.width, bmp.height);
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  canvas.getContext('2d').drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, size, size);
+  bmp.close();
+  const blob = await new Promise((r) => canvas.toBlob(r, 'image/webp', quality));
+  if (blob && blob.type === 'image/webp') return blob;
+  return new Promise((r) => canvas.toBlob(r, 'image/jpeg', quality));
 }
 
 export function debounce(fn, ms = 250) {

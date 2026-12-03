@@ -269,17 +269,24 @@ export async function members(el, { query }) {
 }
 
 // ---------- Sabit sayfalar ----------
+export const RULES_HTML = `
+  <h3>1. Saygı</h3><p>Hakaret, ayrımcılık, kışkırtma ve kişisel saldırı yasaktır. Tartışmalarda konuya odaklanın.</p>
+  <h3>2. Paylaşımlar</h3><p>Yalnızca ücretsiz ve yasal olarak dağıtılabilen içerikler paylaşılabilir. Ücretli ROM, lisans kırma, korsan yazılım veya başkalarına ait kişisel veri paylaşımı yasaktır. ROM paylaşırken cihaz, sürüm, değişiklik listesi ve kaynak belirtin.</p>
+  <h3>3. Doğru bölüm</h3><p>Konunu uygun bölümde aç; açmadan önce arama yap. Başlıklar açıklayıcı olmalı.</p>
+  <h3>4. Reklam ve spam</h3><p>İzinsiz reklam, tekrar eden mesajlar, kısaltılmış veya zararlı bağlantılar silinir; tekrarında hesap kapatılır.</p>
+  <h3>5. Sorumluluk</h3><p>Cihazına yaptığın işlemlerin sorumluluğu sana aittir. Flash öncesi mutlaka yedek al. Paylaşılan dosyaların sorumluluğu paylaşana aittir.</p>
+  <h3>6. Moderasyon</h3><p>Yöneticiler kurallara aykırı içerikleri uyarı vermeden düzenleyebilir, taşıyabilir veya silebilir.</p>`;
+
+export const PRIVACY_HTML = `
+  <p>Kayıt için yalnızca <b>e-posta adresin</b> ve seçtiğin <b>kullanıcı adı</b> saklanır. E-posta adresin diğer üyelere hiçbir zaman gösterilmez.</p>
+  <p>Mesajların, profil bilgilerin, profil resmin ve sohbet mesajların herkese açıktır.</p>
+  <p>Şifren şifrelenmiş olarak saklanır; biz dahil kimse göremez.</p>
+  <p>Site reklam veya takip aracı kullanmaz. Tarayıcı depolaması yalnızca oturumunu ve tema tercihini hatırlamak için kullanılır.</p>
+  <p>Hesabının ve verilerinin silinmesini istersen yöneticilere ulaşman yeterli.</p>`;
+
 export function rules(el) {
-  el.innerHTML = `<div class="card"><div class="card-b prose"><h1>Forum Kuralları</h1>
-    <h2>1. Saygı</h2><p>Hakaret, ayrımcılık, kışkırtma ve kişisel saldırı yasaktır.</p>
-    <h2>2. Paylaşımlar</h2><p>Yalnızca ücretsiz ve yasal olarak dağıtılabilen içerikler paylaşılabilir. Ücretli ROM, lisans kırma, korsan yazılım veya kişisel veri paylaşımı yasaktır. ROM paylaşırken cihaz, sürüm, değişiklik listesi ve kaynak belirtin.</p>
-    <h2>3. Doğru bölüm</h2><p>Konunu uygun bölümde aç; açmadan önce arama yap. Başlıklar açıklayıcı olmalı.</p>
-    <h2>4. Reklam ve spam</h2><p>İzinsiz reklam, tekrar eden mesajlar ve kısaltılmış/zararlı bağlantılar silinir.</p>
-    <h2>5. Sorumluluk</h2><p>Cihazına yaptığın işlemlerin sorumluluğu sana aittir. Flash öncesi mutlaka yedek al.</p></div></div>`;
+  el.innerHTML = `<div class="card"><div class="card-b prose"><h1>Forum Kuralları</h1>${RULES_HTML}</div></div>`;
 }
 export function privacy(el) {
-  el.innerHTML = `<div class="card"><div class="card-b prose"><h1>Gizlilik</h1>
-    <p>Kayıt için yalnızca e-posta adresin ve seçtiğin kullanıcı adı saklanır. E-posta adresin diğer üyelere gösterilmez.</p>
-    <p>Mesajların, profil bilgilerin ve sohbet mesajların herkese açıktır. Hesabını silmek için yöneticilere ulaşabilirsin.</p>
-    <p>Site çerez yerine tarayıcı depolamasını yalnızca oturumunu ve tema tercihini hatırlamak için kullanır; reklam veya takip aracı kullanılmaz.</p></div></div>`;
+  el.innerHTML = `<div class="card"><div class="card-b prose"><h1>Gizlilik Politikası</h1>${PRIVACY_HTML}</div></div>`;
 }

@@ -17,6 +17,7 @@ const range = (page) => [(page - 1) * PS, page * PS - 1];
 const likeSafe = (s) => String(s).replace(/[%_,()]/g, ' ').trim();
 
 let me = null;
+const authCbs = [];
 async function loadMe(user) {
   if (!user) { me = null; return null; }
   const { data } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
@@ -33,6 +34,7 @@ export const api = {
     return loadMe(data.session?.user);
   },
   onAuth(cb) {
+    authCbs.push(cb);
     sb.auth.onAuthStateChange(async (ev, session) => {
       if (ev === 'INITIAL_SESSION') return;
       cb(await loadMe(session?.user));
@@ -148,7 +150,16 @@ export const api = {
   },
   async updateProfile(patch) {
     me = await sb.from('profiles').update(patch).eq('id', me.id).select('*').single().then(ok);
+    authCbs.forEach((cb) => cb(me));
     return me;
+  },
+  /** Sıkıştırılmış profil resmini Storage'a yükler, herkese açık adresini döndürür */
+  async uploadAvatar(blob) {
+    const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
+    const path = `${me.id}/avatar.${ext}`;
+    const { error } = await sb.storage.from('avatars').upload(path, blob, { upsert: true, contentType: blob.type, cacheControl: '3600' });
+    if (error) throw error;
+    return `${sb.storage.from('avatars').getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
   },
   async members(page = 1) {
     const { data, count } = ok(await sb.from('profiles').select('*', { count: 'exact' })
