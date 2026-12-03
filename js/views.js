@@ -1,6 +1,7 @@
 // Okuma sayfaları: ana sayfa, forum, konu, ROM'lar, yeni mesajlar, arama, üyeler, sabit sayfalar
 import { api } from './api.js';
 import { SITE } from './config.js';
+import { userCard } from './profilecard.js';
 import { esc, format, ago, num, avatar, userLink, ROLE_LABEL, toast, errMsg, pager, safeUrl, $, $$ } from './util.js';
 
 const PS = SITE.pageSize;
@@ -91,10 +92,7 @@ function postHtml(p, t, idx, me) {
   const mine = me && p.author?.id === me.id;
   const canEdit = mine || isMod();
   return `<article class="post" id="p${p.id}" data-id="${p.id}">
-    <div class="p-user">${avatar(p.author, 64)}<div>${userLink(p.author)}</div>
-      <span class="role-pill ${esc(p.author?.role)}">${ROLE_LABEL[p.author?.role] || 'Üye'}</span>
-      <div class="meta">${p.author ? `Mesaj: ${num(p.author.post_count)}<br>Beğeni: ${num(p.author.like_count)}${p.author.device ? `<br>📱 ${esc(p.author.device)}` : ''}` : ''}</div>
-    </div>
+    <div class="p-user">${userCard(p.author, { compact: true })}</div>
     <div class="p-main">
       <div class="p-head"><span>${ago(p.created_at)}${p.edited_at ? ' · düzenlendi' : ''}</span><a href="#/t/${t.id}?p=${Math.ceil(idx / PS)}&post=${p.id}">#${idx}</a></div>
       <div class="p-body">${format(p.body)}</div>

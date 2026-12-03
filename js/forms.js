@@ -119,57 +119,6 @@ export function register(el, { go }) {
   });
 }
 
-// ---------- Profil ----------
-export async function profile(el, { params, go }) {
-  const u = await api.profile(decodeURIComponent(params.name));
-  if (!u) { el.innerHTML = '<div class="card"><div class="empty">Üye bulunamadı.</div></div>'; return; }
-  document.title = `${u.username} — ${SITE.name}`;
-  const mine = api.me()?.id === u.id;
-  el.innerHTML = `<div class="card"><div class="prof-head">${avatar(u, 92)}<div style="flex:1;min-width:200px">
-      <h1>${esc(u.username)} <span class="role-pill ${esc(u.role)}">${ROLE_LABEL[u.role]}</span></h1>
-      ${u.device ? `<div class="muted">📱 ${esc(u.device)}</div>` : ''}
-      ${u.bio ? `<p style="margin:8px 0 0">${esc(u.bio)}</p>` : ''}
-      <div class="prof-stats"><span><b>${num(u.post_count)}</b>Mesaj</span><span><b>${num(u.like_count)}</b>Beğeni</span><span><b>${ago(u.created_at)}</b>Katıldı</span></div>
-    </div>${mine ? '<button class="btn" id="editProf">Profili düzenle</button>' : ''}</div></div>
-    <div id="editBox"></div>
-    <div class="card"><div class="card-h"><h3>Açtığı konular</h3></div><div id="ut"><div class="skel"></div></div></div>`;
-  const { items } = await api.topics({ authorId: u.id, sort: 'new' });
-  $('#ut', el).innerHTML = items.length ? items.map((t) => topicRow(t)).join('') : '<div class="empty">Henüz konu açmamış.</div>';
-  $('#editProf', el)?.addEventListener('click', () => {
-    $('#editBox', el).innerHTML = `<form class="card" id="pf"><div class="card-b">
-      <div class="av-edit"><span id="avPrev">${avatar(u, 88)}</span><div>
-        <label class="btn" for="avFile">📷 Profil resmi seç</label>
-        <input id="avFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
-        ${u.avatar_url ? '<button type="button" class="btn ghost" id="avDel">Resmi kaldır</button>' : ''}
-        <p class="hint">JPG, PNG veya WebP. Otomatik olarak kare kırpılır ve 256×256 boyutuna sıkıştırılır.</p></div></div>
-      <div class="field"><label>Cihazın</label><input id="pDev" maxlength="60" value="${esc(u.device || '')}" placeholder="Redmi Note 13 Pro"></div>
-      <div class="field"><label>Hakkında</label><textarea id="pBio" maxlength="300" style="min-height:80px">${esc(u.bio || '')}</textarea></div>
-      <div class="row" style="justify-content:flex-end"><button class="btn pri">Kaydet</button></div></div></form>`;
-    let avatarBlob = null; let removeAvatar = false;
-    $('#avFile', el).addEventListener('change', async (e) => {
-      const file = e.target.files[0]; if (!file) return;
-      try {
-        avatarBlob = await compressImage(file); removeAvatar = false;
-        $('#avPrev', el).innerHTML = `<img class="av" style="--s:88px" src="${URL.createObjectURL(avatarBlob)}" alt="">`;
-        toast(`Resim hazır (${Math.max(1, Math.round(avatarBlob.size / 1024))} KB). Kaydet'e bas.`);
-      } catch (err) { toast(errMsg(err), 'err'); }
-    });
-    $('#avDel', el)?.addEventListener('click', () => { removeAvatar = true; avatarBlob = null; $('#avPrev', el).innerHTML = avatar({ username: u.username }, 88); });
-    $('#pf', el).addEventListener('submit', (e) => {
-      e.preventDefault();
-      busy(e.submitter, async () => {
-        try {
-          const patch = { device: $('#pDev', el).value.trim(), bio: $('#pBio', el).value.trim() };
-          if (avatarBlob) patch.avatar_url = await api.uploadAvatar(avatarBlob);
-          else if (removeAvatar) patch.avatar_url = null;
-          await api.updateProfile(patch);
-          toast('Profil güncellendi'); go(location.hash, true);
-        } catch (err) { toast(errMsg(err), 'err'); }
-      });
-    });
-  });
-}
-
 // ---------- Canlı sohbet ----------
 const linkify = (s) => esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener nofollow ugc">$1</a>');
 

@@ -4,6 +4,7 @@ import { SITE } from './config.js';
 import { esc, ago, num, avatar, userLink, toast, errMsg, $, $$ } from './util.js';
 import * as V from './views.js';
 import * as F from './forms.js';
+import { profile } from './profile.js';
 
 const ROUTES = [
   [/^\/?$/, V.home, 'home'],
@@ -13,7 +14,7 @@ const ROUTES = [
   [/^\/new-posts$/, V.newPosts, 'new-posts'],
   [/^\/search$/, V.search, ''],
   [/^\/members$/, V.members, 'members'],
-  [/^\/u\/([^/]+)$/, F.profile, 'members', ['name']],
+  [/^\/u\/([^/]+)$/, profile, 'members', ['name'], true],
   [/^\/new$/, F.compose, '', [], true],
   [/^\/chat$/, F.chat, 'chat', [], true],
   [/^\/login$/, F.login, '', [], true],
@@ -101,8 +102,8 @@ async function refreshNotifs() {
 async function openNotifs() {
   const menu = $('#notifMenu');
   menu.innerHTML = notifCache.length
-    ? notifCache.map((n) => `<a class="${n.read ? '' : 'unread'}" href="#/t/${n.topic?.id}">
-        <b>${esc(n.actor?.username || 'Biri')}</b> ${n.kind === 'like' ? 'mesajını beğendi 👍' : 'konuna cevap yazdı 💬'}
+    ? notifCache.map((n) => `<a class="${n.read ? '' : 'unread'}" href="${n.topic ? `#/t/${n.topic.id}` : `#/u/${encodeURIComponent(n.actor?.username || '')}`}">
+        <b>${esc(n.actor?.username || 'Biri')}</b> ${n.kind === 'like' ? 'mesajını beğendi 👍' : n.kind === 'follow' ? 'seni takip etmeye başladı 👣' : 'konuna cevap yazdı 💬'}
         <div class="hint">${esc(n.topic?.title || '')} · ${ago(n.created_at)}</div></a>`).join('')
     : '<div class="empty sm" style="padding:20px">Bildirim yok</div>';
   if (notifCache.some((n) => !n.read)) { await api.markRead(); notifCache = notifCache.map((n) => ({ ...n, read: true })); $('#notifBadge').hidden = true; }

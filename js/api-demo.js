@@ -167,6 +167,11 @@ export const api = {
 
   async profile(name) { return wait(pub(db.users.find((u) => u.username.toLowerCase() === name.toLowerCase()))); },
   async updateProfile(patch) { Object.assign(user(db.session), patch); this._emit(); return this.me(); },
+  async badges() { return []; },
+  async setBadge() { throw new Error('Demo modda rozet verilemez.'); },
+  async adminUpdateProfile() { throw new Error('Demo modda kullanılamaz.'); },
+  async isFollowing() { return false; },
+  async follow() { throw new Error('Demo modda takip yok.'); },
   async uploadAvatar(blob) {
     return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
   },

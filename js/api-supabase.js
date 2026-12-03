@@ -4,10 +4,11 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY, SITE } from './config.js';
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true } });
 const PS = SITE.pageSize;
-const AUTHOR = 'author:profiles!topics_author_id_fkey(id,username,avatar_url,role)';
-const LAST = 'last:profiles!topics_last_poster_id_fkey(username,role)';
+const AUTHOR = 'author:profiles!topics_author_id_fkey(id,username,avatar_url,role,verified)';
+const LAST = 'last:profiles!topics_last_poster_id_fkey(username,role,verified)';
 const TOPIC_SEL = `*, ${AUTHOR}, ${LAST}, forum:forums(slug,name,icon)`;
-const POST_AUTHOR = 'author:profiles!posts_author_id_fkey(id,username,avatar_url,role,post_count,like_count,created_at,device)';
+const BADGES = 'user_badges(granted_at, badge:badges(*))';
+const POST_AUTHOR = `author:profiles!posts_author_id_fkey(*, ${BADGES})`;
 
 const ok = ({ data, error, count }) => {
   if (error) throw error;
@@ -31,7 +32,9 @@ export const api = {
 
   async init() {
     const { data } = await sb.auth.getSession();
-    return loadMe(data.session?.user);
+    const m = await loadMe(data.session?.user);
+    if (m) sb.rpc('award_auto_badges', { uid: m.id }).then(() => {});
+    return m;
   },
   onAuth(cb) {
     authCbs.push(cb);
@@ -146,7 +149,28 @@ export const api = {
   },
 
   async profile(username) {
-    return sb.from('profiles').select('*').ilike('username', likeSafe(username)).maybeSingle().then(ok);
+    return sb.from('profiles').select(`*, ${BADGES}`).ilike('username', likeSafe(username)).maybeSingle().then(ok);
+  },
+  async badges() { return sb.from('badges').select('*').order('sort').then(ok); },
+  async setBadge(userId, badgeId, on) {
+    const r = on
+      ? await sb.from('user_badges').upsert({ user_id: userId, badge_id: badgeId })
+      : await sb.from('user_badges').delete().eq('user_id', userId).eq('badge_id', badgeId);
+    ok(r);
+  },
+  async adminUpdateProfile(userId, patch) {
+    return sb.from('profiles').update(patch).eq('id', userId).select('*').single().then(ok);
+  },
+  async isFollowing(userId) {
+    if (!me) return false;
+    const { data } = await sb.from('follows').select('follower_id').eq('follower_id', me.id).eq('following_id', userId).maybeSingle();
+    return Boolean(data);
+  },
+  async follow(userId, on) {
+    const r = on
+      ? await sb.from('follows').insert({ follower_id: me.id, following_id: userId })
+      : await sb.from('follows').delete().eq('follower_id', me.id).eq('following_id', userId);
+    ok(r);
   },
   async updateProfile(patch) {
     me = await sb.from('profiles').update(patch).eq('id', me.id).select('*').single().then(ok);
@@ -169,7 +193,7 @@ export const api = {
   async stats() { return sb.rpc('forum_stats').then(ok); },
 
   async chatHistory() {
-    const rows = await sb.from('chat_messages').select('*, author:profiles(username,avatar_url,role)')
+    const rows = await sb.from('chat_messages').select('*, author:profiles(username,avatar_url,role,verified)')
       .order('id', { ascending: false }).limit(60).then(ok);
     return rows.reverse();
   },
@@ -179,7 +203,7 @@ export const api = {
     const cache = {};
     const ch = sb.channel('chat')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, async ({ new: m }) => {
-        cache[m.author_id] ??= await sb.from('profiles').select('username,avatar_url,role').eq('id', m.author_id).single().then(ok);
+        cache[m.author_id] ??= await sb.from('profiles').select('username,avatar_url,role,verified').eq('id', m.author_id).single().then(ok);
         onMsg({ ...m, author: cache[m.author_id] });
       })
       .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'chat_messages' }, ({ old }) => onDelete(old.id))
