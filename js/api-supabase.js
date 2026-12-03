@@ -1,0 +1,202 @@
+// Supabase veri katmanı — api-demo.js ile aynı arayüzü sunar
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, SITE } from './config.js';
+
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true } });
+const PS = SITE.pageSize;
+const AUTHOR = 'author:profiles!topics_author_id_fkey(id,username,avatar_url,role)';
+const LAST = 'last:profiles!topics_last_poster_id_fkey(username,role)';
+const TOPIC_SEL = `*, ${AUTHOR}, ${LAST}, forum:forums(slug,name,icon)`;
+const POST_AUTHOR = 'author:profiles!posts_author_id_fkey(id,username,avatar_url,role,post_count,like_count,created_at,device)';
+
+const ok = ({ data, error, count }) => {
+  if (error) throw error;
+  return count === undefined || count === null ? data : { data, count };
+};
+const range = (page) => [(page - 1) * PS, page * PS - 1];
+const likeSafe = (s) => String(s).replace(/[%_,()]/g, ' ').trim();
+
+let me = null;
+async function loadMe(user) {
+  if (!user) { me = null; return null; }
+  const { data } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+  me = data;
+  return me;
+}
+
+export const api = {
+  mode: 'supabase',
+  me: () => me,
+
+  async init() {
+    const { data } = await sb.auth.getSession();
+    return loadMe(data.session?.user);
+  },
+  onAuth(cb) {
+    sb.auth.onAuthStateChange(async (ev, session) => {
+      if (ev === 'INITIAL_SESSION') return;
+      cb(await loadMe(session?.user));
+    });
+  },
+  async signUp({ email, password, username }) {
+    const { data: taken } = await sb.from('profiles').select('id').ilike('username', username).maybeSingle();
+    if (taken) throw new Error('Bu kullanıcı adı alınmış.');
+    const { data, error } = await sb.auth.signUp({
+      email, password,
+      options: { data: { username }, emailRedirectTo: location.origin + location.pathname },
+    });
+    if (error) throw error;
+    return { needsConfirm: !data.session };
+  },
+  async signIn({ email, password }) {
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+  },
+  async signOut() { await sb.auth.signOut(); },
+  async resetPassword(email) {
+    const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    if (error) throw error;
+  },
+
+  async categories() {
+    const [cats, forums] = await Promise.all([
+      sb.from('categories').select('*').order('sort').then(ok),
+      sb.from('forums').select('*').order('sort').then(ok),
+    ]);
+    const ids = forums.map((f) => f.last_topic_id).filter(Boolean);
+    const lasts = ids.length
+      ? await sb.from('topics').select(`id,title,last_post_at,${LAST}`).in('id', ids).then(ok)
+      : [];
+    const byId = Object.fromEntries(lasts.map((t) => [t.id, t]));
+    return cats.map((c) => ({
+      ...c,
+      forums: forums.filter((f) => f.category_id === c.id).map((f) => ({ ...f, last: byId[f.last_topic_id] || null })),
+    }));
+  },
+  async forum(slug) {
+    return sb.from('forums').select('*').eq('slug', slug).maybeSingle().then(ok);
+  },
+  async forumList() {
+    return sb.from('forums').select('id,slug,name,icon,is_rom,category_id').order('category_id').order('sort').then(ok);
+  },
+
+  /** @param {{forumId?:number, sort?:string, page?:number, rom?:boolean, q?:string, tag?:string, device?:string, authorId?:string}} o */
+  async topics(o = {}) {
+    const page = o.page || 1;
+    let q = sb.from('topics').select(TOPIC_SEL, { count: 'exact' });
+    if (o.forumId) q = q.eq('forum_id', o.forumId);
+    if (o.authorId) q = q.eq('author_id', o.authorId);
+    if (o.rom) q = q.not('rom', 'is', null);
+    if (o.device) q = q.ilike('rom->>device', `%${likeSafe(o.device)}%`);
+    if (o.tag) q = q.contains('tags', [o.tag]);
+    if (o.q) q = q.ilike('title', `%${likeSafe(o.q)}%`);
+    if (o.forumId) q = q.order('pinned', { ascending: false });
+    const col = { new: 'created_at', likes: 'like_count', views: 'views', replies: 'reply_count' }[o.sort] || 'last_post_at';
+    q = q.order(col, { ascending: false }).range(...range(page));
+    const { data, count } = ok(await q);
+    return { items: data, total: count || 0 };
+  },
+  async topic(id) {
+    return sb.from('topics').select(TOPIC_SEL).eq('id', id).maybeSingle().then(ok);
+  },
+  addView(id) { sb.rpc('add_view', { tid: id }).then(() => {}); },
+
+  async posts(topicId, page = 1) {
+    const { data, count } = ok(
+      await sb.from('posts').select(`*, ${POST_AUTHOR}`, { count: 'exact' })
+        .eq('topic_id', topicId).order('id').range(...range(page)),
+    );
+    let liked = new Set();
+    if (me && data.length) {
+      const rows = await sb.from('likes').select('post_id').eq('user_id', me.id).in('post_id', data.map((p) => p.id)).then(ok);
+      liked = new Set(rows.map((r) => r.post_id));
+    }
+    return { items: data.map((p) => ({ ...p, liked: liked.has(p.id) })), total: count || 0 };
+  },
+
+  async createTopic({ forumId, title, prefix, tags, rom, body }) {
+    const t = await sb.from('topics')
+      .insert({ forum_id: forumId, author_id: me.id, title, prefix: prefix || null, tags, rom: rom || null })
+      .select('id').single().then(ok);
+    try {
+      await sb.from('posts').insert({ topic_id: t.id, author_id: me.id, body }).then(ok);
+    } catch (e) {
+      await sb.from('topics').delete().eq('id', t.id);
+      throw e;
+    }
+    return t.id;
+  },
+  async updateTopic(id, patch) { await sb.from('topics').update(patch).eq('id', id).then(ok); },
+  async deleteTopic(id) { await sb.from('topics').delete().eq('id', id).then(ok); },
+
+  async reply(topicId, body) {
+    await sb.from('posts').insert({ topic_id: topicId, author_id: me.id, body }).then(ok);
+    const { count } = await sb.from('posts').select('id', { count: 'exact', head: true }).eq('topic_id', topicId);
+    return Math.max(1, Math.ceil((count || 1) / PS));
+  },
+  async editPost(id, body) { await sb.from('posts').update({ body }).eq('id', id).then(ok); },
+  async deletePost(id) { await sb.from('posts').delete().eq('id', id).then(ok); },
+  async toggleLike(postId, liked) {
+    const r = liked
+      ? await sb.from('likes').delete().eq('post_id', postId).eq('user_id', me.id)
+      : await sb.from('likes').insert({ post_id: postId, user_id: me.id });
+    ok(r);
+  },
+
+  async profile(username) {
+    return sb.from('profiles').select('*').ilike('username', likeSafe(username)).maybeSingle().then(ok);
+  },
+  async updateProfile(patch) {
+    me = await sb.from('profiles').update(patch).eq('id', me.id).select('*').single().then(ok);
+    return me;
+  },
+  async members(page = 1) {
+    const { data, count } = ok(await sb.from('profiles').select('*', { count: 'exact' })
+      .order('post_count', { ascending: false }).range(...range(page)));
+    return { items: data, total: count || 0 };
+  },
+  async stats() { return sb.rpc('forum_stats').then(ok); },
+
+  async chatHistory() {
+    const rows = await sb.from('chat_messages').select('*, author:profiles(username,avatar_url,role)')
+      .order('id', { ascending: false }).limit(60).then(ok);
+    return rows.reverse();
+  },
+  async chatSend(body) { await sb.from('chat_messages').insert({ author_id: me.id, body }).then(ok); },
+  async chatDelete(id) { await sb.from('chat_messages').delete().eq('id', id).then(ok); },
+  chatSubscribe(onMsg, onDelete) {
+    const cache = {};
+    const ch = sb.channel('chat')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, async ({ new: m }) => {
+        cache[m.author_id] ??= await sb.from('profiles').select('username,avatar_url,role').eq('id', m.author_id).single().then(ok);
+        onMsg({ ...m, author: cache[m.author_id] });
+      })
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'chat_messages' }, ({ old }) => onDelete(old.id))
+      .subscribe();
+    return () => sb.removeChannel(ch);
+  },
+
+  /** Çevrimiçi üyeler (Realtime Presence) */
+  presence(onChange) {
+    const key = me?.id || `guest-${Math.random().toString(36).slice(2)}`;
+    const ch = sb.channel('online', { config: { presence: { key } } });
+    ch.on('presence', { event: 'sync' }, () => {
+      const state = ch.presenceState();
+      const users = Object.values(state).map((v) => v[0]).filter((u) => u.username);
+      onChange({ users, guests: Object.keys(state).length - users.length });
+    }).subscribe(async (s) => {
+      if (s === 'SUBSCRIBED') await ch.track(me ? { username: me.username, role: me.role } : {});
+    });
+    return () => sb.removeChannel(ch);
+  },
+
+  async notifications() {
+    if (!me) return [];
+    return sb.from('notifications')
+      .select('*, actor:profiles!notifications_actor_id_fkey(username), topic:topics(id,title)')
+      .eq('user_id', me.id).order('id', { ascending: false }).limit(30).then(ok);
+  },
+  async markRead() {
+    if (me) await sb.from('notifications').update({ read: true }).eq('user_id', me.id).eq('read', false);
+  },
+};

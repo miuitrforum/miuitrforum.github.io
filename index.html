@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MIUITR Forum — Xiaomi, HyperOS ve Custom ROM topluluğu</title>
+  <meta name="description" content="Ücretsiz custom ROM, global ROM, rehberler ve sohbet. Xiaomi, Redmi ve Poco kullanıcılarının Türkçe forumu.">
+  <meta name="theme-color" content="#0f1115">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23ff6900'/><text x='32' y='44' font-size='30' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'>Mi</text></svg>">
+  <link rel="preconnect" href="https://esm.sh">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="logo" href="#/"><span class="logo-mark">Mi</span><span class="logo-txt">MIUITR<b>Forum</b></span></a>
+      <nav class="nav" id="nav">
+        <a href="#/" data-nav="home">Forumlar</a>
+        <a href="#/roms" data-nav="roms">ROM'lar</a>
+        <a href="#/new-posts" data-nav="new-posts">Yeni Mesajlar</a>
+        <a href="#/chat" data-nav="chat">Sohbet</a>
+        <a href="#/members" data-nav="members">Üyeler</a>
+      </nav>
+      <form class="search" id="searchForm" role="search">
+        <input id="searchInput" type="search" placeholder="Konu, cihaz, ROM ara…" aria-label="Ara" autocomplete="off">
+      </form>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeBtn" title="Tema değiştir" aria-label="Tema değiştir">◐</button>
+        <div id="userArea" class="user-area"></div>
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menü">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="demoBar" class="demo-bar" hidden>
+    DEMO mod: veriler yalnızca bu tarayıcıda tutuluyor. Deneme hesabı: <b>yonetici@demo</b> / <b>demo1234</b>
+  </div>
+
+  <div class="wrap layout">
+    <main id="view" class="view" aria-live="polite"></main>
+    <aside id="side" class="side"></aside>
+  </div>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <span>© <span id="year"></span> MIUITR Forum — topluluk tarafından, topluluk için.</span>
+      <span class="foot-links"><a href="#/rules">Kurallar</a><a href="#/privacy">Gizlilik</a><a href="#/members">Üyeler</a></span>
+    </div>
+  </footer>
+
+  <div id="toasts" class="toasts" aria-live="assertive"></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
