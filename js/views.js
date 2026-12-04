@@ -27,7 +27,7 @@ export function topicRow(t, showForum = true) {
     ${t.pinned ? `<span class="t-pin">${icon('pin', 11)} Sabit İçerik</span>` : ''}
     <a class="t-av" href="#/u/${encodeURIComponent(t.author?.username || '')}">${avatar(t.author, 34)}</a>
     <div class="t-main">
-      <a class="t-title" href="#/t/${t.id}">${t.locked ? '🔒 ' : ''}${prefixTag(t.prefix)}<span>${esc(t.title)}</span></a>${dev}
+      <a class="t-title" href="#/t/${t.id}">${t.locked ? '🔒 ' : ''}${prefixTag(t.prefix)}<span class="t-tx">${esc(t.title)}</span></a>${dev}
       <div class="t-sub">${userLink(t.author)} · ${ago(t.created_at)}${pages > 1 ? ` · <a href="#/t/${t.id}?p=${pages}">${pages}. sayfa</a>` : ''}</div>
     </div>
     <div class="t-forum">${showForum && t.forum ? `<a href="#/f/${esc(t.forum.slug)}">${esc(t.forum.name)}</a>` : ''}</div>
@@ -70,8 +70,11 @@ export async function home(el) {
       <h1>Xiaomi, HyperOS ve Custom ROM topluluğu</h1>
       <p>Ücretsiz custom ve global ROM'lar, adım adım rehberler, sorun çözümleri ve sıcak bir sohbet ortamı. Bilgini paylaş, birlikte öğrenelim.</p>
       <div class="row"><a class="btn pri" href="#/new">✍️ Konu aç</a><a class="btn" href="#/roms">📦 ROM arşivi</a><a class="btn" href="#/chat">💬 Canlı sohbet</a></div>
-    </section><div id="cats">${skeleton(8)}</div>`;
-  const cats = await api.categories();
+    </section><section class="card" id="homeLatest"><div class="card-h"><h2>🆕 Son konular</h2><a class="hint" href="#/whats-new?tab=konular">Tümü →</a></div><div>${skeleton(4)}</div></section><div id="cats">${skeleton(8)}</div>`;
+  const [cats, latest] = await Promise.all([api.categories(), api.topics({ sort: 'latest', page: 1 }).catch(() => ({ items: [] }))]);
+  const lb = $('#homeLatest > div:last-child', el);
+  if (latest.items.length) lb.innerHTML = topicHead() + latest.items.slice(0, 8).map((t) => topicRow(t)).join('');
+  else $('#homeLatest', el).remove();
   $('#cats', el).innerHTML = cats.map((c) => `<section class="card">
       <div class="card-h"><h2>${esc(c.name)}</h2></div>
       ${c.forums.map((f) => `<div class="forum-row">
@@ -79,7 +82,7 @@ export async function home(el) {
         <div style="min-width:0"><a class="f-name" href="#/f/${esc(f.slug)}">${esc(f.name)}</a>${f.is_rom ? '<span class="tag-rom">ROM</span>' : ''}
           <div class="f-desc">${esc(f.description || '')}</div>${subLinks(f.subs)}</div>
         <div class="f-stats"><b>${num(f.topic_count)}</b> konu<br><b>${num(f.post_count)}</b> mesaj</div>
-        <div class="f-last">${f.last ? `<a class="t" href="#/t/${f.last.id}">${esc(f.last.title)}</a><span class="muted">${ago(f.last.last_post_at)} · </span>${userLink(f.last.last)}` : '<span class="muted">Henüz konu yok</span>'}</div>
+        <div class="f-last">${f.last ? `<a class="t" href="#/t/${f.last.id}">${prefixTag(f.last.prefix)}<span class="t-tx">${esc(f.last.title)}</span></a><span class="muted">${ago(f.last.last_post_at)} · </span>${userLink(f.last.last)}` : '<span class="muted">Henüz konu yok</span>'}</div>
       </div>`).join('')}
     </section>`).join('');
 }

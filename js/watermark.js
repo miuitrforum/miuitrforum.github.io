@@ -13,42 +13,61 @@ function loadImage(blob) {
   });
 }
 
-/** Sağ alt köşeye MF kutusu + kırmızı-turuncu "MIUITR Forum" yazısı çizer */
-function drawMark(ctx, w, h) {
-  const fs = Math.max(10, Math.round(Math.min(w, h) * 0.055));
-  const pad = Math.round(fs * 0.7);
-  ctx.font = `800 ${fs}px "Segoe UI", Arial, sans-serif`;
-  const tw = ctx.measureText(WM_TEXT).width;
-  const box = Math.round(fs * 1.35);
-  const x = w - pad - tw;
-  const y = h - pad - Math.round((box - fs) / 2);
+const MASCOT_URL = new URL('../img/wm-mascot.png', import.meta.url).href;
+let mascot = null;
+/** Maskot görselini bir kez yükler; yüklenemezse null döner (filigran yine yazıyla basılır) */
+async function getMascot() {
+  if (mascot !== null) return mascot || null;
+  try {
+    const blob = await (await fetch(MASCOT_URL)).blob();
+    mascot = await loadImage(blob);
+  } catch { mascot = false; }
+  return mascot || null;
+}
 
-  // MF kutusu
-  const bx = x - box - Math.round(fs * 0.35);
-  const by = h - pad - box;
-  const g = ctx.createLinearGradient(bx, by, bx + box, by + box);
-  g.addColorStop(0, '#ff6900'); g.addColorStop(1, '#e8141c');
-  ctx.globalAlpha = 0.9;
-  ctx.fillStyle = g;
+/** Sağ alt köşeye yarı saydam kapsül içinde maskot + kırmızı-turuncu "MIUITR Forum" yazısı çizer */
+function drawMark(ctx, w, h, logo) {
+  const fs = Math.max(10, Math.round(Math.min(w, h) * 0.045));
+  const font = `800 ${fs}px "Segoe UI", Arial, sans-serif`;
+  ctx.font = font;
+  const tw = ctx.measureText(WM_TEXT).width;
+  const pillH = Math.round(fs * 1.9);
+  const icon = logo ? pillH - Math.round(fs * 0.4) : 0;
+  const gap = Math.round(fs * 0.45);
+  const padX = Math.round(fs * 0.55);
+  const pillW = Math.round((logo ? icon + gap : 0) + tw + padX * 2);
+  const margin = Math.round(fs * 0.8);
+  const px = w - margin - pillW;
+  const py = h - margin - pillH;
+
+  ctx.save();
+  // Kapsül
+  ctx.globalAlpha = 0.82;
+  ctx.fillStyle = 'rgba(12,12,16,.62)';
   ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(bx, by, box, box, box * 0.25); else ctx.rect(bx, by, box, box);
+  if (ctx.roundRect) ctx.roundRect(px, py, pillW, pillH, pillH / 2); else ctx.rect(px, py, pillW, pillH);
   ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.font = `900 ${Math.round(box * 0.5)}px "Segoe UI", Arial, sans-serif`;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('MF', bx + box / 2, by + box / 2 + 1);
+  ctx.lineWidth = Math.max(1, fs * 0.07);
+  ctx.strokeStyle = 'rgba(255,105,0,.75)';
+  ctx.stroke();
+  ctx.globalAlpha = 0.95;
+
+  // Maskot
+  let tx = px + padX;
+  if (logo) {
+    const iy = py + (pillH - icon) / 2;
+    ctx.drawImage(logo, px + Math.round(fs * 0.2), iy, icon, icon);
+    tx = px + Math.round(fs * 0.2) + icon + gap;
+  }
 
   // Yazı: kırmızıdan turuncuya
-  ctx.font = `800 ${fs}px "Segoe UI", Arial, sans-serif`;
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  const tg = ctx.createLinearGradient(x, 0, x + tw, 0);
-  tg.addColorStop(0, '#e8141c'); tg.addColorStop(1, '#ff8a00');
-  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = Math.max(2, fs * 0.25);
-  ctx.lineWidth = Math.max(1, fs * 0.08); ctx.strokeStyle = 'rgba(255,255,255,.85)';
-  ctx.strokeText(WM_TEXT, x, y);
+  ctx.font = font;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  const tg = ctx.createLinearGradient(tx, 0, tx + tw, 0);
+  tg.addColorStop(0, '#ff2a2a'); tg.addColorStop(1, '#ff8a00');
   ctx.fillStyle = tg;
-  ctx.fillText(WM_TEXT, x, y);
-  ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+  ctx.fillText(WM_TEXT, tx, py + pillH / 2 + 1);
+  ctx.restore();
 }
 
 /**
@@ -67,7 +86,7 @@ export async function watermark(blob) {
     c.width = w; c.height = h;
     const ctx = c.getContext('2d');
     ctx.drawImage(img, 0, 0);
-    drawMark(ctx, w, h);
+    drawMark(ctx, w, h, await getMascot());
     const type = blob.type === 'image/png' || blob.type === 'image/webp' ? blob.type : 'image/jpeg';
     const out = await new Promise((r) => c.toBlob(r, type, 0.9));
     return out || blob;

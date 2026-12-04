@@ -94,7 +94,7 @@ export const api = {
     ]);
     const ids = forums.map((f) => f.last_topic_id).filter(Boolean);
     const lasts = ids.length
-      ? await sb.from('topics').select(`id,title,last_post_at,${LAST}`).in('id', ids).then(ok)
+      ? await sb.from('topics').select(`id,title,prefix,last_post_at,${LAST}`).in('id', ids).then(ok)
       : [];
     const byId = Object.fromEntries(lasts.map((t) => [t.id, t]));
     return groupForums(cats, forums.map((f) => ({ ...f, last: byId[f.last_topic_id] || null })));

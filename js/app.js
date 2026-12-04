@@ -144,7 +144,7 @@ async function sidebar() {
     </div></div>
     <div class="card"><div class="card-h"><h3><span class="dot"></span>Şu an çevrimiçi</h3></div><div class="card-b" id="onlineBox">${onlineHtml()}</div></div>
     <div class="card"><div class="card-h"><h3>🆕 Son konular</h3></div><div class="card-b">
-      ${sideCache.latest.map((t) => `<div class="mini-topic">${avatar(t.author, 30)}<div style="min-width:0"><a class="t" href="#/t/${t.id}">${esc(t.title)}</a><span class="hint">${esc(t.author?.username || '')} · ${ago(t.created_at)}</span></div></div>`).join('') || '<span class="muted">Henüz konu yok</span>'}
+      ${sideCache.latest.map((t) => `<div class="mini-topic">${avatar(t.author, 30)}<div style="min-width:0"><a class="t" href="#/t/${t.id}">${V.prefixTag(t.prefix)}${esc(t.title)}</a><span class="hint">${esc(t.author?.username || '')} · ${ago(t.created_at)}</span></div></div>`).join('') || '<span class="muted">Henüz konu yok</span>'}
     </div></div>
     ${adSlot('side')}
     ${api.me() ? '' : '<div class="card"><div class="card-b" style="text-align:center"><b>Aramıza katıl!</b><p class="sm muted">Soru sor, ROM paylaş, sohbete katıl.</p><a class="btn pri" style="width:100%" href="#/register">Ücretsiz kayıt ol</a></div></div>'}`;
@@ -184,6 +184,12 @@ function bindChrome() {
     else if (dd && e.target.closest('a,button')) dd.classList.remove('open');
   });
   window.addEventListener('hashchange', render);
+  // Zaten bulunulan sayfanın linkine tıklanınca hashchange tetiklenmez; yine de sayfayı yenile
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#/"]');
+    if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    if (a.getAttribute('href') === location.hash) { e.preventDefault(); render(); }
+  });
   setInterval(refreshNotifs, 60_000);
 }
 
