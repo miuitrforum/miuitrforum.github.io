@@ -19,7 +19,7 @@ export async function compose(el, { query, go }) {
   <form class="card" id="cf"><div class="card-b">
     <div class="grid2">
       <div class="field"><label>Bölüm</label><select id="cfForum">${forums.map((f) => `<option value="${f.id}" data-rom="${f.is_rom}" ${f.id === sel.id ? 'selected' : ''}>${esc(f.icon)} ${esc(f.name)}</option>`).join('')}</select></div>
-      <div class="field"><label>Önek</label><select id="cfPrefix"><option value="">— yok —</option>${SITE.prefixes.map((p) => `<option>${esc(p)}</option>`).join('')}</select></div>
+      <div class="field"><label>Önek</label><select id="cfPrefix"><option value="">— yok —</option>${SITE.prefixes.map(([p, , i]) => `<option value="${esc(p)}">${i} ${esc(p)}</option>`).join('')}</select></div>
     </div>
     <div class="field"><label>Başlık</label><input id="cfTitle" required minlength="5" maxlength="140" placeholder="Açıklayıcı bir başlık yaz (ör. Poco F6 HyperOS 2 Mod ROM — Türkçe)"></div>
     <div class="field"><label>Etiketler <span class="hint">(virgülle ayır, en fazla 6: poco-f6, hyperos2)</span></label><input id="cfTags" maxlength="120"></div>

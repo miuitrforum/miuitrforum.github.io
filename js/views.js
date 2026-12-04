@@ -1,13 +1,20 @@
 // Okuma sayfaları: ana sayfa, forum, konu, ROM'lar, yeni mesajlar, arama, üyeler, sabit sayfalar
 import { api } from './api.js';
-import { SITE } from './config.js';
+import { SITE, ADS } from './config.js';
+import { adSlot } from './ads.js';
 import { userCard } from './profilecard.js';
 import { esc, format, ago, num, avatar, userLink, ROLE_LABEL, toast, errMsg, pager, safeUrl, $, $$ } from './util.js';
 
 const PS = SITE.pageSize;
 const skeleton = (n = 5) => `<div class="card">${'<div class="skel"></div>'.repeat(n)}</div>`;
 const isMod = () => ['mod', 'admin'].includes(api.me()?.role);
-const prefixTag = (p) => (p ? `<span class="prefix p-${esc(p.toLocaleLowerCase('tr'))}">${esc(p)}</span>` : '');
+const PFX = new Map(SITE.prefixes.map(([n, c, i]) => [n, { c, i }]));
+/** Konu öneki (bayrak): renkli etiket + solda simge yuvası */
+export const prefixTag = (p) => {
+  if (!p) return '';
+  const x = PFX.get(p) || { c: '#5d6167', i: '🏷️' };
+  return `<span class="prefix" style="--c:${x.c}" data-i="${esc(x.i)}">${esc(p)}</span>`;
+};
 const notFound = (el, what = 'Sayfa') => { el.innerHTML = `<div class="card"><div class="empty"><h2>${what} bulunamadı</h2><a class="btn" href="#/">Ana sayfaya dön</a></div></div>`; };
 
 // ---------- Ortak parçalar ----------
@@ -129,7 +136,7 @@ export async function topic(el, { params, query, go }) {
         <button class="btn sm danger" data-mod="delete">Konuyu sil</button></div>` : ''}
     </div>
     ${t.rom && page === 1 ? romCard(t.rom) : ''}
-    <div id="posts">${posts.items.map((p, i) => postHtml(p, t, firstIdx + i + 1, me)).join('')}</div>
+    <div id="posts">${posts.items.map((p, i) => postHtml(p, t, firstIdx + i + 1, me) + ((i + 1) % ADS.inPostEvery === 1 && i < posts.items.length - 1 ? adSlot('inPost', 'post-ad') : '')).join('')}</div>
     ${pager(page, posts.total, PS, `#/t/${id}`)}
     <div class="card" id="replyBox"><div class="card-b">${replyForm(t, me)}</div></div>`;
 

@@ -1,0 +1,100 @@
+// Reklam altyapısı: Google AdSense birimleri, otomatik reklamlar ve sitenin kendi tam ekran geçiş reklamı
+import { ADS } from './config.js';
+import { api } from './api.js';
+import { esc, safeUrl } from './util.js';
+
+const hasAdsense = () => /^ca-pub-\d{10,20}$/.test(ADS.client);
+const isAdmin = () => api.me()?.role === 'admin';
+let scriptAdded = false;
+
+function loadAdsense() {
+  if (scriptAdded || !hasAdsense()) return;
+  scriptAdded = true;
+  const s = document.createElement('script');
+  s.async = true; s.crossOrigin = 'anonymous';
+  s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(ADS.client)}`;
+  document.head.append(s);
+}
+
+/**
+ * Bir reklam alanının HTML'i. AdSense yoksa yalnızca yöneticiye yer tutucu gösterir.
+ * @param {'top'|'inPost'|'side'|'bottom'} name
+ */
+export function adSlot(name, cls = '') {
+  const slot = ADS.slots[name];
+  if (hasAdsense() && slot) {
+    return `<div class="ad ${cls}" data-ad="${esc(name)}"><span class="ad-lbl">Reklam</span><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(ADS.client)}" data-ad-slot="${esc(slot)}" data-ad-format="auto" data-full-width-responsive="true"></ins></div>`;
+  }
+  return isAdmin() ? `<div class="ad ${cls}"><div class="ad-ph">REKLAM ALANI · ${esc(name)} · config.js &gt; ADS</div></div>` : '';
+}
+
+/** Sayfaya yeni eklenen AdSense birimlerini doldurur */
+export function fillAds(root = document) {
+  if (!hasAdsense()) return;
+  loadAdsense();
+  root.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(() => {
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch { /* reklam engelleyici */ }
+  });
+}
+
+// ---------- Tam ekran geçiş reklamı ----------
+const KEY = 'ipop';
+function state() { try { return JSON.parse(sessionStorage.getItem(KEY)) || { views: 0, last: 0 }; } catch { return { views: 0, last: 0 }; } }
+function save(s) { try { sessionStorage.setItem(KEY, JSON.stringify(s)); } catch { /* yok say */ } }
+
+function houseHtml() {
+  const list = ADS.house || [];
+  if (!list.length) return '';
+  const h = list[Math.floor(Math.random() * list.length)];
+  const url = h.url?.startsWith('#/') ? h.url : safeUrl(h.url || '');
+  return `<div class="house">${h.img ? `<img src="${esc(safeUrl(h.img))}" alt="" style="max-height:180px;border-radius:12px">` : `<div class="ic">${esc(h.icon || '📣')}</div>`}
+    <h3>${esc(h.title)}</h3><p>${esc(h.text || '')}</p>
+    ${url ? `<a class="btn pri" data-close href="${esc(url)}" ${url.startsWith('#') ? '' : 'target="_blank" rel="noopener sponsored"'}>${esc(h.cta || 'Git')}</a>` : ''}</div>`;
+}
+
+function showInterstitial() {
+  const cfg = ADS.interstitial;
+  const useGoogle = hasAdsense() && ADS.slots.interstitial;
+  const body = useGoogle
+    ? `<ins class="adsbygoogle" style="display:block;width:100%;min-height:250px" data-ad-client="${esc(ADS.client)}" data-ad-slot="${esc(ADS.slots.interstitial)}" data-ad-format="auto"></ins>`
+    : houseHtml();
+  if (!body) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'ipop';
+  wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-label', 'Reklam');
+  wrap.innerHTML = `<div class="ipop-box"><div class="ipop-h"><span>Reklam</span><button class="btn sm ipop-skip" disabled>Geç (${cfg.closeAfterSec})</button></div>
+    <div class="ipop-bar" style="animation-duration:${cfg.closeAfterSec}s"></div><div class="ipop-b">${body}</div></div>`;
+  document.body.append(wrap);
+  if (useGoogle) fillAds(wrap);
+  const btn = wrap.querySelector('.ipop-skip');
+  let left = cfg.closeAfterSec;
+  const done = () => { clearInterval(t); wrap.remove(); document.removeEventListener('keydown', esc_); };
+  const esc_ = (e) => { if (e.key === 'Escape' && !btn.disabled) done(); };
+  const t = setInterval(() => {
+    left -= 1;
+    if (left > 0) { btn.textContent = `Geç (${left})`; return; }
+    clearInterval(t); btn.disabled = false; btn.textContent = 'Reklamı geç ✕';
+  }, 1000);
+  btn.addEventListener('click', done);
+  wrap.querySelector('[data-close]')?.addEventListener('click', done);
+  document.addEventListener('keydown', esc_);
+}
+
+/** Her sayfa geçişinde çağrılır; sıklık sınırlarına uyarak geçiş reklamını açar */
+export function onPageView() {
+  const cfg = ADS.interstitial;
+  if (!cfg?.enabled || isAdmin()) return;
+  const s = state();
+  s.views += 1;
+  const gapOk = Date.now() - s.last > cfg.minGapMin * 60_000;
+  if (s.views >= cfg.everyPages && gapOk) {
+    s.views = 0; s.last = Date.now();
+    setTimeout(showInterstitial, 600);
+  }
+  save(s);
+}
+
+/** AdSense otomatik reklamları (Google'ın kendi tam ekran "vignette" reklamları dahil) */
+export function initAds() {
+  if (hasAdsense() && ADS.autoAds) loadAdsense();
+}

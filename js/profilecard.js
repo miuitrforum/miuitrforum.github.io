@@ -20,13 +20,13 @@ export function ageOf(birth) {
   return a > 0 && a < 120 ? a : null;
 }
 
-const longDate = (d) => new Date(d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+export const longDate = (d) => new Date(d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
 export function badgeIcon(b, size = 'md') {
   return `<span class="bdg ${size}" style="--c:${esc(b.color)}" title="${esc(b.name)}${b.description ? ` — ${esc(b.description)}` : ''}" tabindex="0">${esc(b.icon)}</span>`;
 }
 
-function barsHtml(u, badges) {
+export function barsHtml(u, badges = badgesOf(u)) {
   const out = [];
   const rb = ROLE_BAR[u.role];
   if (rb) out.push(`<div class="ubar ${rb.cls}"><span>${rb.icon}</span><b>${rb.name}</b></div>`);
@@ -46,7 +46,7 @@ function extraHtml(u) {
     ${age ? row('Yaş', age) : ''}
     ${u.location ? row('Konum', esc(u.location)) : ''}
     ${site ? row('İnternet sitesi', `<a href="${esc(site)}" target="_blank" rel="noopener nofollow">${esc(new URL(site).host)}</a>`) : ''}
-    ${u.devices?.length ? `<div class="xr col"><span>Cihazlar:</span>${u.devices.map((d) => `<span class="dev">${esc(d)}</span>`).join('')}</div>` : ''}`;
+    ${u.devices?.length ? `<div class="xr col"><span>Cihazlar:</span><div>${u.devices.map((d) => `<span class="dev">📱 ${esc(d)}</span>`).join('')}</div></div>` : ''}`;
 }
 
 /**
@@ -58,7 +58,7 @@ export function userCard(u, o = {}) {
   const badges = badgesOf(u);
   const icons = badges.filter((b) => b.style !== 'bar');
   return `<div class="ucard ${o.compact ? 'compact' : ''}">
-    <a class="uc-av" href="#/u/${encodeURIComponent(u.username)}">${avatar(u, o.compact ? 84 : 120)}</a>
+    <a class="uc-av" href="#/u/${encodeURIComponent(u.username)}">${avatar(u, o.compact ? 110 : 128)}</a>
     <div class="uc-name"><a class="ulink role-${esc(u.role)}" href="#/u/${encodeURIComponent(u.username)}">${esc(u.username)}</a>${u.verified ? TICK : ''}</div>
     ${u.title ? `<div class="uc-title">${esc(u.title)}</div>` : ''}
     <div class="uc-bars">${barsHtml(u, badges)}</div>

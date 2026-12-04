@@ -5,6 +5,8 @@ import { esc, ago, num, avatar, userLink, toast, errMsg, $, $$ } from './util.js
 import * as V from './views.js';
 import * as F from './forms.js';
 import { profile } from './profile.js';
+import { initHoverCards } from './hovercard.js';
+import { adSlot, fillAds, onPageView, initAds } from './ads.js';
 
 const ROUTES = [
   [/^\/?$/, V.home, 'home'],
@@ -62,7 +64,11 @@ async function render() {
     if (id !== renderId) return;
     view.innerHTML = `<div class="card"><div class="empty"><h2>Bir sorun oluştu</h2><p>${esc(errMsg(err))}</p><button class="btn" onclick="location.reload()">Yeniden dene</button></div></div>`;
   }
-  if (!full) sidebar();
+  if (!full) await sidebar();
+  const top = $('#adTop'); if (top) top.innerHTML = adSlot('top');
+  const bot = $('#adBottom'); if (bot) bot.innerHTML = adSlot('bottom');
+  fillAds();
+  onPageView();
 }
 
 // ---------- Üst bar ----------
@@ -131,6 +137,7 @@ async function sidebar() {
     <div class="card"><div class="card-h"><h3>🆕 Son konular</h3></div><div class="card-b">
       ${sideCache.latest.map((t) => `<div class="mini-topic">${avatar(t.author, 30)}<div style="min-width:0"><a class="t" href="#/t/${t.id}">${esc(t.title)}</a><span class="hint">${esc(t.author?.username || '')} · ${ago(t.created_at)}</span></div></div>`).join('') || '<span class="muted">Henüz konu yok</span>'}
     </div></div>
+    ${adSlot('side')}
     ${api.me() ? '' : '<div class="card"><div class="card-b" style="text-align:center"><b>Aramıza katıl!</b><p class="sm muted">Soru sor, ROM paylaş, sohbete katıl.</p><a class="btn pri" style="width:100%" href="#/register">Ücretsiz kayıt ol</a></div></div>'}`;
 }
 const onlineHtml = () => `<div class="online">${online.users.map((u) => userLink(u)).join('') || '<span class="muted">Kimse yok</span>'}</div>
@@ -172,6 +179,8 @@ function bindChrome() {
 
 async function main() {
   bindChrome();
+  initHoverCards();
+  initAds();
   $('#demoBar').hidden = api.mode !== 'demo';
   await api.init();
   header();
