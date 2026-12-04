@@ -8,7 +8,7 @@ import { profile } from './profile.js';
 import { account } from './account.js';
 import { initHoverCards } from './hovercard.js';
 import { whatsNew, onlinePage, setOnline } from './pages.js';
-import { fillAds, onPageView, initAds } from './ads.js';
+import { adSlot, fillAds, onPageView, initAds } from './ads.js';
 
 const ROUTES = [
   [/^\/?$/, V.home, 'home'],
@@ -155,7 +155,8 @@ async function sidebar() {
     <div class="card side-blk"><div class="card-h"><h3>İstatistikler</h3></div><div class="card-b"><dl class="side-dl">
       <div><dt>Konular</dt><dd>${num(s.topics)}</dd></div><div><dt>Mesajlar</dt><dd>${num(s.posts)}</dd></div>
       <div><dt>Üyeler</dt><dd>${num(s.users)}</dd></div>${s.newest ? `<div><dt>Son üye</dt><dd>${userLink({ username: s.newest })}</dd></div>` : ''}</dl></div></div>
-    <div class="card side-blk"><div class="card-h"><h3>Paylaş</h3></div><div class="card-b">${shareHtml()}</div></div>`;
+    <div class="card side-blk"><div class="card-h"><h3>Paylaş</h3></div><div class="card-b">${shareHtml()}</div></div>
+    ${adSlot('side')}`;
   bindShare(side);
 }
 
