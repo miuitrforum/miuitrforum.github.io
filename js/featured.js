@@ -46,4 +46,4 @@ export function fmkosBanner(variant = 'hero') {
 export const romNotice = () => `<div class="fk-notice"><b>📦 ROM paylaşımı hakkında</b>
   <p>Sitede ROM dosyası ve indirme bağlantısı paylaşımı kapalıdır; ROM'lar yalnızca yönetim tarafından yayınlanır.
   Diğer ROM'lar hakkında soru, deneyim ve tartışma konuları açabilirsin.</p>
-  <p>Xiaomi 17 serisi için önerimiz: <b>FMKOS Prime</b></p>${fmkosBanner('compact')}</div>`;
+  <p>Xiaomi 17 serisi için önerimiz: <a href="#/f/fmkos-prime"><b>FMKOS Prime</b></a></p></div>`;
