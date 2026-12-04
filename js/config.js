@@ -41,6 +41,6 @@ export const ADS = {
   },
   // AdSense yokken popup'ta gösterilecek kendi reklamların (sponsor, Telegram kanalı vb.)
   house: [
-    { title: 'FMKOS Prime', text: "Xiaomi 17 Pro, 17 Pro Max ve 17 Ultra için lisanslı, Türkçe, kararlı global ROM. Forumun 1 numaralı ROM'u.", url: 'https://fmkosprime.github.io', cta: 'Siteye git', img: 'https://fmkos.github.io/img/promax.webp' },
+    { title: 'FMKOS Prime', text: "Xiaomi 17 Pro, 17 Pro Max ve 17 Ultra için lisanslı, Türkçe, kararlı global ROM. Forumun 1 numaralı ROM'u.", url: 'https://fmkos.github.io', cta: 'Siteye git', img: 'https://fmkos.github.io/img/promax.webp' },
   ],
 };
