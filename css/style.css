@@ -578,3 +578,19 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 .top .logo-txt.glow { display: inline-flex; align-items: center; line-height: 1.25 !important; padding: 7px 14px; min-height: 36px; white-space: nowrap; }
 .top .logo-txt.glow::before, .top .logo-txt.glow::after { inset: -1px; border-radius: 10px; }
 @media (max-width: 760px) { .top .logo-txt.glow { padding: 5px 9px; min-height: 30px; } }
+
+/* Logo: yazıyı tamamen saran, etrafında dönen parlak çerçeve (konik degrade + maske) */
+@property --ang { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+@keyframes spinAng { to { --ang: 360deg; } }
+.top .logo-txt.glow::before { inset: 0; border: 0; border-radius: 10px; padding: 2px; background: conic-gradient(from var(--ang), #444 0 70%, #ff6900 80%, #fff 88%, #ff6900 94%, #444 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spinAng 3s linear infinite; }
+.top .logo-txt.glow::after { inset: -3px; border-radius: 12px; background: conic-gradient(from var(--ang), transparent 0 75%, rgba(255,140,60,.55) 88%, transparent 100%);
+  filter: blur(6px); z-index: -1; animation: spinAng 3s linear infinite; }
+.top .logo-txt.glow { isolation: isolate; }
+
+/* Yan reklamlar: 1500px üstü ekranlarda 300px; içerik alanı yer açmak için daralır */
+@media (min-width: 1500px) {
+  .rail { display: block; --rw: 300px; width: 300px; }
+  .rail.l { left: 16px; } .rail.r { right: 16px; }
+  body:has(.rail .ad) .wrap { max-width: min(1240px, calc(100vw - 664px)); }
+}
