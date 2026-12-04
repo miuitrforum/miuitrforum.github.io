@@ -592,5 +592,6 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 @media (min-width: 1500px) {
   .rail { display: block; --rw: 300px; width: 300px; }
   .rail.l { left: 16px; } .rail.r { right: 16px; }
-  body:has(.rail .ad) .wrap { max-width: min(1240px, calc(100vw - 664px)); }
+  body:has(.rail .ad) .layout, body:has(.rail .ad) #adTop, body:has(.rail .ad) #adBottom { max-width: min(1240px, calc(100vw - 664px)); }
+  body:has(.rail .ad) .nav a { white-space: nowrap; }
 }
