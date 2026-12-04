@@ -595,3 +595,13 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
   body:has(.rail .ad) .layout, body:has(.rail .ad) #adTop, body:has(.rail .ad) #adBottom { max-width: min(1240px, calc(100vw - 664px)); }
   body:has(.rail .ad) .nav a { white-space: nowrap; }
 }
+
+/* Yan reklamlar (son ayar): orantılı genişlik, üst menünün altından ekranın altına kadar boy */
+@media (min-width: 1500px) {
+  .rail { --rw: 200px; width: 200px; top: 78px; bottom: 16px; display: flex; }
+  .rail.l { left: 16px; } .rail.r { right: 16px; }
+  .rail .ad { flex: 1; display: flex; flex-direction: column; margin: 0; }
+  .rail .ad ins { flex: 1; }
+  .rail .ad-ph { flex: 1; min-height: 0; height: 100%; }
+  body:has(.rail .ad) .layout, body:has(.rail .ad) #adTop, body:has(.rail .ad) #adBottom { max-width: min(1240px, calc(100vw - 480px)); }
+}
