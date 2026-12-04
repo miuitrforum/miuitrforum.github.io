@@ -170,6 +170,7 @@ export const api = {
   async updateProfile(patch) { Object.assign(user(db.session), patch); this._emit(); return this.me(); },
   async badges() { return []; },
   async setBadge() { throw new Error('Demo modda rozet verilemez.'); },
+  async sanction() { throw new Error('Demo modda kullanılamaz.'); },
   async adminUpdateProfile() { throw new Error('Demo modda kullanılamaz.'); },
   async isFollowing() { return false; },
   async authEmail() { return 'yonetici@demo'; },

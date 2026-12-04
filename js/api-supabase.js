@@ -218,6 +218,9 @@ export const api = {
     const rest = await splitBirth(userId, patch);
     return sb.from('profiles').update(rest).eq('id', userId).select('*, profile_age').single().then(ok);
   },
+  async sanction(target, kind, days = 0, reason = null) {
+    ok(await sb.rpc('admin_sanction', { target, kind, days, reason }));
+  },
   async isFollowing(userId) {
     if (!me) return false;
     const { data } = await sb.from('follows').select('follower_id').eq('follower_id', me.id).eq('following_id', userId).maybeSingle();

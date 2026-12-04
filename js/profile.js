@@ -135,6 +135,43 @@ function settings(box, u, go) {
 }
 
 // ---------- Yönetici paneli ----------
+const active = (d) => Boolean(d) && (d === 'infinity' || new Date(d) > new Date());
+const untilText = (d) => (d === 'infinity' || new Date(d).getFullYear() > 9000 ? 'süresiz'
+  : new Date(d).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }));
+
+function sanctionBox(u) {
+  if (u.role === 'admin') return '<h3 class="sec">Kart / yaptırım</h3><p class="hint">Yöneticilere kart verilemez.</p>';
+  const st = [active(u.banned_until) ? `🟥 Banlı — bitiş: ${untilText(u.banned_until)}` : '',
+    active(u.muted_until) ? `🟨 Susturuldu — bitiş: ${untilText(u.muted_until)}` : ''].filter(Boolean);
+  return `<div class="card-b" id="sx"><h3 class="sec">Kart / yaptırım</h3>
+    <p class="hint">Kırmızı kart: forumdan uzaklaştırır (hiçbir işlem yapamaz). Sarı kart: susturur (konu, yorum, sohbet, profil mesajı yazamaz).</p>
+    <p><b>Durum:</b> ${st.length ? st.map(esc).join(' · ') : '✅ Temiz'}${u.sanction_reason && st.length ? ` <small>(Sebep: ${esc(u.sanction_reason)})</small>` : ''}</p>
+    <div class="grid2">
+      <div class="field"><label>Süre</label><select id="sxDays">${[[1, '1 gün'], [3, '3 gün'], [7, '7 gün'], [30, '30 gün'], [0, 'Süresiz']].map(([v, l]) => `<option value="${v}" ${v === 7 ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="field"><label>Sebep</label><input id="sxWhy" class="input" maxlength="300" placeholder="Kural ihlali…"></div>
+    </div>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn" data-sx="ban" style="background:#dc2626;color:#fff">🟥 Kırmızı kart (banla)</button>
+      <button type="button" class="btn" data-sx="mute" style="background:#eab308;color:#111">🟨 Sarı kart (sustur)</button>
+      ${active(u.banned_until) ? '<button type="button" class="btn" data-sx="unban">Banı kaldır</button>' : ''}
+      ${active(u.muted_until) ? '<button type="button" class="btn" data-sx="unmute">Susturmayı kaldır</button>' : ''}
+    </div></div>`;
+}
+
+function bindSanction(box, u, go) {
+  $$('[data-sx]', box).forEach((b) => b.addEventListener('click', async () => {
+    const kind = b.dataset.sx;
+    const msg = { ban: 'banlamak', mute: 'susturmak', unban: 'banını kaldırmak', unmute: 'susturmasını kaldırmak' }[kind];
+    if (!confirm(`${u.username} kullanıcısını ${msg} istiyor musun?`)) return;
+    b.disabled = true;
+    try {
+      await api.sanction(u.id, kind, Number($('#sxDays', box).value), $('#sxWhy', box).value.trim() || null);
+      toast('Yaptırım güncellendi');
+      go(`#/u/${encodeURIComponent(u.username)}?tab=yonetim`, true);
+    } catch (err) { toast(errMsg(err), 'err'); b.disabled = false; }
+  }));
+}
+
 async function adminPanel(box, u, go) {
   const all = await api.badges();
   const have = new Set(badgesOf(u).map((b) => b.id));
@@ -146,7 +183,9 @@ async function adminPanel(box, u, go) {
     <label class="row sm" style="gap:8px;margin-bottom:16px"><input type="checkbox" id="aVer" ${u.verified ? 'checked' : ''}> Mavi onay tiki (doğrulanmış hesap)</label>
     <h3 class="sec">Rozetler</h3><p class="hint">İşaretle / kaldır. Otomatik rozetler şartı sağlanınca yeniden verilir.</p>
     <div class="bpick">${all.map((b) => `<label class="bp ${have.has(b.id) ? 'on' : ''}"><input type="checkbox" value="${esc(b.id)}" ${have.has(b.id) ? 'checked' : ''}>${badgeIcon(b, 'sm')}<span>${esc(b.name)}</span></label>`).join('')}</div>
-    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri">Değişiklikleri kaydet</button></div></form>`;
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri">Değişiklikleri kaydet</button></div></form>
+    ${sanctionBox(u)}`;
+  bindSanction(box, u, go);
   $$('.bp input', box).forEach((i) => i.addEventListener('change', () => i.closest('.bp').classList.toggle('on', i.checked)));
 
   $('#af', box).addEventListener('submit', async (e) => {

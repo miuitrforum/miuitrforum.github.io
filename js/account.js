@@ -16,9 +16,12 @@ const SOCIAL = [['telegram', 'Telegram', 'Telegram kullanıcı adınız'], ['fac
 const TEAMS = [['', 'Seçilmedi'],
   ['Türkiye', [['galatasaray', 'Galatasaray'], ['fenerbahce', 'Fenerbahçe'], ['besiktas', 'Beşiktaş'], ['trabzonspor', 'Trabzonspor'],
     ['basaksehir', 'Başakşehir'], ['kasimpasa', 'Kasımpaşa'], ['antalyaspor', 'Antalyaspor'], ['kayserispor', 'Kayserispor'],
-    ['sivasspor', 'Sivasspor'], ['kocaelispor', 'Kocaelispor'], ['erzurumspor', 'Erzurumspor'], ['amedspor', 'Amedspor']]],
+    ['sivasspor', 'Sivasspor'], ['kocaelispor', 'Kocaelispor'], ['erzurumspor', 'Erzurumspor'], ['amedspor', 'Amedspor'],
+    ['alanyaspor', 'Alanyaspor'], ['bursaspor', 'Bursaspor'], ['goztepe', 'Göztepe'], ['konyaspor', 'Konyaspor'],
+    ['rizespor', 'Çaykur Rizespor'], ['samsunspor', 'Samsunspor'], ['eyupspor', 'Eyüpspor'], ['gaziantep', 'Gaziantep FK'],
+    ['genclerbirligi', 'Gençlerbirliği'], ['corumspor', 'Çorumspor']]],
   ['Avrupa', [['real-madrid', 'Real Madrid'], ['barcelona', 'Barcelona'], ['psg', 'Paris Saint-Germain'], ['bayern', 'Bayern Münih'],
-    ['inter', 'Inter'], ['arsenal', 'Arsenal'], ['chelsea', 'Chelsea'], ['liverpool', 'Liverpool'],
+    ['inter', 'Inter'], ['milan', 'AC Milan'], ['arsenal', 'Arsenal'], ['chelsea', 'Chelsea'], ['liverpool', 'Liverpool'],
     ['man-united', 'Manchester United'], ['man-city', 'Manchester City']]],
   ['diger', 'Diğer']];
 const teamOpt = (k, l, cur) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${l}</option>`;
