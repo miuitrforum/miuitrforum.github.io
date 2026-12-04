@@ -19,11 +19,13 @@ export async function profile(el, { params, query, go }) {
   if (mine) tabs.push(['ayarlar', '⚙️ Profil ayarları']);
   if (isAdmin) tabs.push(['yonetim', '🛡️ Yönetim']);
   const following = me && !mine ? await api.isFollowing(u.id) : false;
+  const ignoring = me && !mine ? (await api.ignoredIds()).has(u.id) : false;
 
   el.innerHTML = `<div class="prof">
     <aside class="prof-side card">${userCard(u, { open: true })}
-      ${me && !mine ? `<button class="btn ${following ? '' : 'pri'}" id="followBtn" style="width:100%;margin-top:12px">${following ? '✓ Takip ediliyor' : '＋ Takip et'}</button>` : ''}
-      <div class="prof-follow"><span><b>${u.follower_count || 0}</b> takipçi</span><span><b>${u.following_count || 0}</b> takip</span></div>
+      ${me && !mine ? `<button class="btn ${following ? '' : 'pri'}" id="followBtn" style="width:100%;margin-top:12px">${following ? '✓ Takip ediliyor' : '＋ Takip et'}</button>
+        <button class="btn sm ghost" id="ignBtn" style="width:100%;margin-top:6px">${ignoring ? '✓ Yok sayılıyor — kaldır' : '🚫 Yok say'}</button>` : ''}
+      ${mine || u.show_follows !== false ? `<div class="prof-follow"><span><b>${u.follower_count || 0}</b> takipçi</span><span><b>${u.following_count || 0}</b> takip</span></div>` : ''}
     </aside>
     <section class="prof-main">
       ${u.bio ? `<div class="card"><div class="card-b p-body">${format(u.bio)}</div></div>` : ''}
@@ -34,6 +36,11 @@ export async function profile(el, { params, query, go }) {
   $('#followBtn', el)?.addEventListener('click', async (e) => {
     e.target.disabled = true;
     try { await api.follow(u.id, !following); go(location.hash, true); } catch (err) { toast(errMsg(err), 'err'); e.target.disabled = false; }
+  });
+
+  $('#ignBtn', el)?.addEventListener('click', async (e) => {
+    e.target.disabled = true;
+    try { await api.setIgnore(u.id, !ignoring); toast(ignoring ? 'Yok sayma kaldırıldı' : 'Üye yok sayıldı'); go(location.hash, true); } catch (err) { toast(errMsg(err), 'err'); e.target.disabled = false; }
   });
 
   const box = $('#ptab', el);

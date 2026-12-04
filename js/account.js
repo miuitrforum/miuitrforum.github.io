@@ -5,14 +5,16 @@ import { SITE } from './config.js';
 import { esc, format, ago, avatar, userLink, toast, errMsg, safeUrl, compressImage, $, $$ } from './util.js';
 import { DEVICE_GROUPS, MAX_DEVICES } from './devices.js';
 import { editorHtml, bindEditor, editorValue } from './editor.js';
+import * as X from './account-extra.js';
 
 const MENU = [
-  ['Hesabınız', [['profil', '👤', 'Profiliniz'], ['rozetler', '🏅', 'Rozetlerim']]],
-  ['Ayarlar', [['detaylar', '🪪', 'Kişisel detaylar'], ['guvenlik', '🛡️', 'Şifre ve güvenlik'], ['tercihler', '⚙️', 'Tercihler'], ['takip', '👥', 'Takip ettiklerim']]],
+  ['Hesabınız', [['profil', '👤', 'Profiliniz'], ['bildirimler', '🔔', 'Bildirimler'], ['begeniler', '👍', 'Alınan beğeniler'], ['yerimleri', '🔖', 'Yer işaretleri']]],
+  ['Ayarlar', [['detaylar', '🪪', 'Kişisel detaylar'], ['guvenlik', '🛡️', 'Şifre ve güvenlik'], ['gizlilik', '🔒', 'Gizlilik'], ['tercihler', '⚙️', 'Tercihler'],
+    ['imza', '✍️', 'İmza'], ['bagli', '🔗', 'Bağlı hesaplar'], ['takip', '👥', 'Takip ettiklerim'], ['yoksay', '🚫', 'Yok sayılanlar']]],
 ];
-const TITLES = { detaylar: 'Kişisel detaylar', guvenlik: 'Şifre ve güvenlik', tercihler: 'Tercihler', takip: 'Takip ettiklerim' };
-const SOCIAL = [['telegram', 'Telegram', 'Telegram kullanıcı adınız'], ['facebook', 'Facebook', ''], ['twitter', 'Twitter', ''],
-  ['instagram', 'İnstagram', ''], ['youtube', 'Youtube', 'Kanal adınız'], ['google', 'Google', 'Google Haberler adınız']];
+const TITLES = { bildirimler: 'Bildirimler', begeniler: 'Alınan beğeniler', yerimleri: 'Yer işaretleri', detaylar: 'Kişisel detaylar',
+  guvenlik: 'Şifre ve güvenlik', gizlilik: 'Gizlilik', tercihler: 'Tercihler', imza: 'İmza', bagli: 'Bağlı hesaplar',
+  takip: 'Takip ettiklerim', yoksay: 'Yok sayılanlar' };
 const TEAMS = [['', 'Seçilmedi'],
   ['Türkiye', [['galatasaray', 'Galatasaray'], ['fenerbahce', 'Fenerbahçe'], ['besiktas', 'Beşiktaş'], ['trabzonspor', 'Trabzonspor'],
     ['basaksehir', 'Başakşehir'], ['kasimpasa', 'Kasımpaşa'], ['antalyaspor', 'Antalyaspor'], ['kayserispor', 'Kayserispor'],
@@ -46,7 +48,14 @@ export async function account(el, { params, go }) {
   const box = $('#accBox', el);
   if (sec === 'guvenlik') return security(box);
   if (sec === 'tercihler') return prefs(box, me);
-  if (sec === 'takip') return followingList(box);
+  if (sec === 'takip') return X.followingTab(box);
+  if (sec === 'bildirimler') return X.notificationsTab(box);
+  if (sec === 'begeniler') return X.likesTab(box);
+  if (sec === 'yerimleri') return X.bookmarksTab(box);
+  if (sec === 'gizlilik') return X.privacyTab(box, me, go);
+  if (sec === 'imza') return X.signatureTab(box, me, go);
+  if (sec === 'bagli') return X.connectedTab(box, me, go);
+  if (sec === 'yoksay') return X.ignoredTab(box);
   return details(box, me, go);
 }
 
@@ -61,7 +70,6 @@ function devicePicker(selected) {
 
 async function details(box, me, go) {
   const email = await api.authEmail().catch(() => '');
-  const social = me.social || {};
   const birthLocked = Boolean(me.birth_date);
   box.innerHTML = `<form id="dt">
     ${row('E-posta:', `<div class="row" style="gap:10px"><span>${esc(email)}</span><a class="btn sm" href="#/account/guvenlik">Değiştir</a></div>`)}
@@ -79,8 +87,6 @@ async function details(box, me, go) {
     ${row('İnternet sitesi:', `<input id="pWeb" maxlength="120" value="${esc(me.website || '')}" placeholder="https://">`)}
     ${row('Cihazlar:', devicePicker(me.devices), 'Gerekli alan')}
     ${row('Hakkınızda:', editorHtml('pBio', me.bio || '', 'Kendini tanıt…', { attach: false, max: 1000, rows: 7 }))}
-    <h3 class="acc-sec">Sosyal kimlikler</h3>
-    ${SOCIAL.map(([k, l, h]) => row(`${l}:`, `<input data-soc="${k}" maxlength="60" value="${esc(social[k] || '')}">${h ? `<p class="hint">${h}</p>` : ''}`)).join('')}
     <div class="acc-save"><button class="btn pri">💾 Kaydet</button></div></form>`;
 
   // Avatar
@@ -115,10 +121,9 @@ async function details(box, me, go) {
       if (web && !safeUrl(/^https?:/i.test(web) ? web : `https://${web}`)) throw new Error('İnternet sitesi geçersiz.');
       const devices = boxes.filter((i) => i.checked).map((i) => i.value);
       if (!devices.length) throw new Error('En az bir cihaz seçmelisin (gerekli alan).');
-      const soc = Object.fromEntries($$('[data-soc]', box).map((i) => [i.dataset.soc, i.value.trim().replace(/^@/, '')]).filter(([, x]) => x));
       const patch = {
         title: v('#pTitle') || null, location: v('#pLoc') || null, website: web || null, bio: editorValue($('#pBio', box)) || null,
-        devices, social: soc, show_birthday: $('#pShowB', box).checked, show_birth_year: $('#pShowY', box).checked,
+        devices, show_birthday: $('#pShowB', box).checked, show_birth_year: $('#pShowY', box).checked,
       };
       if (!birthLocked && v('#pBirth')) patch.birth_date = v('#pBirth');
       if (blob) patch.avatar_url = await api.uploadAvatar(blob);
@@ -158,20 +163,13 @@ function prefs(box, me) {
   box.innerHTML = `<form id="pf">
     ${row('Tema:', `<select id="th"><option value="dark" ${theme === 'dark' ? 'selected' : ''}>Koyu</option><option value="light" ${theme === 'light' ? 'selected' : ''}>Açık</option></select>`)}
     ${row('Takımın:', `<select id="tm">${teamOptions(me.team || '')}</select><p class="hint">Seçtiğin takımın rozetini kazanırsın; takımını değiştirirsen rozet de değişir.</p>`)}
+    ${row('E-posta seçenekleri:', `<label class="chk"><input type="checkbox" id="em2" ${me.email_news ? 'checked' : ''}> Haberler ve güncelleme e-postaları al</label>`)}
     <div class="acc-save"><button class="btn pri">💾 Kaydet</button></div></form>`;
   $('#pf', box).addEventListener('submit', async (e) => {
     e.preventDefault();
     const t = $('#th', box).value;
     document.documentElement.dataset.theme = t;
     try { localStorage.setItem('theme', t); } catch { /* yok say */ }
-    try { await api.updateProfile({ team: $('#tm', box).value || null }); toast('Tercihler kaydedildi'); } catch (err) { toast(errMsg(err), 'err'); }
+    try { await api.updateProfile({ team: $('#tm', box).value || null, email_news: $('#em2', box).checked }); toast('Tercihler kaydedildi'); } catch (err) { toast(errMsg(err), 'err'); }
   });
-}
-
-// ---------- Takip ettiklerim ----------
-async function followingList(box) {
-  const list = await api.following();
-  box.innerHTML = list.length
-    ? list.map((u) => `<div class="topic-row">${avatar(u, 40)}<div>${userLink(u)}<div class="t-meta">Takip: ${ago(u.since)}</div></div></div>`).join('')
-    : '<div class="empty">Henüz kimseyi takip etmiyorsun.</div>';
 }

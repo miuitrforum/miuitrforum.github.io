@@ -9,6 +9,7 @@ const AUTHOR = 'author:profiles!topics_author_id_fkey(id,username,avatar_url,rol
 const LAST = 'last:profiles!topics_last_poster_id_fkey(username,role,verified)';
 const TOPIC_SEL = `*, ${AUTHOR}, ${LAST}, forum:forums(slug,name,icon)`;
 const BADGES = 'user_badges(granted_at, badge:badges(*))';
+let ignoredCache = null;
 const POST_AUTHOR = `author:profiles!posts_author_id_fkey(*, profile_age, ${BADGES})`;
 
 const RANGE_PAST_END = 'PGRST103'; // istenen sayfa son sayfadan sonra: boş sayfa döndür
@@ -312,7 +313,7 @@ export const api = {
   presence(onChange) {
     const key = me?.id || `guest-${Math.random().toString(36).slice(2)}`;
     const ch = sb.channel('online', { config: { presence: { key } } });
-    const base = me ? { username: me.username, role: me.role, avatar_url: me.avatar_url, verified: me.verified } : {};
+    const base = me && me.show_online !== false ? { username: me.username, role: me.role, avatar_url: me.avatar_url, verified: me.verified } : {};
     let ready = false;
     const track = () => { if (ready) ch.track({ ...base, ...pageInfo, at: Date.now() }); };
     ch.on('presence', { event: 'sync' }, () => {
@@ -331,6 +332,50 @@ export const api = {
       .eq('user_id', me.id).order('id', { ascending: false }).limit(30).then(ok);
   },
   async markRead() {
-    if (me) await sb.from('notifications').update({ read: true }).eq('user_id', me.id).eq('read', false);
+    if (me) await sb.rpc('mark_notifications_read');
+  },
+  /** Hesap sekmeleri için tüm bildirimler; kind verilirse yalnızca o tür (ör. 'like') */
+  async notificationsAll(kind = null) {
+    if (!me) return [];
+    let q = sb.from('notifications')
+      .select('*, actor:profiles!notifications_actor_id_fkey(username,avatar_url,role,verified), topic:topics(id,title)')
+      .eq('user_id', me.id).order('id', { ascending: false }).limit(100);
+    if (kind) q = q.eq('kind', kind);
+    return q.then(ok);
+  },
+  async bookmarks() {
+    if (!me) return [];
+    const rows = await sb.from('bookmarks').select(`created_at, topic:topics(${TOPIC_SEL})`).eq('user_id', me.id)
+      .order('created_at', { ascending: false }).then(ok);
+    return rows.filter((r) => r.topic).map((r) => ({ ...r.topic, saved_at: r.created_at }));
+  },
+  async isBookmarked(topicId) {
+    if (!me) return false;
+    const { data } = await sb.from('bookmarks').select('topic_id').eq('user_id', me.id).eq('topic_id', topicId).maybeSingle();
+    return Boolean(data);
+  },
+  async setBookmark(topicId, on) {
+    ok(on ? await sb.from('bookmarks').upsert({ user_id: me.id, topic_id: topicId })
+      : await sb.from('bookmarks').delete().eq('user_id', me.id).eq('topic_id', topicId));
+  },
+  async ignores() {
+    if (!me) return [];
+    const rows = await sb.from('ignores').select('created_at, user:profiles!ignores_ignored_id_fkey(id,username,avatar_url,role,verified)')
+      .eq('user_id', me.id).order('created_at', { ascending: false }).then(ok);
+    return rows.filter((r) => r.user).map((r) => ({ ...r.user, since: r.created_at }));
+  },
+  async setIgnore(userId, on) {
+    ok(on ? await sb.from('ignores').upsert({ user_id: me.id, ignored_id: userId })
+      : await sb.from('ignores').delete().eq('user_id', me.id).eq('ignored_id', userId));
+    ignoredCache = null;
+  },
+  /** Yok sayılan üye kimlikleri (önbellekli) */
+  async ignoredIds() {
+    if (!me) return new Set();
+    if (!ignoredCache) {
+      const rows = await sb.from('ignores').select('ignored_id').eq('user_id', me.id).then(ok);
+      ignoredCache = new Set(rows.map((r) => r.ignored_id));
+    }
+    return ignoredCache;
   },
 };

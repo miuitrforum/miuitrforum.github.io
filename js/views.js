@@ -115,14 +115,17 @@ function romCard(rom) {
     </div></div>`;
 }
 
-function postHtml(p, t, idx, me) {
+function postHtml(p, t, idx, me, ignored = new Set()) {
   const mine = me && p.author?.id === me.id;
+  const hide = !mine && ignored.has(p.author?.id);
   const canEdit = mine || isMod();
-  return `<article class="post" id="p${p.id}" data-id="${p.id}">
+  return `${hide ? `<div class="post-ign">🚫 Yok saydığın <b>${esc(p.author?.username || 'üye')}</b> adlı üyenin mesajı gizlendi. <button class="btn sm ghost" data-show="${p.id}">Göster</button></div>` : ''}
+  <article class="post" id="p${p.id}" data-id="${p.id}"${hide ? ' hidden' : ''}>
     <div class="p-user">${userCard(p.author, { compact: true })}</div>
     <div class="p-main">
       <div class="p-head"><span>${ago(p.created_at)}${p.edited_at ? ' · düzenlendi' : ''}</span><a href="#/t/${t.id}?p=${Math.ceil(idx / PS)}&post=${p.id}">#${idx}</a></div>
       <div class="p-body">${format(p.body)}</div>
+      ${p.author?.signature ? `<div class="p-sig">${format(p.author.signature)}</div>` : ''}
       <div class="p-foot">
         <div class="row" style="gap:6px">
           <button class="btn sm like-btn ${p.liked ? 'on' : ''}" data-act="like" ${me && !mine ? '' : 'disabled'}>👍 <span>${p.like_count}</span></button>
@@ -141,7 +144,7 @@ export async function topic(el, { params, query, go }) {
   el.innerHTML = skeleton(3);
   const id = +params.id;
   const page = +query.p || 1;
-  const [t, posts] = await Promise.all([api.topic(id), api.posts(id, page)]);
+  const [t, posts, ignored, marked] = await Promise.all([api.topic(id), api.posts(id, page), api.ignoredIds(), api.isBookmarked(id)]);
   if (!t) return notFound(el, 'Konu');
   // Son sayfadan sonrası istendiyse (ör. son mesaj silindi) son sayfaya git
   const lastPage = Math.max(1, Math.ceil(((t.reply_count || 0) + 1) / PS));
@@ -154,6 +157,7 @@ export async function topic(el, { params, query, go }) {
     <div class="page-h"><div><h1>${t.locked ? '🔒 ' : ''}${prefixTag(t.prefix)}${esc(t.title)}</h1>
       <p class="sm">${userLink(t.author)} başlattı · ${ago(t.created_at)} · ${num(t.views)} görüntüleme · ${num(t.reply_count)} cevap</p>
       ${shareBar(t.title)}
+      ${me ? `<button class="btn sm ${marked ? 'pri' : ''}" id="bmBtn" style="margin-top:6px">${marked ? '🔖 Yer işaretlendi' : '🔖 Yer işareti'}</button>` : ''}
       <div class="row" style="gap:6px;margin-top:6px">${t.tags.map((g) => `<a class="chip" href="#/search?tag=${encodeURIComponent(g)}">#${esc(g)}</a>`).join('')}</div></div>
       ${isMod() ? `<div class="row" style="gap:6px">
         <button class="btn sm" data-mod="pin">${t.pinned ? 'Sabitlemeyi kaldır' : '📌 Sabitle'}</button>
@@ -161,10 +165,21 @@ export async function topic(el, { params, query, go }) {
         <button class="btn sm danger" data-mod="delete">Konuyu sil</button></div>` : ''}
     </div>
     ${t.rom && page === 1 ? romCard(t.rom) : ''}
-    <div id="posts">${posts.items.map((p, i) => postHtml(p, t, firstIdx + i + 1, me) + ((i + 1) % ADS.inPostEvery === 1 && i < posts.items.length - 1 ? adSlot('inPost', 'post-ad') : '')).join('')}</div>
+    <div id="posts">${posts.items.map((p, i) => postHtml(p, t, firstIdx + i + 1, me, ignored) + ((i + 1) % ADS.inPostEvery === 1 && i < posts.items.length - 1 ? adSlot('inPost', 'post-ad') : '')).join('')}</div>
     ${pager(page, posts.total, PS, `#/t/${id}`)}
     <div class="card" id="replyBox"><div class="card-b">${replyForm(t, me)}</div></div>`;
   bindShare(el);
+  $$('[data-show]', el).forEach((b) => b.addEventListener('click', () => { $(`#p${b.dataset.show}`, el).hidden = false; b.parentElement.remove(); }));
+  let isMarked = marked;
+  $('#bmBtn', el)?.addEventListener('click', async (e) => {
+    const b = e.currentTarget; b.disabled = true;
+    try {
+      await api.setBookmark(id, !isMarked); isMarked = !isMarked;
+      b.textContent = isMarked ? '🔖 Yer işaretlendi' : '🔖 Yer işareti'; b.classList.toggle('pri', isMarked);
+      toast(isMarked ? 'Yer işaretlerine eklendi' : 'Yer işareti kaldırıldı');
+    } catch (err) { toast(errMsg(err), 'err'); }
+    b.disabled = false;
+  });
 
   const target = query.post && $(`#p${CSS.escape(query.post)}`, el);
   if (target) { target.classList.add('hl'); target.scrollIntoView(); }

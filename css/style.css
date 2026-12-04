@@ -924,3 +924,10 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 .foot-legal{font-size:12px;opacity:.75;padding-top:8px;padding-bottom:14px;line-height:1.55}
 .foot-legal p{margin:4px 0}
 .foot-links{flex-wrap:wrap}
+
+/* Hesap sekmeleri */
+.acc-top{padding:12px 16px 4px;margin:0}
+.topic-row.unread{background:color-mix(in srgb,var(--acc,#ff6900) 8%,transparent)}
+.bm-row{display:flex;align-items:center;gap:6px}.bm-row>:first-child{flex:1;min-width:0}
+.p-sig{border-top:1px dashed var(--line,#3334);margin-top:12px;padding-top:8px;font-size:13px;opacity:.85;max-height:160px;overflow:hidden}
+.post-ign{padding:10px 14px;margin:8px 0;border:1px dashed var(--line,#3334);border-radius:8px;font-size:13px;opacity:.8}
