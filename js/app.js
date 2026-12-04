@@ -159,7 +159,8 @@ async function sidebar() {
       <div><dt>Üyeler</dt><dd>${num(s.users)}</dd></div>${s.newest ? `<div><dt>Son üye</dt><dd>${userLink({ username: s.newest })}</dd></div>` : ''}</dl></div></div>
     ${adSlot('sideTall', 'side-tall')}
     <div class="card side-blk"><div class="card-h"><h3>Paylaş</h3></div><div class="card-b">${shareHtml()}</div></div>
-    ${adSlot('side', 'side-small')}`;
+    ${adSlot('side', 'side-small')}
+    ${adSlot('sideBottom', 'side-tall')}`;
   bindShare(side);
 }
 
