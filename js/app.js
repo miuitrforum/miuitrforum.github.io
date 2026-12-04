@@ -276,6 +276,7 @@ main();
 // Konu içindeki küçük resme tıklanınca tam boyutu gösterir
 document.addEventListener('click', (e) => {
   const img = e.target.closest?.('.p-body .p-img');
+  if (img?.closest('.ed-area')) return; // editörde yazarken büyütme açılmasın
   if (!img) return;
   const box = document.createElement('div');
   box.className = 'lbox';

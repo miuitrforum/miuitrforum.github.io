@@ -4,7 +4,7 @@ import { api } from './api.js';
 import { SITE } from './config.js';
 import { esc, format, ago, avatar, userLink, toast, errMsg, safeUrl, compressImage, $, $$ } from './util.js';
 import { DEVICE_GROUPS, MAX_DEVICES } from './devices.js';
-import { editorHtml, bindEditor } from './editor.js';
+import { editorHtml, bindEditor, editorValue } from './editor.js';
 
 const MENU = [
   ['Hesabınız', [['profil', '👤', 'Profiliniz'], ['rozetler', '🏅', 'Rozetlerim']]],
@@ -114,7 +114,7 @@ async function details(box, me, go) {
       if (!devices.length) throw new Error('En az bir cihaz seçmelisin (gerekli alan).');
       const soc = Object.fromEntries($$('[data-soc]', box).map((i) => [i.dataset.soc, i.value.trim().replace(/^@/, '')]).filter(([, x]) => x));
       const patch = {
-        title: v('#pTitle') || null, location: v('#pLoc') || null, website: web || null, bio: $('#pBio', box).value.trim() || null,
+        title: v('#pTitle') || null, location: v('#pLoc') || null, website: web || null, bio: editorValue($('#pBio', box)) || null,
         devices, social: soc, show_birthday: $('#pShowB', box).checked, show_birth_year: $('#pShowY', box).checked,
       };
       if (!birthLocked && v('#pBirth')) patch.birth_date = v('#pBirth');

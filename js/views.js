@@ -6,7 +6,7 @@ import { adSlot } from './ads.js';
 import { icon } from './icons.js';
 import { shareBar, bindShare } from './pages.js';
 import { userCard } from './profilecard.js';
-import { bindEditor as bindEditorRaw, editorHtml, isUploading, editorValue } from './editor.js';
+import { bindEditor as bindEditorRaw, editorHtml, isUploading, editorValue, editorAppend } from './editor.js';
 import { esc, format, ago, num, avatar, userLink, ROLE_LABEL, toast, errMsg, pager, safeUrl, $, $$ } from './util.js';
 
 const PS = SITE.pageSize;
@@ -208,9 +208,7 @@ function bindTopic(el, t, posts, go) {
         p.liked = !p.liked; p.like_count += p.liked ? 1 : -1;
         b.classList.toggle('on', p.liked); $('span', b).textContent = p.like_count; b.disabled = false;
       } else if (b.dataset.act === 'quote') {
-        const ta = $('#replyBody', el);
-        ta.value += `> **${p.author?.username || ''}:** ${p.body.split('\n').slice(0, 4).join(' ')}\n\n`;
-        ta.focus(); ta.scrollIntoView({ block: 'center' });
+        editorAppend($('#replyBody', el), `> **${p.author?.username || ''}:** ${p.body.split('\n').slice(0, 4).join(' ')}`);
       } else if (b.dataset.act === 'edit') {
         const body = $('.p-body', art);
         if (body.querySelector('textarea')) return; // zaten düzenleniyor
