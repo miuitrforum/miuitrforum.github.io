@@ -24,7 +24,7 @@ export const SITE = {
 // Reklam altyapısı. Google AdSense onaylanınca client ve slot kimliklerini yazman yeterli.
 // client boşken reklam alanları yalnızca yöneticilere "Reklam alanı" olarak görünür, ziyaretçiler hiçbir şey görmez.
 export const ADS = {
-  client: '',               // ör. 'ca-pub-1234567890123456'
+  client: 'ca-pub-4466305699687991', // AdSense yayıncı kimliği
   autoAds: true,            // AdSense otomatik reklamları (tam ekran "vignette" geçiş reklamları dahil)
   slots: {                  // AdSense panelinde oluşturulan reklam biriminin data-ad-slot numarası
     top: '', inPost: '', side: '', bottom: '', interstitial: '',
