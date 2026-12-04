@@ -460,3 +460,12 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
   .mtip { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .ubar.gold, .ubar.gold::after, .house .ic { animation: none !important; } }
+
+/* Alt forum bağlantıları (referanstaki gibi açıklamanın altında küçük liste) */
+.f-subs { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 5px; font-size: 12.5px; }
+.f-subs a { color: var(--tx2); display: inline-flex; align-items: center; gap: 4px; }
+.f-subs a i { font-style: normal; font-size: 11px; opacity: .85; }
+.f-subs a::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--acc); opacity: .6; }
+.f-subs a i { display: none; }
+.f-subs a:hover { color: var(--acc); }
+.f-desc { white-space: normal; }

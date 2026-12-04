@@ -26,6 +26,24 @@ async function loadMe(user) {
   return me;
 }
 
+/** Üst forumların altına alt forumları yerleştirir; sayıları ve son konuyu üst foruma toplar */
+export function groupForums(cats, forums) {
+  const kids = (id) => forums.filter((x) => x.parent_id === id);
+  const later = (a, b) => (!a ? b : !b ? a : (a.last_post_at > b.last_post_at ? a : b));
+  return cats.map((c) => ({
+    ...c,
+    forums: forums.filter((f) => f.category_id === c.id && !f.parent_id).map((f) => {
+      const subs = kids(f.id);
+      return {
+        ...f, subs,
+        topic_count: subs.reduce((n, x) => n + x.topic_count, f.topic_count),
+        post_count: subs.reduce((n, x) => n + x.post_count, f.post_count),
+        last: subs.reduce((l, x) => later(l, x.last), f.last),
+      };
+    }),
+  })).filter((c) => c.forums.length);
+}
+
 export const api = {
   mode: 'supabase',
   me: () => me,
@@ -73,16 +91,19 @@ export const api = {
       ? await sb.from('topics').select(`id,title,last_post_at,${LAST}`).in('id', ids).then(ok)
       : [];
     const byId = Object.fromEntries(lasts.map((t) => [t.id, t]));
-    return cats.map((c) => ({
-      ...c,
-      forums: forums.filter((f) => f.category_id === c.id).map((f) => ({ ...f, last: byId[f.last_topic_id] || null })),
-    }));
+    return groupForums(cats, forums.map((f) => ({ ...f, last: byId[f.last_topic_id] || null })));
   },
   async forum(slug) {
-    return sb.from('forums').select('*').eq('slug', slug).maybeSingle().then(ok);
+    const f = await sb.from('forums').select('*').eq('slug', slug).maybeSingle().then(ok);
+    if (!f) return null;
+    const [subs, parent] = await Promise.all([
+      sb.from('forums').select('*').eq('parent_id', f.id).order('sort').then(ok),
+      f.parent_id ? sb.from('forums').select('slug,name,icon').eq('id', f.parent_id).maybeSingle().then(ok) : null,
+    ]);
+    return { ...f, subs, parent };
   },
   async forumList() {
-    return sb.from('forums').select('id,slug,name,icon,is_rom,category_id').order('category_id').order('sort').then(ok);
+    return sb.from('forums').select('id,slug,name,icon,is_rom,category_id,parent_id').order('category_id').order('sort').then(ok);
   },
 
   /** @param {{forumId?:number, sort?:string, page?:number, rom?:boolean, q?:string, tag?:string, device?:string, authorId?:string}} o */

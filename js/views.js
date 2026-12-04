@@ -51,6 +51,16 @@ async function topicList(el, opts, base) {
 }
 
 // ---------- Ana sayfa ----------
+const subLinks = (subs) => (subs?.length
+  ? `<div class="f-subs">${subs.map((x) => `<a href="#/f/${esc(x.slug)}"><i>${esc(x.icon)}</i>${esc(x.name)}</a>`).join('')}</div>` : '');
+const forumRow = (f) => `<div class="forum-row">
+    <div class="f-ico">${esc(f.icon)}</div>
+    <div style="min-width:0"><a class="f-name" href="#/f/${esc(f.slug)}">${esc(f.name)}</a>${f.is_rom ? '<span class="tag-rom">ROM</span>' : ''}
+      <div class="f-desc">${esc(f.description || '')}</div></div>
+    <div class="f-stats"><b>${num(f.topic_count)}</b> konu<br><b>${num(f.post_count)}</b> mesaj</div>
+    <div class="f-last"><span class="muted">${f.topic_count ? `${num(f.topic_count)} konu` : 'Henüz konu yok'}</span></div>
+  </div>`;
+
 export async function home(el) {
   el.innerHTML = `<section class="hero">
       <h1>Xiaomi, HyperOS ve Custom ROM topluluğu</h1>
@@ -63,7 +73,7 @@ export async function home(el) {
       ${c.forums.map((f) => `<div class="forum-row">
         <div class="f-ico">${esc(f.icon)}</div>
         <div style="min-width:0"><a class="f-name" href="#/f/${esc(f.slug)}">${esc(f.name)}</a>${f.is_rom ? '<span class="tag-rom">ROM</span>' : ''}
-          <div class="f-desc">${esc(f.description || '')}</div></div>
+          <div class="f-desc">${esc(f.description || '')}</div>${subLinks(f.subs)}</div>
         <div class="f-stats"><b>${num(f.topic_count)}</b> konu<br><b>${num(f.post_count)}</b> mesaj</div>
         <div class="f-last">${f.last ? `<a class="t" href="#/t/${f.last.id}">${esc(f.last.title)}</a><span class="muted">${ago(f.last.last_post_at)} · </span>${userLink(f.last.last)}` : '<span class="muted">Henüz konu yok</span>'}</div>
       </div>`).join('')}
@@ -76,9 +86,10 @@ export async function forum(el, { params, query }) {
   const f = await api.forum(params.slug);
   if (!f) return notFound(el, 'Bölüm');
   document.title = `${f.name} — ${SITE.name}`;
-  el.innerHTML = `<div class="crumbs"><a href="#/">Forumlar</a><span>›</span>${esc(f.name)}</div>
+  el.innerHTML = `<div class="crumbs"><a href="#/">Forumlar</a><span>›</span>${f.parent ? `<a href="#/f/${esc(f.parent.slug)}">${esc(f.parent.name)}</a><span>›</span>` : ''}${esc(f.name)}</div>
     <div class="page-h"><div><h1>${esc(f.icon)} ${esc(f.name)}</h1><p>${esc(f.description || '')}</p></div>
-      <a class="btn pri" href="#/new?f=${esc(f.slug)}">✍️ Yeni konu</a></div><div id="list">${skeleton()}</div>`;
+      <a class="btn pri" href="#/new?f=${esc(f.slug)}">✍️ Yeni konu</a></div>
+    ${f.subs?.length ? `<section class="card"><div class="card-h"><h2>📂 Alt forumlar</h2></div>${f.subs.map(forumRow).join('')}</section>` : ''}<div id="list">${skeleton()}</div>`;
   await topicList($('#list', el), { forumId: f.id, sort: query.sort, page: +query.p || 1 }, `#/f/${f.slug}`);
 }
 
