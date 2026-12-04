@@ -193,7 +193,23 @@ function bindChrome() {
   setInterval(refreshNotifs, 60_000);
 }
 
+// Yeni yayın çıktıysa sayfayı bir kez kendiliğinden yeniler (tarayıcı önbelleği eski sürümü göstermesin)
+const BUILD = document.querySelector('meta[name="build"]')?.content || '';
+const UPDATE_CHECK_MS = 5 * 60 * 1000;
+async function checkUpdate() {
+  try {
+    const html = await (await fetch(`./index.html?b=${Date.now()}`, { cache: 'no-store' })).text();
+    const live = html.match(/<meta name="build" content="(\w+)">/)?.[1];
+    if (!live || !BUILD || live === BUILD) return;
+    if (sessionStorage.getItem('reloadedFor') === live) return; // aynı sürüm için tek sefer
+    sessionStorage.setItem('reloadedFor', live);
+    location.reload();
+  } catch { /* çevrimdışıyken sessizce geç */ }
+}
+
 async function main() {
+  checkUpdate();
+  setInterval(checkUpdate, UPDATE_CHECK_MS);
   bindChrome();
   initHoverCards();
   initAds();
