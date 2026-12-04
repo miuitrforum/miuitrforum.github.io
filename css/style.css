@@ -327,7 +327,11 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 .sec { font-size: 15px; margin: 6px 0 10px; }
 .bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-bottom: 18px; }
 .bcard { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--bg2); border: 1px solid var(--line); font-size: 14px; }
-.bcard.off { opacity: .45; filter: grayscale(.8); }
+.bcard.off { border-style: dashed; }
+.bcard.off > :first-child { opacity: .4; filter: grayscale(.85); } /* yalnızca rozet simgesi soluk */
+.bcard.off b { color: var(--tx); }
+.bcard.off .hint { color: var(--tx2, var(--tx)); opacity: .9; }
+.bcard.off .btask { color: var(--tx); opacity: 1; }
 .bpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px; }
 .bp { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg2); cursor: pointer; font-size: 13px; }
 .bp.on { border-color: var(--acc); background: var(--acc-soft); }
