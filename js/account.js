@@ -86,7 +86,7 @@ async function details(box, me, go) {
     ${row('Konum:', `<input id="pLoc" maxlength="40" value="${esc(me.location || '')}">`)}
     ${row('İnternet sitesi:', `<input id="pWeb" maxlength="120" value="${esc(me.website || '')}" placeholder="https://">`)}
     ${row('Cihazlar:', devicePicker(me.devices), 'Gerekli alan')}
-    ${row('Hakkınızda:', editorHtml('pBio', me.bio || '', 'Kendini tanıt…', { attach: false, max: 1000, rows: 7 }))}
+    ${row('Hakkınızda:', editorHtml('pBio', me.bio || '', 'Kendini tanıt…', { attach: false, max: 3000, rows: 7 }))}
     <div class="acc-save"><button class="btn pri">💾 Kaydet</button></div></form>`;
 
   // Avatar

@@ -74,8 +74,8 @@ export function privacyTab(box, me, go) {
 // ---------- İmza ----------
 export function signatureTab(box, me, go) {
   box.innerHTML = `<form id="sg">
-    <p class="hint" style="margin:0 0 12px">İmzan, forumdaki her mesajının altında görünür. En fazla 500 karakter. BBCode ([CENTER], [SIZE=5], [B], [COLOR=#F0A52B], [URL=https://…]) desteklenir; “https://” ile başlayan güvenli bağlantılar verilebilir.</p>
-    ${editorHtml('pSig', me.signature || '', 'İmzanı yaz…', { attach: false, max: 500, rows: 5 })}
+    <p class="hint" style="margin:0 0 12px">İmzan, forumdaki her mesajının altında görünür. En fazla 1000 karakter. BBCode ([CENTER], [SIZE=5], [B], [COLOR=#F0A52B], [URL=https://…]) desteklenir; “https://” ile başlayan güvenli bağlantılar verilebilir.</p>
+    ${editorHtml('pSig', me.signature || '', 'İmzanı yaz…', { attach: false, max: 1000, rows: 5 })}
     <h3 class="acc-sec">Önizleme</h3><div class="p-sig" id="sgPrev">${me.signature ? format(me.signature) : '<span class="hint">İmza yok</span>'}</div>
     <div class="acc-save"><button class="btn pri">💾 Kaydet</button></div></form>`;
   bindEditor(box, format);
