@@ -1,0 +1,20 @@
+<!-- Supabase > Authentication > Emails > "Reset password"
+     Konu (Subject): MIUITR Forum — Şifre sıfırlama -->
+<div style="margin:0;padding:24px 0;background:#f4f5f7;font-family:Arial,Helvetica,sans-serif;color:#1f2937">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden">
+    <tr><td style="background:#ff6900;padding:20px 28px;color:#ffffff;font-size:22px;font-weight:bold">MIUITR Forum</td></tr>
+    <tr><td style="padding:28px">
+      <h1 style="margin:0 0 12px;font-size:20px">Şifreni sıfırla 🔑</h1>
+      <p style="margin:0 0 16px;line-height:1.6">Hesabın için şifre sıfırlama isteği aldık. Yeni şifreni belirlemek için aşağıdaki düğmeye tıkla.</p>
+      <p style="margin:24px 0;text-align:center">
+        <a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#ff6900;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:8px">Yeni şifre belirle</a>
+      </p>
+      <p style="margin:0 0 8px;font-size:13px;color:#6b7280;line-height:1.6">Düğme çalışmazsa bu bağlantıyı tarayıcına yapıştır:<br><a href="{{ .ConfirmationURL }}" style="color:#ff6900;word-break:break-all">{{ .ConfirmationURL }}</a></p>
+      <p style="margin:16px 0 0;font-size:13px;color:#6b7280;line-height:1.6">Bu isteği sen yapmadıysan bu e-postayı görmezden gel; şifren değişmez.</p>
+    </td></tr>
+    <tr><td style="padding:16px 28px;background:#f9fafb;font-size:12px;color:#9ca3af;line-height:1.5">
+      Bu e-posta <a href="https://miuitrforum.github.io" style="color:#9ca3af">miuitrforum.github.io</a> tarafından gönderildi.<br>
+      MIUITR Forum bağımsız bir kullanıcı topluluğudur; Xiaomi ile resmi bir bağı yoktur. © MIUITR Forum — Tüm hakları saklıdır.
+    </td></tr>
+  </table>
+</div>
