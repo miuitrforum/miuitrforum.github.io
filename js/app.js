@@ -8,7 +8,7 @@ import { profile } from './profile.js';
 import { account } from './account.js';
 import { initHoverCards } from './hovercard.js';
 import { whatsNew, onlinePage, setOnline } from './pages.js';
-import { adSlot, fillAds, onPageView, initAds } from './ads.js';
+import { fillAds, onPageView, initAds } from './ads.js';
 
 const ROUTES = [
   [/^\/?$/, V.home, 'home'],
@@ -136,31 +136,62 @@ async function openNotifs() {
 
 // ---------- Kenar çubuğu ----------
 let online = { users: [], guests: 0 };
-let sideCache = { at: 0, stats: null, latest: [] };
+let sideCache = { at: 0, stats: null, wall: [] };
+const STAFF_ROLES = new Set(['admin', 'mod']);
+const ROLE_NAME = { admin: 'Yönetici', mod: 'Moderatör' };
+const SIDE_TTL_MS = 60_000;
+
 async function sidebar() {
   const side = $('#side');
-  if (Date.now() - sideCache.at > 60_000) {
-    try {
-      const [stats, latest] = await Promise.all([api.stats(), api.topics({ sort: 'new', page: 1 })]);
-      sideCache = { at: Date.now(), stats, latest: latest.items.slice(0, 6) };
-    } catch { /* kenar çubuğu boş kalabilir */ }
+  if (Date.now() - sideCache.at > SIDE_TTL_MS) {
+    const [stats, wall] = await Promise.all([api.stats().catch(() => null), api.profilePosts({ limit: 5 }).catch(() => [])]);
+    sideCache = { at: Date.now(), stats, wall };
   }
   const s = sideCache.stats || {};
   side.innerHTML = `
-    <div class="card"><div class="card-h"><h3>📊 İstatistikler</h3></div><div class="card-b">
-      <div class="stat-grid"><div class="stat"><b>${num(s.topics)}</b><span>Konu</span></div><div class="stat"><b>${num(s.posts)}</b><span>Mesaj</span></div>
-      <div class="stat"><b>${num(s.users)}</b><span>Üye</span></div><div class="stat"><b id="onlineCount">${num(online.users.length + online.guests)}</b><span>Çevrimiçi</span></div></div>
-      ${s.newest ? `<p class="sm" style="margin:12px 0 0">En yeni üye: ${userLink({ username: s.newest })}</p>` : ''}
-    </div></div>
-    <div class="card"><div class="card-h"><h3><span class="dot"></span>Şu an çevrimiçi</h3></div><div class="card-b" id="onlineBox">${onlineHtml()}</div></div>
-    <div class="card"><div class="card-h"><h3>🆕 Son konular</h3></div><div class="card-b">
-      ${sideCache.latest.map((t) => `<div class="mini-topic">${avatar(t.author, 30)}<div style="min-width:0"><a class="t" href="#/t/${t.id}">${V.prefixTag(t.prefix)}${esc(t.title)}</a><span class="hint">${esc(t.author?.username || '')} · ${ago(t.created_at)}</span></div></div>`).join('') || '<span class="muted">Henüz konu yok</span>'}
-    </div></div>
-    ${adSlot('side')}
-    ${api.me() ? '' : '<div class="card"><div class="card-b" style="text-align:center"><b>Aramıza katıl!</b><p class="sm muted">Soru sor, ROM paylaş, sohbete katıl.</p><a class="btn pri" style="width:100%" href="#/register">Ücretsiz kayıt ol</a></div></div>'}`;
+    <div class="card side-blk"><div class="card-h"><h3><a href="#/online">Çevrimiçi yöneticiler</a></h3></div><div class="card-b" id="staffBox">${staffHtml()}</div></div>
+    <div class="card side-blk"><div class="card-h"><h3><a href="#/online">Çevrimiçi üyeler</a></h3></div><div class="card-b" id="onlineBox">${onlineHtml()}</div></div>
+    <div class="card side-blk"><div class="card-h"><h3><a href="#/whats-new?tab=profil">Profil mesajları</a></h3></div><div class="card-b">${wallHtml(sideCache.wall)}</div></div>
+    <div class="card side-blk"><div class="card-h"><h3>İstatistikler</h3></div><div class="card-b"><dl class="side-dl">
+      <div><dt>Konular</dt><dd>${num(s.topics)}</dd></div><div><dt>Mesajlar</dt><dd>${num(s.posts)}</dd></div>
+      <div><dt>Üyeler</dt><dd>${num(s.users)}</dd></div>${s.newest ? `<div><dt>Son üye</dt><dd>${userLink({ username: s.newest })}</dd></div>` : ''}</dl></div></div>
+    <div class="card side-blk"><div class="card-h"><h3>Paylaş</h3></div><div class="card-b">${shareHtml()}</div></div>`;
+  bindShare(side);
 }
-const onlineHtml = () => `<div class="online">${online.users.map((u) => userLink(u)).join('') || '<span class="muted">Kimse yok</span>'}</div>
-  <p class="hint" style="margin:10px 0 0"><a href="#/online" style="color:var(--acc)">Tümünü gör →</a> · Toplam ${online.users.length + online.guests} (Üye: ${online.users.length}, ziyaretçi: ${online.guests})</p>`;
+
+const staffHtml = () => {
+  const staff = online.users.filter((u) => STAFF_ROLES.has(u.role));
+  return staff.length
+    ? staff.map((u) => `<div class="side-staff">${avatar(u, 32)}<div>${userLink(u)}<div class="hint">${ROLE_NAME[u.role]}</div></div></div>`).join('')
+    : '<span class="muted sm">Şu an çevrimiçi yönetici yok.</span>';
+};
+const onlineHtml = () => `<div class="online">${online.users.map((u) => userLink(u)).join(', ') || '<span class="muted">Kimse yok</span>'}</div>
+  <p class="hint" style="margin:10px 0 0">Toplam: ${online.users.length + online.guests} (üye: ${online.users.length}, ziyaretçi: ${online.guests})</p>`;
+const wallHtml = (list) => list.length
+  ? list.map((p) => `<div class="side-pp">${avatar(p.author, 32)}<div style="min-width:0">
+      <div class="sm">${userLink(p.author || {})} <span class="muted">›</span> <a href="#/u/${encodeURIComponent(p.profile?.username || '')}?tab=mesajlar">${esc(p.profile?.username || '')}</a></div>
+      <div class="side-pp-b">${esc(p.body)}</div><span class="hint">${ago(p.created_at)}</span></div></div>`).join('')
+  : '<span class="muted sm">Henüz profil mesajı yok.</span>';
+
+const SHARE_TARGETS = [
+  ['Facebook', '#1877f2', 'f', (u) => `https://www.facebook.com/sharer/sharer.php?u=${u}`],
+  ['X', '#000', '𝕏', (u, t) => `https://twitter.com/intent/tweet?url=${u}&text=${t}`],
+  ['WhatsApp', '#25d366', 'W', (u, t) => `https://wa.me/?text=${t}%20${u}`],
+  ['Telegram', '#229ed9', 'T', (u, t) => `https://t.me/share/url?url=${u}&text=${t}`],
+  ['Reddit', '#ff4500', 'R', (u, t) => `https://www.reddit.com/submit?url=${u}&title=${t}`],
+];
+const shareHtml = () => `<div class="side-share">${SHARE_TARGETS.map(([n, c, ic]) => `<button type="button" data-share="${n}" style="background:${c}" title="${n}" aria-label="${n} ile paylaş">${ic}</button>`).join('')}<button type="button" data-share="link" style="background:#6b7280" title="Bağlantıyı kopyala" aria-label="Bağlantıyı kopyala">🔗</button></div>`;
+function bindShare(root) {
+  root.querySelectorAll('[data-share]').forEach((b) => b.addEventListener('click', async () => {
+    const url = location.origin + location.pathname + location.hash;
+    if (b.dataset.share === 'link') {
+      try { await navigator.clipboard.writeText(url); toast('Bağlantı kopyalandı'); } catch { toast('Kopyalanamadı', 'err'); }
+      return;
+    }
+    const target = SHARE_TARGETS.find(([n]) => n === b.dataset.share);
+    window.open(target[3](encodeURIComponent(url), encodeURIComponent(document.title)), '_blank', 'noopener');
+  }));
+}
 
 let stopPresence = null;
 function startPresence() {
@@ -169,7 +200,7 @@ function startPresence() {
     online = o;
     setOnline(o);
     const box = $('#onlineBox'); if (box) box.innerHTML = onlineHtml();
-    const c = $('#onlineCount'); if (c) c.textContent = num(o.users.length + o.guests);
+    const st = $('#staffBox'); if (st) st.innerHTML = staffHtml();
   });
 }
 

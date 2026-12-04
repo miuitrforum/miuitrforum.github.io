@@ -183,6 +183,9 @@ export const api = {
   async uploadPostImage() { throw new Error('Demo modda görsel yüklenemez.'); },
   async members(p = 1, sort = 'posts') { return wait(page(db.users.map(pub).sort((a, b) => (sort === 'new' ? b.created_at.localeCompare(a.created_at) : b.post_count - a.post_count)), p)); },
   setPage() {},
+  async profilePosts() { return wait([]); },
+  async addProfilePost() { throw new Error('Demo modda profil mesajı yok.'); },
+  async deleteProfilePost() {},
   async stats() {
     const newest = [...db.users].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
     return wait({ topics: db.topics.length, posts: db.posts.length, users: db.users.length, newest: newest?.username });

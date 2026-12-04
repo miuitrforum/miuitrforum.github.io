@@ -4,6 +4,7 @@ import { SITE } from './config.js';
 import { esc, avatar, toast, errMsg, safeUrl, compressImage, $, $$ } from './util.js';
 import { userCard, badgesOf, badgeIcon } from './profilecard.js';
 import { topicRow, topicHead } from './views.js';
+import { profilePostRow, bindProfilePostDelete } from './pages.js';
 
 
 export async function profile(el, { params, query, go }) {
@@ -14,7 +15,7 @@ export async function profile(el, { params, query, go }) {
   const mine = me?.id === u.id;
   const isAdmin = me?.role === 'admin';
   const tab = query.tab || 'konular';
-  const tabs = [['konular', 'Konular'], ['rozetler', `Rozetler (${badgesOf(u).length})`]];
+  const tabs = [['konular', 'Konular'], ['mesajlar', 'Profil mesajları'], ['rozetler', `Rozetler (${badgesOf(u).length})`]];
   if (mine) tabs.push(['ayarlar', '⚙️ Profil ayarları']);
   if (isAdmin) tabs.push(['yonetim', '🛡️ Yönetim']);
   const following = me && !mine ? await api.isFollowing(u.id) : false;
@@ -39,8 +40,31 @@ export async function profile(el, { params, query, go }) {
   if (tab === 'rozetler') return badgeShowcase(box, u);
   if (tab === 'ayarlar' && mine) { go('#/account/detaylar'); return; }
   if (tab === 'yonetim' && isAdmin) return adminPanel(box, u, go);
+  if (tab === 'mesajlar') return profileWall(box, u);
   const { items } = await api.topics({ authorId: u.id, sort: 'new' });
   box.innerHTML = items.length ? topicHead() + items.map((t) => topicRow(t)).join('') : '<div class="empty">Henüz konu açmamış.</div>';
+}
+
+// ---------- Profil mesajları (duvar) ----------
+const PP_MAX = 1000;
+async function profileWall(box, u) {
+  const me = api.me();
+  const list = await api.profilePosts({ profileId: u.id, limit: 50 });
+  box.innerHTML = `${me ? `<form class="card-b pp-form"><textarea maxlength="${PP_MAX}" rows="3" placeholder="${esc(u.username)} için bir profil mesajı yaz…" required></textarea>
+      <div style="text-align:right;margin-top:8px"><button class="btn pri sm">Gönder</button></div></form>`
+      : '<div class="card-b hint"><a href="#/login">Giriş yap</a> ve profil mesajı bırak.</div>'}
+    <div class="pp-list">${list.map((p) => profilePostRow(p)).join('') || '<div class="empty">Henüz profil mesajı yok.</div>'}</div>`;
+  const reload = () => profileWall(box, u);
+  bindProfilePostDelete(box, reload);
+  const form = $('.pp-form', box);
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const ta = $('textarea', form);
+    const body = ta.value.trim();
+    if (!body) return;
+    const btn = $('button', form); btn.disabled = true;
+    try { await api.addProfilePost(u.id, body); toast('Mesaj gönderildi'); reload(); } catch (err) { toast(errMsg(err), 'err'); btn.disabled = false; }
+  });
 }
 
 // ---------- Rozet vitrini ----------

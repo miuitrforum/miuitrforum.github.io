@@ -272,6 +272,19 @@ export const api = {
     return { items: data, total: count || 0 };
   },
   async stats() { return sb.rpc('forum_stats').then(ok); },
+  /** Profil mesajları: profileId verilirse o profilin duvarı, yoksa sitedeki en yenileri */
+  async profilePosts({ profileId, limit = 30 } = {}) {
+    let q = sb.from('profile_posts')
+      .select('*, author:profiles!profile_posts_author_id_fkey(id, username, avatar_url, role, verified), profile:profiles!profile_posts_profile_id_fkey(id, username)')
+      .order('created_at', { ascending: false }).limit(limit);
+    if (profileId) q = q.eq('profile_id', profileId);
+    return q.then(ok);
+  },
+  async addProfilePost(profileId, body) {
+    if (!me) throw new Error('Giriş yapmalısın.');
+    await sb.from('profile_posts').insert({ profile_id: profileId, author_id: me.id, body }).then(ok);
+  },
+  async deleteProfilePost(id) { await sb.from('profile_posts').delete().eq('id', id).then(ok); },
 
   async chatHistory() {
     const rows = await sb.from('chat_messages').select('*, author:profiles(username,avatar_url,role,verified)')

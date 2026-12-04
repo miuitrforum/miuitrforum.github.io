@@ -12,8 +12,27 @@ export function setOnline(o) { online = { all: [], ...o }; watchers.forEach((f) 
 // ---------- Neler yeni ----------
 const TABS = [
   ['mesajlar', '💬 Yeni mesajlar'], ['konular', '🆕 Yeni konular'], ['romlar', '📦 Yeni ROM\'lar'],
-  ['populer', '🔥 Popüler'], ['uyeler', '👋 Yeni üyeler'],
+  ['populer', '🔥 Popüler'], ['uyeler', '👋 Yeni üyeler'], ['profil', '🗨️ Profil mesajları'],
 ];
+
+/** Profil mesajı satırı (profil duvarı ve Neler yeni sekmesi ortak kullanır) */
+export function profilePostRow(p, { showTarget = false } = {}) {
+  const me = api.me();
+  const canDel = me && (me.id === p.author_id || me.id === p.profile_id || ['admin', 'mod'].includes(me.role));
+  return `<div class="topic-row pp-row" data-pp="${p.id}">${avatar(p.author, 40)}
+    <div style="min-width:0"><div>${userLink(p.author || {})}${showTarget && p.profile ? ` <span class="muted">›</span> <a href="#/u/${encodeURIComponent(p.profile.username)}?tab=mesajlar">${esc(p.profile.username)}</a>` : ''}</div>
+    <div class="pp-body">${esc(p.body)}</div><div class="t-meta">${ago(p.created_at)}${canDel ? ` · <button class="linkbtn" data-ppdel="${p.id}">Sil</button>` : ''}</div></div></div>`;
+}
+
+/** Bir kapsayıcıdaki profil mesajı silme düğmelerini bağlar */
+export function bindProfilePostDelete(box, onDone) {
+  box.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-ppdel]');
+    if (!b || !confirm('Bu profil mesajı silinsin mi?')) return;
+    b.disabled = true;
+    try { await api.deleteProfilePost(+b.dataset.ppdel); toast('Silindi'); onDone(); } catch (err) { toast(err.message || 'Silinemedi', 'err'); b.disabled = false; }
+  });
+}
 
 export async function whatsNew(el, { query }) {
   const tab = TABS.some(([k]) => k === query.tab) ? query.tab : 'mesajlar';
@@ -29,6 +48,12 @@ export async function whatsNew(el, { query }) {
       <div>${userLink(u)} <span class="role-pill ${esc(u.role)}">${ROLE_LABEL[u.role]}</span><div class="t-meta">Katıldı ${ago(u.created_at)}${u.location ? ` · 📍 ${esc(u.location)}` : ''}</div></div>
       <div class="t-nums">Mesaj <b>${num(u.post_count)}</b></div><div class="t-nums">Beğeni <b>${num(u.like_count)}</b></div></div>`).join('') || '<div class="empty">Henüz üye yok.</div>';
     $('#wnPager', el).innerHTML = pager(page, total, SITE.pageSize, base);
+    return;
+  }
+  if (tab === 'profil') {
+    const list = await api.profilePosts({ limit: 50 });
+    box.innerHTML = list.map((p) => profilePostRow(p, { showTarget: true })).join('') || '<div class="empty">Henüz profil mesajı yok.</div>';
+    bindProfilePostDelete(box, () => whatsNew(el, { query }));
     return;
   }
   const opts = { mesajlar: {}, konular: { sort: 'new' }, romlar: { rom: true, sort: 'new' }, populer: { sort: 'views' } }[tab];
