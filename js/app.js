@@ -25,6 +25,7 @@ const ROUTES = [
   [/^\/new$/, F.compose, '', [], true],
   [/^\/chat$/, F.chat, 'chat', [], true],
   [/^\/login$/, F.login, '', [], true],
+  [/^\/reset$/, F.resetPassword, '', [], true],
   [/^\/register$/, F.register, '', [], true],
   [/^\/rules$/, V.rules, ''],
   [/^\/privacy$/, V.privacy, ''],

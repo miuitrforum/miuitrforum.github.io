@@ -94,6 +94,32 @@ export async function compose(el, { query, go }) {
 }
 
 // ---------- Giriş / kayıt ----------
+/** Şifre sıfırlama bağlantısından sonra yeni şifre belirleme ekranı */
+export function resetPassword(el, { go }) {
+  document.title = `Yeni şifre belirle — ${SITE.name}`;
+  if (!api.me()) {
+    el.innerHTML = `<div class="card auth-box"><div class="card-h"><h2>Şifre sıfırlama</h2></div><div class="card-b">
+      <p>Bu sıfırlama bağlantısının süresi dolmuş ya da daha önce kullanılmış.</p>
+      <p class="hint">Giriş sayfasında e-posta adresini yazıp <b>Şifremi unuttum</b>'a basarak yeni bir bağlantı isteyebilirsin.</p>
+      <a class="btn pri" style="width:100%" href="#/login">Giriş sayfasına git</a></div></div>`;
+    return;
+  }
+  el.innerHTML = `<form class="card auth-box" id="rp"><div class="card-h"><h2>🔑 Yeni şifreni belirle</h2></div><div class="card-b">
+    <p class="hint">Hesabın: <b>${esc(api.me().username)}</b>. Yeni şifreni iki kez yaz; kaydettikten sonra bu şifreyle giriş yapacaksın.</p>
+    <div class="field"><label>Yeni şifre</label><input id="rp1" type="password" minlength="8" required autocomplete="new-password"><span class="hint">En az 8 karakter</span></div>
+    <div class="field"><label>Yeni şifre (tekrar)</label><input id="rp2" type="password" minlength="8" required autocomplete="new-password"></div>
+    <button class="btn pri" style="width:100%" type="submit">Şifremi kaydet</button>
+  </div></form>`;
+  $('#rp', el).addEventListener('submit', (e) => {
+    e.preventDefault();
+    const a = $('#rp1', el).value; const b = $('#rp2', el).value;
+    if (a !== b) { toast('İki şifre aynı değil.', 'err'); return; }
+    busy(e.submitter, async () => {
+      try { await api.updateAuth({ password: a }); toast('Şifren güncellendi. Artık yeni şifrenle giriş yapabilirsin.'); go('#/'); } catch (err) { toast(errMsg(err), 'err'); }
+    });
+  });
+}
+
 export function login(el, { go }) {
   if (api.me()) return go('#/');
   el.innerHTML = `<form class="card auth-box" id="lf"><div class="card-h"><h2>Giriş yap</h2></div><div class="card-b">

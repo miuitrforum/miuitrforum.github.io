@@ -75,7 +75,10 @@ export const api = {
   me: () => me,
 
   async init() {
+    // Şifre sıfırlama bağlantısından gelindiyse yeni şifre ekranına yönlendir
+    const recovery = /type=recovery/.test(location.hash + location.search);
     const { data } = await sb.auth.getSession();
+    if (recovery) setTimeout(() => { location.hash = '#/reset'; }, 0);
     const m = await loadMe(data.session?.user);
     if (m) sb.rpc('award_auto_badges', { uid: m.id }).then(() => {});
     return m;
@@ -91,7 +94,7 @@ export const api = {
       setTimeout(async () => {
         try {
           cb(await loadMe(session?.user));
-          if (ev === 'PASSWORD_RECOVERY') location.hash = '#/account/guvenlik';
+          if (ev === 'PASSWORD_RECOVERY') location.hash = '#/reset';
         } catch (e) { console.warn('Oturum yenilenemedi:', e); }
       }, 0);
     });
