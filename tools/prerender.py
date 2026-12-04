@@ -119,7 +119,7 @@ def page(title, desc, path, body, ld=None, keywords=''):
 <meta name="twitter:card" content="summary"><meta name="robots" content="index,follow,max-image-preview:large">
 <style>{CSS}</style>{ld_tag}</head>
 <body><header><a href="/"><span>MIUITR</span> <b>Forum</b></a></header><main>{body}</main>
-<footer>© {datetime.date.today().year} {NAME} — Xiaomi, Redmi, POCO ve HyperOS Türkçe topluluğu · <a href="/konular/">Tüm konular</a></footer></body></html>"""
+<footer>© {datetime.date.today().year} {NAME}. Tüm hakları saklıdır. · <a href="/konular/">Tüm konular</a> · <a href="/#/rules">Şartlar ve kurallar</a> · <a href="/#/privacy">Gizlilik</a><br><small>Bağımsız kullanıcı topluluğudur; Xiaomi, Redmi, POCO, MIUI, HyperOS ve mi.com ile resmi bir bağı yoktur. Markalar sahiplerine aittir.</small></footer></body></html>"""
 
 
 def write(path, content):
@@ -198,6 +198,22 @@ def write_sitemap(forums, visible):
     return len(urls)
 
 
+def write_rss(visible, users):
+    """Son 30 konunun RSS 2.0 beslemesi (/rss.xml)."""
+    from email.utils import format_datetime
+    latest = sorted(visible, key=lambda t: t['created_at'], reverse=True)[:30]
+    items = ''
+    for t in latest:
+        when = format_datetime(datetime.datetime.fromisoformat(t['created_at'].replace('Z', '+00:00')))
+        who = (users.get(t.get('author_id')) or {}).get('username', '')
+        items += (f'<item><title>{html.escape(t["title"])}</title><link>{SITE}{topic_path(t)}</link>'
+                  f'<guid>{SITE}{topic_path(t)}</guid><pubDate>{when}</pubDate><dc:creator>{html.escape(who)}</dc:creator></item>\n')
+    (ROOT / 'rss.xml').write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel><title>{NAME}</title>'
+        f'<link>{SITE}/</link><description>MIUITR Forum son konular</description><language>tr-TR</language>\n{items}</channel></rss>\n',
+        encoding='utf8', newline='\n')
+
+
 def main():
     forums = {f['id']: f for f in dump_table('forums', 'id')}
     topics = dump_table('topics', 'id')
@@ -213,6 +229,7 @@ def main():
         render_topic(t, forums[t['forum_id']], by_topic.get(t['id'], []), users)
     render_lists(forums, visible)
     n = write_sitemap(forums, visible)
+    write_rss(visible, users)
     print(f'{len(visible)} konu, {len(forums)} bölüm sayfası, sitemap {n} adres')
 
 

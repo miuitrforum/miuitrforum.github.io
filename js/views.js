@@ -287,28 +287,104 @@ export async function members(el, { query }) {
 }
 
 // ---------- Sabit sayfalar ----------
+const UPDATED = '4 Aralık 2026';
+
+export const DISCLAIMER_HTML = `
+  <p><b>MIUITR Forum bağımsız bir kullanıcı topluluğudur.</b> Xiaomi Corporation, Xiaomi Communications Co., Ltd., Redmi, POCO, MIUI, HyperOS markaları ve
+  mi.com, xiaomi.com, miui.com gibi resmi siteler ile <b>hiçbir ticari, hukuki, kurumsal veya resmi bağı yoktur</b>; bu kuruluşlar tarafından
+  desteklenmez, onaylanmaz, yetkilendirilmez veya temsil edilmez.</p>
+  <p>Sitede geçen tüm marka, ürün adı ve logolar ilgili sahiplerinin tescilli markalarıdır ve yalnızca cihazları tanımlamak amacıyla, bilgilendirme
+  niteliğinde anılır. Takım logoları yalnızca üyelerin kişisel tercihlerini gösteren profil rozetleri olarak kullanılır; herhangi bir kulüple bağ,
+  sponsorluk veya ticari ilişki ifade etmez.</p>
+  <p>Forumdaki içerikler üyeler tarafından oluşturulur, <b>“olduğu gibi”</b> sunulur ve hiçbir garanti içermez. Yazılım yükleme, bootloader kilidi
+  açma, ROM/recovery kurma ve benzeri işlemler cihazınızın garantisini sona erdirebilir, veri kaybına veya cihazın kullanılamaz hale gelmesine yol
+  açabilir. Bu işlemleri tamamen kendi iradenizle ve kendi sorumluluğunuzda yaparsınız.</p>
+  <p>MIUITR Forum, yöneticileri ve moderatörleri; forumdaki bilgilerin kullanılmasından, üye paylaşımlarından, üçüncü taraf sitelerden ve
+  yazılımlardan doğabilecek <b>doğrudan veya dolaylı hiçbir zarar, kayıp, veri kaybı, cihaz arızası, garanti kaybı ya da hukuki talepten sorumlu
+  tutulamaz</b>. İçeriğin hukuki sorumluluğu, 5651 sayılı Kanun kapsamında içeriği oluşturan üyeye aittir; forum yalnızca yer sağlayıcıdır ve
+  hukuka aykırı içerik bildirildiğinde makul süre içinde kaldırır.</p>`;
+
 export const RULES_HTML = `
-  <h3>1. Saygı</h3><p>Hakaret, ayrımcılık, kışkırtma ve kişisel saldırı yasaktır. Tartışmalarda konuya odaklanın.</p>
-  <h3>2. Paylaşımlar</h3><p>Yalnızca ücretsiz ve yasal olarak dağıtılabilen içerikler paylaşılabilir. Ücretli ROM, lisans kırma, korsan yazılım veya başkalarına ait kişisel veri paylaşımı yasaktır. ROM paylaşırken cihaz, sürüm, değişiklik listesi ve kaynak belirtin.</p>
-  <h3>3. Doğru bölüm</h3><p>Konunu uygun bölümde aç; açmadan önce arama yap. Başlıklar açıklayıcı olmalı.</p>
-  <h3>4. Reklam ve spam</h3><p>İzinsiz reklam, tekrar eden mesajlar, kısaltılmış veya zararlı bağlantılar silinir; tekrarında hesap kapatılır.</p>
-  <h3>5. Sorumluluk</h3><p>Cihazına yaptığın işlemlerin sorumluluğu sana aittir. Flash öncesi mutlaka yedek al. Paylaşılan dosyaların sorumluluğu paylaşana aittir.</p>
-  <h3>6. Moderasyon</h3><p>Yöneticiler kurallara aykırı içerikleri uyarı vermeden düzenleyebilir, taşıyabilir veya silebilir.</p>`;
+  <p class="hint">Son güncelleme: ${UPDATED}. Siteye üye olan veya siteyi kullanan herkes aşağıdaki şartları okumuş ve kabul etmiş sayılır.</p>
+  <h3>1. Taraflar ve kapsam</h3>
+  <p>Bu Kullanım Şartları, miuitrforum.github.io adresinde yayın yapan MIUITR Forum (“Forum”) ile siteyi ziyaret eden veya üye olan kişi (“Üye”)
+  arasındaki kullanım koşullarını düzenler. Forum, şartları önceden bildirmeksizin güncelleme hakkını saklı tutar; güncel metin bu sayfadadır.</p>
+  <h3>2. Sorumluluk reddi</h3>${DISCLAIMER_HTML}
+  <h3>3. Üyelik</h3>
+  <p>Üye; doğru bilgi vermeyi, hesabının güvenliğini korumayı ve hesabıyla yapılan tüm işlemlerden şahsen sorumlu olduğunu kabul eder. 13 yaşından
+  küçükler üye olamaz; 18 yaşından küçükler veli izniyle kullanmalıdır.</p>
+  <h3>4. Bağlantı ve paylaşım kuralı</h3>
+  <p>Üyeler yalnızca <b>resmi üretici sitelerine</b> (mi.com, xiaomi.com, miui.com, redmi.com, poco.net, android.com, google.com) ve Forum'un kendi
+  sayfalarına bağlantı verebilir. Bunların dışındaki her türlü site, alan adı, dosya barındırma, kısaltılmış veya yönlendirme bağlantısı sistem
+  tarafından engellenir. Dosya ve ROM indirme bağlantılarını yalnızca Forum yönetimi paylaşır.</p>
+  <h3>5. ROM ve konu düzeni</h3>
+  <ul>
+    <li>Bölümler (ana başlıklar) yalnızca yönetim tarafından açılır. Üyeler kendi ROM'u, projesi, markası veya sitesi için bağımsız bölüm,
+    marka ya da tanıtım konusu oluşturamaz.</li>
+    <li>Mevcut ROM'lar ve araçlar hakkında, ilgili bölümün altında, <b>bağlantı paylaşmadan</b> konu açılabilir, soru sorulabilir ve tartışılabilir.</li>
+    <li>Başka bir ROM'u, projeyi veya siteyi tanıtmak, reklamını yapmak, kendi ROM'unu dağıtmak için konu açmak yasaktır.</li>
+  </ul>
+  <h3>6. Yasak içerikler</h3>
+  <p>Hakaret, tehdit, ayrımcılık, kişisel verilerin paylaşımı, telif hakkı ihlali, ücretli yazılımların kırılmış sürümleri, lisans kırma, zararlı
+  yazılım, dolandırıcılık, müstehcenlik ve Türkiye Cumhuriyeti kanunlarına aykırı her türlü içerik yasaktır. Spam, tekrar eden mesajlar ve izinsiz
+  reklam silinir.</p>
+  <h3>7. Yaptırımlar</h3>
+  <p>Kurallara aykırı içerik uyarı yapılmaksızın düzenlenebilir, taşınabilir veya silinebilir. Yönetim; <b>sarı kart</b> (süreli veya süresiz
+  susturma) ve <b>kırmızı kart</b> (forumdan uzaklaştırma) uygulayabilir. Yaptırım kararları yönetimin takdirindedir.</p>
+  <h3>8. Fikri mülkiyet</h3>
+  <p>Forum'un tasarımı, yazılımı, logosu, düzeni, rehberleri ve derlenmiş içeriği üzerindeki <b>tüm haklar saklıdır</b>; izinsiz kopyalanamaz,
+  çoğaltılamaz ve başka sitelerde yayınlanamaz. Üye, paylaştığı içeriğin kendisine ait olduğunu veya paylaşma hakkına sahip olduğunu beyan eder ve
+  bu içeriğin Forum'da yayınlanmasına izin verir.</p>
+  <h3>9. Hizmetin sunulması</h3>
+  <p>Forum ücretsizdir ve hiçbir süreklilik garantisi verilmez. Forum, hizmeti dilediği zaman değiştirebilir, durdurabilir veya bir hesabı
+  gerekçe göstermeksizin kapatabilir.</p>
+  <h3>10. Uygulanacak hukuk</h3>
+  <p>Bu şartlar Türkiye Cumhuriyeti hukukuna tabidir. Uyuşmazlıklarda İstanbul (Merkez) Mahkemeleri ve İcra Daireleri yetkilidir.</p>`;
 
 export const PRIVACY_HTML = `
-  <p>Kayıt için yalnızca <b>e-posta adresin</b> ve seçtiğin <b>kullanıcı adı</b> saklanır. E-posta adresin diğer üyelere hiçbir zaman gösterilmez.</p>
-  <p>Mesajların, profil bilgilerin, profil resmin ve sohbet mesajların herkese açıktır.</p>
-  <p>Şifren şifrelenmiş olarak saklanır; biz dahil kimse göremez.</p>
-  <p><b>Reklamlar:</b> Site, Google AdSense reklamları gösterir. Google ve iş ortakları, ilgili reklamlar sunmak için çerez ve benzeri teknolojiler kullanabilir. Kişiselleştirilmiş reklamları <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Reklam Ayarları</a> üzerinden kapatabilirsin. Ayrıntılar: <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Google reklam politikası</a>.</p>
-  <p><b>Tarayıcı depolaması:</b> Oturumun, tema tercihin ve reklam gösterim sıklığı gibi site ayarları tarayıcında saklanır.</p>
-  <p><b>Çevrimiçi durumu:</b> Giriş yaptığında kullanıcı adın ve o an baktığın sayfa "Şu an çevrimiçi" listesinde görünür.</p>
-  <p><b>Doğum tarihi:</b> Diğer üyelere gösterilmez; yalnızca izin verirsen yaşın görünür.</p>
-  <p><b>Görseller:</b> Konulara yüklediğin fotoğraflar küçültülür, site filigranı eklenir ve herkese açık olarak saklanır.</p>
-  <p>Hesabının ve verilerinin silinmesini istersen yöneticilere ulaşman yeterli.</p>`;
+  <p class="hint">Son güncelleme: ${UPDATED}. Bu metin 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında aydınlatma amacı taşır.</p>
+  <h3>Toplanan veriler</h3>
+  <p>Kayıt için yalnızca <b>e-posta adresin</b> ve seçtiğin <b>kullanıcı adı</b> saklanır. E-posta adresin diğer üyelere hiçbir zaman gösterilmez.
+  Şifren şifrelenmiş (hash) olarak saklanır; biz dahil kimse göremez.</p>
+  <h3>Herkese açık bilgiler</h3>
+  <p>Mesajların, konuların, profil bilgilerin, profil resmin, rozetlerin ve sohbet mesajların herkese açıktır. Giriş yaptığında kullanıcı adın
+  “Çevrimiçi” listesinde görünür. Doğum tarihin gösterilmez; yalnızca izin verirsen yaşın görünür.</p>
+  <h3>Reklam ve çerezler</h3>
+  <p>Site, Google AdSense reklamları gösterebilir. Google ve iş ortakları ilgili reklamları sunmak için çerez kullanabilir. Kişiselleştirilmiş
+  reklamları <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Reklam Ayarları</a> üzerinden kapatabilirsin
+  (<a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Google reklam politikası</a>). Oturum ve tema gibi ayarlar
+  tarayıcında saklanır.</p>
+  <h3>Görseller</h3>
+  <p>Yüklediğin fotoğraflar küçültülür, site filigranı eklenir ve herkese açık olarak saklanır.</p>
+  <h3>Hakların</h3>
+  <p>KVKK md. 11 uyarınca verilerine erişme, düzeltilmesini veya silinmesini isteme hakkın vardır. Hesabının ve verilerinin silinmesi için
+  <a href="#/contact">Bize ulaşın</a> sayfasındaki yolları kullanabilirsin.</p>`;
 
-export function rules(el) {
-  el.innerHTML = `<div class="card"><div class="card-b prose"><h1>Forum Kuralları</h1>${RULES_HTML}</div></div>`;
-}
-export function privacy(el) {
-  el.innerHTML = `<div class="card"><div class="card-b prose"><h1>Gizlilik Politikası</h1>${PRIVACY_HTML}</div></div>`;
-}
+export const CONTACT_HTML = `
+  <p>Forum yönetimine aşağıdaki yollardan ulaşabilirsin:</p>
+  <ul>
+    <li><b>Mesaj:</b> Sağ menüdeki <b>Çevrimiçi yöneticiler</b> listesinden veya <a href="#/members">Üyeler</a> sayfasından bir yöneticinin
+    profiline girip profil mesajı bırakabilirsin.</li>
+    <li><b>Hukuki bildirim / içerik kaldırma:</b> Hukuka aykırı olduğunu düşündüğün içeriğin bağlantısını ve gerekçeni yöneticiye ilet;
+    5651 sayılı Kanun kapsamında incelenir ve gerekirse kaldırılır.</li>
+    <li><b>Hesap silme:</b> Kullanıcı adınla birlikte yöneticiye talepte bulunman yeterlidir.</li>
+  </ul>`;
+
+export const HELP_HTML = `
+  <h3>Nasıl konu açarım?</h3><p>Üst menüdeki <b>＋ Konu</b> düğmesine bas, uygun bölümü seç, başlığı ve içeriği yaz, <b>Paylaş</b>'a bas.</p>
+  <h3>Neden bağlantım reddedildi?</h3><p>Forumda yalnızca resmi üretici sitelerine (mi.com, xiaomi.com, miui.com vb.) bağlantı verilebilir.
+  Ayrıntı: <a href="#/rules">Şartlar ve kurallar</a>.</p>
+  <h3>Kendi ROM'umu paylaşabilir miyim?</h3><p>Hayır. ROM ve dosya paylaşımı yalnızca yönetim tarafından yapılır. Mevcut ROM'lar hakkında ilgili
+  bölümün altında bağlantısız konu açıp tartışabilirsin.</p>
+  <h3>Rozetleri nasıl kazanırım?</h3><p>Profilindeki <b>Rozetler</b> sekmesinde her rozetin görevi yazar. Takım rozeti için Hesap → Tercihler'den takımını seç.</p>
+  <h3>Sarı / kırmızı kart nedir?</h3><p>Sarı kart: bir süre yazı yazamazsın. Kırmızı kart: forumdan uzaklaştırılırsın.</p>`;
+
+const staticPage = (title, html) => (el) => {
+  document.title = `${title} — MIUITR Forum`;
+  el.innerHTML = `<div class="card"><div class="card-b prose"><h1>${title}</h1>${html}</div></div>`;
+};
+export const rules = staticPage('Şartlar ve Kurallar', RULES_HTML);
+export const privacy = staticPage('Gizlilik Politikası', PRIVACY_HTML);
+export const contact = staticPage('Bize Ulaşın', CONTACT_HTML);
+export const help = staticPage('Yardım', HELP_HTML);
+export const disclaimer = staticPage('Sorumluluk Reddi', DISCLAIMER_HTML);

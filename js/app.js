@@ -28,6 +28,9 @@ const ROUTES = [
   [/^\/register$/, F.register, '', [], true],
   [/^\/rules$/, V.rules, ''],
   [/^\/privacy$/, V.privacy, ''],
+  [/^\/contact$/, V.contact, ''],
+  [/^\/help$/, V.help, ''],
+  [/^\/disclaimer$/, V.disclaimer, ''],
 ];
 
 const view = $('#view');

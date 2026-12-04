@@ -122,13 +122,13 @@ export function register(el, { go }) {
     <div class="field"><label>Kullanıcı adı</label><input id="rUser" required pattern="[A-Za-z0-9_.\\-]{3,24}" title="3-24 karakter: harf, rakam, _ . -" autocomplete="username"><span class="hint">3-24 karakter; harf, rakam, _ . -</span></div>
     <div class="field"><label>E-posta</label><input id="rEmail" type="email" required autocomplete="email"></div>
     <div class="field"><label>Şifre</label><input id="rPass" type="password" required minlength="8" autocomplete="new-password"><span class="hint">En az 8 karakter</span></div>
-    <label class="row sm consent"><input type="checkbox" required> <span><button type="button" class="linkish" data-doc="rules">Forum Kuralları</button>'nı ve <button type="button" class="linkish" data-doc="privacy">Gizlilik Politikası</button>'nı okudum, kabul ediyorum.</span></label>
+    <label class="row sm consent"><input type="checkbox" required> <span><button type="button" class="linkish" data-doc="rules">Kullanım Şartları ve Kuralları</button> (sorumluluk reddi dahil) ve <button type="button" class="linkish" data-doc="privacy">Gizlilik Politikası</button>'nı okudum, kabul ediyorum. MIUITR Forum'un Xiaomi ile resmi bir bağı olmadığını biliyorum.</span></label>
     <button class="btn pri" style="width:100%" type="submit">Kayıt ol</button>
     <p class="sm" style="text-align:center;margin:14px 0 0"><a href="#/login">Zaten üye misin? <b>Giriş yap</b></a></p>
   </div></form>`;
   el.querySelectorAll('[data-doc]').forEach((b) => b.addEventListener('click', (e) => {
     e.preventDefault();
-    if (b.dataset.doc === 'rules') modal('Forum Kuralları', RULES_HTML);
+    if (b.dataset.doc === 'rules') modal('Şartlar ve Kurallar', RULES_HTML);
     else modal('Gizlilik Politikası', PRIVACY_HTML);
   }));
   $('#rf', el).addEventListener('submit', (e) => {

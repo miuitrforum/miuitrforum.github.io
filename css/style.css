@@ -920,3 +920,7 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 .xed .ed-area blockquote { border-left: 3px solid var(--acc); margin: 6px 0; padding: 4px 10px; background: var(--card2); }
 .xed .ed-area pre { background: var(--bg2); padding: 8px; border-radius: 6px; white-space: pre-wrap; }
 .xed .ed-area ul, .xed .ed-area ol { padding-left: 22px; margin: 4px 0; }
+
+.foot-legal{font-size:12px;opacity:.75;padding-top:8px;padding-bottom:14px;line-height:1.55}
+.foot-legal p{margin:4px 0}
+.foot-links{flex-wrap:wrap}
