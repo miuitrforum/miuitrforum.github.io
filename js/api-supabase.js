@@ -275,6 +275,11 @@ export const api = {
       .order(sort === 'new' ? 'created_at' : 'post_count', { ascending: false }).range(...range(page)));
     return { items: data, total: count || 0 };
   },
+  /** Yönetim paneli kullanıcı seçici için tüm kullanıcı adları */
+  async allUsernames() {
+    const rows = await sb.from('profiles').select('username').order('username').limit(5000).then(ok);
+    return rows.map((r) => r.username);
+  },
   async stats() { return sb.rpc('forum_stats').then(ok); },
   /** Profil mesajları: profileId verilirse o profilin duvarı, yoksa sitedeki en yenileri */
   async profilePosts({ profileId, limit = 30 } = {}) {

@@ -1,6 +1,6 @@
 // Profil sayfası: üye kartı, takip, konular, rozet vitrini, profil ayarları, yönetici paneli
 import { api } from './api.js';
-import { SITE } from './config.js';
+import { SITE, FOUNDER_ID } from './config.js';
 import { esc, format, avatar, toast, errMsg, safeUrl, compressImage, $, $$ } from './util.js';
 import { userCard, badgesOf, badgeIcon } from './profilecard.js';
 import { topicRow, topicHead } from './views.js';
@@ -13,11 +13,11 @@ export async function profile(el, { params, query, go }) {
   document.title = `${u.username} — ${SITE.name}`;
   const me = api.me();
   const mine = me?.id === u.id;
-  const isAdmin = me?.role === 'admin';
+  const isFounder = me?.id === FOUNDER_ID;
   const tab = query.tab || 'konular';
   const tabs = [['konular', 'Konular'], ['mesajlar', 'Profil mesajları'], ['rozetler', `Rozetler (${badgesOf(u).length})`]];
   if (mine) tabs.push(['ayarlar', '⚙️ Profil ayarları']);
-  if (isAdmin) tabs.push(['yonetim', '🛡️ Yönetim']);
+  if (isFounder) tabs.push(['yonetim', '🛡️ Yönetim']);
   const following = me && !mine ? await api.isFollowing(u.id) : false;
   const ignoring = me && !mine ? (await api.ignoredIds()).has(u.id) : false;
 
@@ -46,7 +46,7 @@ export async function profile(el, { params, query, go }) {
   const box = $('#ptab', el);
   if (tab === 'rozetler') return badgeShowcase(box, u);
   if (tab === 'ayarlar' && mine) { go('#/account/detaylar'); return; }
-  if (tab === 'yonetim' && isAdmin) return adminPanel(box, u, go);
+  if (tab === 'yonetim' && isFounder) return adminPanel(box, u, go);
   if (tab === 'mesajlar') return profileWall(box, u);
   const { items } = await api.topics({ authorId: u.id, sort: 'new' });
   box.innerHTML = items.length ? topicHead() + items.map((t) => topicRow(t)).join('') : '<div class="empty">Henüz konu açmamış.</div>';
@@ -147,10 +147,10 @@ const untilText = (d) => (d === 'infinity' || new Date(d).getFullYear() > 9000 ?
   : new Date(d).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }));
 
 function sanctionBox(u) {
-  if (u.role === 'admin') return '<h3 class="sec">Kart / yaptırım</h3><p class="hint">Yöneticilere kart verilemez.</p>';
+  if (u.id === FOUNDER_ID) return '<h3 class="sec">Kısıtlamalar</h3><p class="hint">Site kurucusuna kısıtlama uygulanamaz.</p>';
   const st = [active(u.banned_until) ? `🟥 Banlı — bitiş: ${untilText(u.banned_until)}` : '',
     active(u.muted_until) ? `🟨 Susturuldu — bitiş: ${untilText(u.muted_until)}` : ''].filter(Boolean);
-  return `<div class="card-b" id="sx"><h3 class="sec">Kart / yaptırım</h3>
+  return `<div id="sx"><h3 class="sec">Kısıtlamalar (sustur / banla)</h3>
     <p class="hint">Kırmızı kart: forumdan uzaklaştırır (hiçbir işlem yapamaz). Sarı kart: susturur (konu, yorum, sohbet, profil mesajı yazamaz).</p>
     <p><b>Durum:</b> ${st.length ? st.map(esc).join(' · ') : '✅ Temiz'}${u.sanction_reason && st.length ? ` <small>(Sebep: ${esc(u.sanction_reason)})</small>` : ''}</p>
     <div class="grid2">
@@ -182,16 +182,33 @@ function bindSanction(box, u, go) {
 async function adminPanel(box, u, go) {
   const all = await api.badges();
   const have = new Set(badgesOf(u).map((b) => b.id));
-  box.innerHTML = `<form class="card-b" id="af">
+  const names = await api.allUsernames().catch(() => []);
+  box.innerHTML = `<div class="card-b adm-pick">
+    <div class="field"><label>Kullanıcı seç</label>
+      <div class="row" style="gap:8px"><input id="aPick" class="input" list="aUsers" placeholder="Kullanıcı adı yaz veya listeden seç…" autocomplete="off">
+      <button type="button" class="btn pri" id="aGo">Aç</button></div>
+      <datalist id="aUsers">${names.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+      <p class="hint">Sitedeki ${names.length} üye. Şu an yönetilen: <b>${esc(u.username)}</b></p></div></div>
+    <form class="card-b" id="af">
+    <h3 class="sec">Rol ve hesap</h3>
     <div class="grid2">
-      <div class="field"><label>Kullanıcı adı</label><input id="aName" value="${esc(u.username)}" pattern="[A-Za-z0-9_.\\-]{3,24}" required></div>
+      <div class="field"><label>Kullanıcı adını değiştir</label><input id="aName" value="${esc(u.username)}" pattern="[A-Za-z0-9_.\\-]{3,24}" required></div>
       <div class="field"><label>Rol</label><select id="aRole">${[['member', 'Üye'], ['mod', 'Moderatör'], ['admin', 'Yönetici']].map(([k, l]) => `<option value="${k}" ${u.role === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     </div>
     <label class="row sm" style="gap:8px;margin-bottom:16px"><input type="checkbox" id="aVer" ${u.verified ? 'checked' : ''}> Mavi onay tiki (doğrulanmış hesap)</label>
     <h3 class="sec">Rozetler</h3><p class="hint">İşaretle / kaldır. Otomatik rozetler şartı sağlanınca yeniden verilir.</p>
     <div class="bpick">${all.map((b) => `<label class="bp ${have.has(b.id) ? 'on' : ''}"><input type="checkbox" value="${esc(b.id)}" ${have.has(b.id) ? 'checked' : ''}>${badgeIcon(b, 'sm')}<span>${esc(b.name)}</span></label>`).join('')}</div>
     <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn pri">Değişiklikleri kaydet</button></div></form>
-    ${sanctionBox(u)}`;
+    <div class="card-b">${sanctionBox(u)}</div>`;
+  const open = () => {
+    const n = $('#aPick', box).value.trim();
+    if (!n) return;
+    if (!names.includes(n)) { toast('Bu kullanıcı adı bulunamadı.', 'err'); return; }
+    go(`#/u/${encodeURIComponent(n)}?tab=yonetim`);
+  };
+  $('#aGo', box).addEventListener('click', open);
+  $('#aPick', box).addEventListener('change', open);
+  $('#aPick', box).addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); open(); } });
   bindSanction(box, u, go);
   $$('.bp input', box).forEach((i) => i.addEventListener('change', () => i.closest('.bp').classList.toggle('on', i.checked)));
 

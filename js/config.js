@@ -4,6 +4,9 @@
 export const SUPABASE_URL = 'https://zhqihvzixdkvnhpcfgtb.supabase.co';
 export const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpocWlodnppeGRrdm5ocGNmZ3RiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMzM2NTUsImV4cCI6MjExMTkwOTY1NX0.S3PLlU4h_5QHlBbpe-CmzyqdEnx3ul35QnpCnW5NSLE';
 
+/** Site kurucusu: Yönetim paneli ve tüm yetkiler yalnızca bu hesapta (veritabanında is_founder() ile de korunur) */
+export const FOUNDER_ID = '8aff2c79-6ce3-41b7-9977-3b7530ea930c';
+
 export const SITE = {
   name: 'MIUITR Forum',
   tagline: 'Xiaomi • HyperOS • Custom ROM topluluğu',

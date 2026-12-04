@@ -177,6 +177,7 @@ export const api = {
   async ignores() { return []; },
   async setIgnore() { throw new Error('Demo modda kullanılamaz.'); },
   async ignoredIds() { return new Set(); },
+  async allUsernames() { return []; },
   async sanction() { throw new Error('Demo modda kullanılamaz.'); },
   async adminUpdateProfile() { throw new Error('Demo modda kullanılamaz.'); },
   async isFollowing() { return false; },
