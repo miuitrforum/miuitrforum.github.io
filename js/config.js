@@ -8,15 +8,16 @@ export const SITE = {
   name: 'MIUITR Forum',
   tagline: 'Xiaomi • HyperOS • Custom ROM topluluğu',
   pageSize: 20,
-  // Konu önekleri (bayraklar): ad, renk, simge — referans forumdaki renklerle
+  // Konu önekleri (referans forumla aynı ad ve renkler): [ad, renk, ikon, grup]
   prefixes: [
-    ['ROM', '#3fa9f5', '📦'], ['Global', '#02bee8', '🌍'], ['Çin', '#c0392b', '🇨🇳'], ['Beta', '#e67e22', '🧪'],
-    ['Güncelleme', '#029fc4', '🔄'], ['Kernel', '#730aa3', '⚙️'], ['Recovery', '#c13fc1', '🛟'], ['Modül', '#9c9015', '🧩'],
-    ['Uygulama', '#7f32a8', '📱'], ['GCam', '#007cff', '📷'], ['Tema', '#b33c00', '🎨'], ['Animasyon', '#ff3d7f', '✨'],
-    ['Rehber', '#b0129f', '📘'], ['İpucu', '#088a85', '💡'], ['İnceleme', '#1e9e3a', '🔍'], ['Bilgi', '#0ab3bd', 'ℹ️'],
-    ['Soru', '#008f00', '❓'], ['Yardım', '#e01a1a', '🆘'], ['Çözüldü', '#d61a78', '✔️'], ['Haber', '#29a3a3', '📰'],
-    ['Duyuru', '#a85961', '📢'], ['Anket', '#d99a1c', '📊'], ['Video', '#ac00e6', '🎬'], ['Yapay Zeka', '#e05a5a', '🤖'],
-    ['Sohbet', '#900c3f', '💬'], ['Diğer', '#006699', '📁'],
+    ['HyperOS4', '#7f32a8', 'flag', 'Sürüm'], ['HyperOS3', '#9b1010', 'flag', 'Sürüm'], ['HyperOS2', '#9b1010', 'flag', 'Sürüm'], ['HyperOS1', '#9b1010', 'flag', 'Sürüm'],
+    ['MIUI14', '#7f32a8', 'flag', 'Sürüm'], ['MIUI13', '#9b1010', 'flag', 'Sürüm'], ['MIUI12.5', '#9b1010', 'flag', 'Sürüm'], ['MIUI12', '#9b1010', 'flag', 'Sürüm'], ['MIUI11', '#9b1010', 'flag', 'Sürüm'],
+    ['Rom', '#4fb3f0', 'rom', 'Yazılım'], ['Güncelleme', '#04b5de', 'upload', 'Yazılım'], ['Kernel', '#730aa3', 'cpu', 'Yazılım'], ['Recovery', '#d63fd6', 'download', 'Yazılım'],
+    ['Mod', '#7c7c7c', 'phone', 'Yazılım'], ['Modül', '#a99d12', 'bolt', 'Yazılım'], ['Uygulama', '#3a9fdc', 'send', 'Yazılım'], ['Gcam', '#1a73e8', 'camera', 'Yazılım'], ['Araçlar', '#2337b0', 'wrench', 'Yazılım'],
+    ['Tema', '#b33c00', 'brush', 'Kişiselleştirme'], ['Duvar Kağıdı', '#3a9fdc', 'image', 'Kişiselleştirme'], ['Açılış Animasyonu', '#e0245e', 'hourglass', 'Kişiselleştirme'],
+    ['Rehber', '#c9119c', 'book', 'İçerik'], ['İpucu', '#0b8a86', 'bulb', 'İçerik'], ['İnceleme', '#22b14c', 'search', 'İçerik'], ['Bilgi', '#13b9c9', 'info', 'İçerik'],
+    ['Haber', '#2a9d8f', 'news', 'İçerik'], ['Duyuru', '#a85961', 'megaphone', 'İçerik'], ['Video', '#a100d6', 'video', 'İçerik'], ['Anket', '#d39b14', 'chart', 'İçerik'],
+    ['Soru', '#0b9a0b', 'help', 'Destek'], ['Yardım', '#e01a1a', 'sos', 'Destek'], ['Çözüldü', '#d81b7a', 'check', 'Destek'], ['Sohbet', '#900c3f', 'chat', 'Destek'], ['Diğer', '#0a5f8a', 'list', 'Destek'],
   ],
 };
 

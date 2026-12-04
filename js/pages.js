@@ -2,7 +2,7 @@
 import { api } from './api.js';
 import { SITE } from './config.js';
 import { esc, ago, num, avatar, userLink, toast, ROLE_LABEL, pager, $, $$ } from './util.js';
-import { topicRow } from './views.js';
+import { topicRow, topicHead } from './views.js';
 
 // ---------- Çevrimiçi durum deposu (app.js günceller) ----------
 let online = { users: [], guests: 0, all: [] };
@@ -33,7 +33,7 @@ export async function whatsNew(el, { query }) {
   }
   const opts = { mesajlar: {}, konular: { sort: 'new' }, romlar: { rom: true, sort: 'new' }, populer: { sort: 'views' } }[tab];
   const { items, total } = await api.topics({ ...opts, page });
-  box.innerHTML = items.length ? items.map((t) => topicRow(t)).join('') : '<div class="empty">Henüz bir şey yok. İlk konuyu sen aç!</div>';
+  box.innerHTML = items.length ? topicHead() + items.map((t) => topicRow(t)).join('') : '<div class="empty">Henüz bir şey yok. İlk konuyu sen aç!</div>';
   $('#wnPager', el).innerHTML = pager(page, total, SITE.pageSize, base);
 }
 

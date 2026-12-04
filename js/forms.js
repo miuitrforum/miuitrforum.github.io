@@ -1,8 +1,8 @@
 // Etkileşim sayfaları: konu açma, giriş/kayıt, profil, canlı sohbet
 import { api } from './api.js';
 import { SITE } from './config.js';
-import { esc, format, ago, num, avatar, userLink, ROLE_LABEL, toast, errMsg, safeUrl, modal, compressImage, $ } from './util.js';
-import { editorHtml, bindEditor, topicRow, RULES_HTML, PRIVACY_HTML } from './views.js';
+import { esc, format, ago, num, avatar, userLink, ROLE_LABEL, toast, errMsg, safeUrl, modal, compressImage, $, $$ } from './util.js';
+import { editorHtml, bindEditor, topicRow, prefixTag, RULES_HTML, PRIVACY_HTML } from './views.js';
 
 const needLogin = (el) => {
   el.innerHTML = `<div class="card auth-box"><div class="card-b empty">Bu sayfa için giriş yapmalısın.<br><br>
@@ -19,8 +19,11 @@ export async function compose(el, { query, go }) {
   <form class="card" id="cf"><div class="card-b">
     <div class="grid2">
       <div class="field"><label>Bölüm</label><select id="cfForum">${forums.filter((f) => !f.parent_id).flatMap((p) => [p, ...forums.filter((x) => x.parent_id === p.id)]).map((f) => `<option value="${f.id}" data-rom="${f.is_rom}" ${f.id === sel.id ? 'selected' : ''}>${f.parent_id ? '   └ ' : ''}${esc(f.icon)} ${esc(f.name)}</option>`).join('')}</select></div>
-      <div class="field"><label>Önek</label><select id="cfPrefix"><option value="">— yok —</option>${SITE.prefixes.map(([p, , i]) => `<option value="${esc(p)}">${i} ${esc(p)}</option>`).join('')}</select></div>
     </div>
+    <div class="field"><label>Önek <span class="hint">(konunun türünü gösteren etiket)</span></label><input type="hidden" id="cfPrefix" value="">
+      <div class="pfx-pick">${[...new Set(SITE.prefixes.map((x) => x[3]))].map((g) => `<div class="pfx-grp"><span class="pfx-gh">${esc(g)}</span><div>${SITE.prefixes.filter((x) => x[3] === g).map(([p]) => `<button type="button" class="pfx-opt" data-p="${esc(p)}">${prefixTag(p)}</button>`).join('')}</div></div>`).join('')}
+        <button type="button" class="pfx-opt pfx-none on" data-p="">Önek yok</button></div></div>
+    <div class="pfx-prev" id="cfPrev"><span class="hint">Önizleme:</span> <b id="cfPrevT">Konu başlığın burada görünecek</b></div>
     <div class="field"><label>Başlık</label><input id="cfTitle" required minlength="5" maxlength="140" placeholder="Açıklayıcı bir başlık yaz (ör. Poco F6 HyperOS 2 Mod ROM — Türkçe)"></div>
     <div class="field"><label>Etiketler <span class="hint">(virgülle ayır, en fazla 6: poco-f6, hyperos2)</span></label><input id="cfTags" maxlength="120"></div>
     <label class="row sm" style="margin-bottom:14px;gap:8px;cursor:pointer"><input type="checkbox" id="cfIsRom"> Bu konu bir ROM / dosya paylaşımı</label>
@@ -42,6 +45,12 @@ export async function compose(el, { query, go }) {
   bindEditor(el);
   const romBox = $('#romFields', el); const isRom = $('#cfIsRom', el);
   const syncRom = () => { romBox.hidden = !isRom.checked; };
+  const prev = () => { const p = $('#cfPrefix', el).value; $('#cfPrevT', el).innerHTML = prefixTag(p) + esc($('#cfTitle', el).value.trim() || 'Konu başlığın burada görünecek'); };
+  $$('.pfx-opt', el).forEach((b) => b.addEventListener('click', () => {
+    $$('.pfx-opt', el).forEach((x) => x.classList.toggle('on', x === b));
+    $('#cfPrefix', el).value = b.dataset.p; prev();
+  }));
+  $('#cfTitle', el).addEventListener('input', prev);
   $('#cfForum', el).addEventListener('change', (e) => { isRom.checked = e.target.selectedOptions[0].dataset.rom === 'true'; syncRom(); });
   isRom.checked = sel.is_rom; syncRom();
   isRom.addEventListener('change', syncRom);

@@ -2,6 +2,7 @@
 import { api } from './api.js';
 import { SITE, ADS } from './config.js';
 import { adSlot } from './ads.js';
+import { icon } from './icons.js';
 import { shareBar, bindShare } from './pages.js';
 import { userCard } from './profilecard.js';
 import { esc, format, ago, num, avatar, userLink, ROLE_LABEL, toast, errMsg, pager, safeUrl, $, $$ } from './util.js';
@@ -10,31 +11,33 @@ const PS = SITE.pageSize;
 const skeleton = (n = 5) => `<div class="card">${'<div class="skel"></div>'.repeat(n)}</div>`;
 const isMod = () => ['mod', 'admin'].includes(api.me()?.role);
 const PFX = new Map(SITE.prefixes.map(([n, c, i]) => [n, { c, i }]));
-/** Konu öneki (bayrak): renkli etiket + solda simge yuvası */
+/** Konu öneki: renkli mini kart, solda yuvarlak kesik ikon yuvası */
 export const prefixTag = (p) => {
   if (!p) return '';
-  const x = PFX.get(p) || { c: '#5d6167', i: '🏷️' };
-  return `<span class="prefix" style="--c:${x.c}" data-i="${esc(x.i)}">${esc(p)}</span>`;
+  const x = PFX.get(p) || { c: '#5d6167', i: 'flag' };
+  return `<span class="prefix" style="--c:${x.c}"><i>${icon(x.i, 11)}</i>${esc(p)}</span>`;
 };
 const notFound = (el, what = 'Sayfa') => { el.innerHTML = `<div class="card"><div class="empty"><h2>${what} bulunamadı</h2><a class="btn" href="#/">Ana sayfaya dön</a></div></div>`; };
 
 // ---------- Ortak parçalar ----------
 export function topicRow(t, showForum = true) {
   const pages = Math.ceil((t.reply_count + 1) / PS);
-  return `<div class="topic-row ${t.pinned ? 'pinned' : ''}">
-    ${avatar(t.author, 36)}
-    <div style="min-width:0">
-      <a class="t-title" href="#/t/${t.id}">${t.pinned ? '<span class="pin" title="Sabit">📌</span> ' : ''}${t.locked ? '🔒 ' : ''}${prefixTag(t.prefix)}${esc(t.title)}</a>
-      <div class="t-meta">${userLink(t.author)} · ${ago(t.created_at)}
-        ${showForum && t.forum ? `· <a href="#/f/${esc(t.forum.slug)}">${esc(t.forum.name)}</a>` : ''}
-        ${t.tags.slice(0, 4).map((g) => `<a class="chip" href="#/search?tag=${encodeURIComponent(g)}">#${esc(g)}</a>`).join('')}
-        ${pages > 1 ? `· <a href="#/t/${t.id}?p=${pages}">son sayfa</a>` : ''}
-      </div>
+  const dev = t.rom?.device ? `<span class="t-dev">${esc(t.rom.device)}</span>` : '';
+  return `<div class="trow ${t.pinned ? 'pinned' : ''}">
+    ${t.pinned ? `<span class="t-pin">${icon('pin', 11)} Sabit İçerik</span>` : ''}
+    <a class="t-av" href="#/u/${encodeURIComponent(t.author?.username || '')}">${avatar(t.author, 34)}</a>
+    <div class="t-main">
+      <a class="t-title" href="#/t/${t.id}">${t.locked ? '🔒 ' : ''}${prefixTag(t.prefix)}<span>${esc(t.title)}</span></a>${dev}
+      <div class="t-sub">${userLink(t.author)} · ${ago(t.created_at)}${pages > 1 ? ` · <a href="#/t/${t.id}?p=${pages}">${pages}. sayfa</a>` : ''}</div>
     </div>
-    <div class="t-nums">Cevap <b>${num(t.reply_count)}</b><br>Görüntüleme <b>${num(t.views)}</b></div>
-    <div class="t-last">${ago(t.last_post_at)}<br>${userLink(t.last)}</div>
+    <div class="t-forum">${showForum && t.forum ? `<a href="#/f/${esc(t.forum.slug)}">${esc(t.forum.name)}</a>` : ''}</div>
+    <div class="t-n">${num(t.reply_count)}</div>
+    <div class="t-n">${num(t.views)}</div>
+    <div class="t-date">${ago(t.last_post_at)}</div>
+    <div class="t-lastu">${userLink(t.last)}</div>
   </div>`;
 }
+export const topicHead = (showForum = true) => `<div class="trow thead"><span></span><span>Konu</span><span>${showForum ? 'Bölüm' : ''}</span><span>Cevap</span><span>Görüntüleme</span><span>Son mesaj</span><span></span></div>`;
 
 const SORTS = [['latest', 'Son aktivite'], ['new', 'Yeni konular'], ['replies', 'En çok cevap'], ['likes', 'En çok beğeni'], ['views', 'En çok görüntülenen']];
 function sortTabs(base, cur) {
@@ -47,7 +50,7 @@ async function topicList(el, opts, base) {
   const page = opts.page || 1;
   const { items, total } = await api.topics({ ...opts, sort, page });
   el.innerHTML = `<div class="card">${sortTabs(base, sort)}
-    ${items.length ? items.map((t) => topicRow(t, !opts.forumId)).join('') : '<div class="empty">Henüz konu yok. İlk konuyu sen aç! ✨</div>'}
+    ${items.length ? topicHead(!opts.forumId) + items.map((t) => topicRow(t, !opts.forumId)).join('') : '<div class="empty">Henüz konu yok. İlk konuyu sen aç! ✨</div>'}
   </div>${pager(page, total, PS, `${base}${base.includes('?') ? '&' : '?'}sort=${sort}`)}`;
 }
 

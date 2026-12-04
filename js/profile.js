@@ -3,7 +3,7 @@ import { api } from './api.js';
 import { SITE } from './config.js';
 import { esc, avatar, toast, errMsg, safeUrl, compressImage, $, $$ } from './util.js';
 import { userCard, badgesOf, badgeIcon } from './profilecard.js';
-import { topicRow } from './views.js';
+import { topicRow, topicHead } from './views.js';
 
 
 export async function profile(el, { params, query, go }) {
@@ -40,7 +40,7 @@ export async function profile(el, { params, query, go }) {
   if (tab === 'ayarlar' && mine) { go('#/account/detaylar'); return; }
   if (tab === 'yonetim' && isAdmin) return adminPanel(box, u, go);
   const { items } = await api.topics({ authorId: u.id, sort: 'new' });
-  box.innerHTML = items.length ? items.map((t) => topicRow(t)).join('') : '<div class="empty">Henüz konu açmamış.</div>';
+  box.innerHTML = items.length ? topicHead() + items.map((t) => topicRow(t)).join('') : '<div class="empty">Henüz konu açmamış.</div>';
 }
 
 // ---------- Rozet vitrini ----------
