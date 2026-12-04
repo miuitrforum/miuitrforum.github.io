@@ -605,3 +605,15 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
   .rail .ad-ph { flex: 1; min-height: 0; height: 100%; }
   body:has(.rail .ad) .layout, body:has(.rail .ad) #adTop, body:has(.rail .ad) #adBottom { max-width: min(1240px, calc(100vw - 480px)); }
 }
+
+/* Gezinirken çıkan popup reklam: ekranın ortasında, ekranı kaplayan büyük pencere */
+.ipop { padding: 3vh 3vw; background: rgba(4,6,10,.9); }
+.ipop-box { width: min(1000px, 94vw); height: min(780px, 90vh); display: flex; flex-direction: column; border-radius: 18px; }
+.ipop-h { padding: 12px 16px; font-size: 13px; }
+.ipop-skip { min-width: 140px; font-size: 14px; padding: 8px 14px; }
+.ipop-b { flex: 1; min-height: 0; padding: 30px; }
+.ipop-b ins { width: 100% !important; height: 100% !important; }
+.house .ic { font-size: clamp(80px, 14vh, 140px); }
+.house h3 { font-size: clamp(24px, 4vh, 40px); } .house p { font-size: 17px; }
+.house .btn { font-size: 17px; padding: 12px 34px; }
+@media (max-width: 760px) { .ipop { padding: 0; } .ipop-box { width: 100vw; height: 100dvh; border-radius: 0; } }

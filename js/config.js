@@ -32,8 +32,8 @@ export const ADS = {
   inPostEvery: 4,           // konularda her N mesajdan sonra bir reklam
   interstitial: {           // sitenin kendi tam ekran reklamı (popup)
     enabled: true,
-    everyPages: 5,          // her 5 sayfa geçişinde en fazla bir kez
-    minGapMin: 3,           // iki popup arasında en az 3 dakika
+    everyPages: 4,          // her 4 sayfa geçişinde bir
+    minGapMin: 2,           // iki popup arasında en az 2 dakika
     closeAfterSec: 5,       // "Geç" butonu kaç saniye sonra açılsın
   },
   // AdSense yokken popup'ta gösterilecek kendi reklamların (sponsor, Telegram kanalı vb.)
