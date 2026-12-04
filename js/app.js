@@ -152,6 +152,7 @@ async function sidebar() {
   side.innerHTML = `
     <div class="card side-blk"><div class="card-h"><h3><a href="#/online">Çevrimiçi yöneticiler</a></h3></div><div class="card-b" id="staffBox">${staffHtml()}</div></div>
     <div class="card side-blk"><div class="card-h"><h3><a href="#/online">Çevrimiçi üyeler</a></h3></div><div class="card-b side-online" id="onlineBox">${onlineHtml()}</div></div>
+    ${adSlot('sideMid', 'side-rect')}
     <div class="card side-blk"><div class="card-h"><h3><a href="#/whats-new?tab=profil">Profil mesajları</a></h3></div><div class="card-b">${wallHtml(sideCache.wall)}</div></div>
     <div class="card side-blk"><div class="card-h"><h3>İstatistikler</h3></div><div class="card-b"><dl class="side-dl">
       <div><dt>Konular</dt><dd>${num(s.topics)}</dd></div><div><dt>Mesajlar</dt><dd>${num(s.posts)}</dd></div>
