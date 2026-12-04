@@ -10,7 +10,7 @@ export const DEVICE_GROUPS = [
     'Xiaomi 12 (Cupid)', 'Xiaomi 12 Pro (Zeus)', 'Xiaomi 12X (Psyche)', 'Xiaomi 12S Ultra (Thor)', 'Xiaomi 12T (Plato)', 'Xiaomi 12T Pro (Diting)', 'Xiaomi 12 Lite (Taoyao)',
     'Xiaomi 13 (Fuxi)', 'Xiaomi 13 Pro (Nuwa)', 'Xiaomi 13 Ultra (Ishtar)', 'Xiaomi 13T (Aristotle)', 'Xiaomi 13T Pro (Corot)', 'Xiaomi 13 Lite (Ziyi)',
     'Xiaomi 14 (Houji)', 'Xiaomi 14 Pro (Shennong)', 'Xiaomi 14 Ultra (Aurora)', 'Xiaomi 14T (Degas)', 'Xiaomi 14T Pro (Rothko)',
-    'Xiaomi 15 (Dada)', 'Xiaomi 15 Pro (Haotian)', 'Xiaomi 15 Ultra (Xuanyuan)', 'Xiaomi 15T Pro (Klimt)', 'Xiaomi 17 (Pudding)', 'Xiaomi 17 Pro Max (Popsicle)',
+    'Xiaomi 15 (Dada)', 'Xiaomi 15 Pro (Haotian)', 'Xiaomi 15 Ultra (Xuanyuan)', 'Xiaomi 15T Pro (Klimt)', 'Xiaomi 17 (Pudding)', 'Xiaomi 17 Pro (Pandora)', 'Xiaomi 17 Pro Max (Popsicle)', 'Xiaomi 17 Ultra (Nezha)',
     'Xiaomi Mix 4 (Odin)', 'Xiaomi Mix Fold (Cetus)', 'Xiaomi Mix Fold 3 (Babylon)', 'Xiaomi Mix Flip (Ruyi)',
     'Xiaomi Civi (Mona)', 'Xiaomi Civi 2 (Ziyi)', 'Xiaomi Civi 4 Pro (Chenfeng)', 'Xiaomi Civi 5 Pro (Luming)',
     'Xiaomi Pad 5 (Nabu)', 'Xiaomi Pad 6 (Pipa)', 'Xiaomi Pad 6S Pro (Sheng)', 'Xiaomi Pad 7 (Uke)', 'Diğer Xiaomi Cihazlar',
