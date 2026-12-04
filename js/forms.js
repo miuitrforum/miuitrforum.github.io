@@ -39,7 +39,7 @@ export async function compose(el, { query, go }) {
       <p class="hint">Dosyaları GitHub Releases, SourceForge, Google Drive veya MEGA'ya yükleyip linkini ekle. Yalnızca ücretsiz ve paylaşımı serbest dosyalar.</p>
     </fieldset>
     ${editorHtml('cfBody', '', 'Detayları yaz: özellikler, kurulum adımları, değişiklik listesi…', { rows: 12 })}
-    <div class="cf-row"><label for="cfTags">Etiketler:</label><div><input id="cfTags" maxlength="120"><p class="hint">Birden fazla etiket virgülle ayrılmalıdır.</p></div></div>
+    <div class="cf-row"><label for="cfTags">Etiketler:</label><div><input id="cfTags" class="input" maxlength="120" placeholder="ör. poco-f6, hyperos3"><p class="hint">Birden fazla etiket virgülle ayrılmalıdır.</p></div></div>
     <div id="cfBodyPrev" class="cf-full-prev" hidden></div>
     <div class="cf-actions"><button class="btn pri" type="submit">✎ Paylaş</button><button type="button" class="btn" id="cfPrevBtn">👁 Önizleme yap</button></div>
   </div></form>`;
