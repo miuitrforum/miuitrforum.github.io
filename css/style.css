@@ -573,3 +573,8 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 .rail.l { left: calc((100vw - 1240px) / 2 - var(--rw) - 14px); }
 .rail.r { right: calc((100vw - 1240px) / 2 - var(--rw) - 14px); }
 .rail .ad-ph { min-height: 600px; writing-mode: horizontal-tb; font-size: 13px; }
+
+/* Logo çerçevesi: yazıyı tamamen saracak kadar geniş */
+.top .logo-txt.glow { display: inline-flex; align-items: center; line-height: 1.25 !important; padding: 7px 14px; min-height: 36px; white-space: nowrap; }
+.top .logo-txt.glow::before, .top .logo-txt.glow::after { inset: -1px; border-radius: 10px; }
+@media (max-width: 760px) { .top .logo-txt.glow { padding: 5px 9px; min-height: 30px; } }
