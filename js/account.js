@@ -13,7 +13,17 @@ const MENU = [
 const TITLES = { detaylar: 'Kişisel detaylar', guvenlik: 'Şifre ve güvenlik', tercihler: 'Tercihler', takip: 'Takip ettiklerim' };
 const SOCIAL = [['telegram', 'Telegram', 'Telegram kullanıcı adınız'], ['facebook', 'Facebook', ''], ['twitter', 'Twitter', ''],
   ['instagram', 'İnstagram', ''], ['youtube', 'Youtube', 'Kanal adınız'], ['google', 'Google', 'Google Haberler adınız']];
-const TEAMS = [['', 'Seçilmedi'], ['galatasaray', 'Galatasaray'], ['fenerbahce', 'Fenerbahçe'], ['besiktas', 'Beşiktaş'], ['trabzonspor', 'Trabzonspor'], ['diger', 'Diğer']];
+const TEAMS = [['', 'Seçilmedi'],
+  ['Türkiye', [['galatasaray', 'Galatasaray'], ['fenerbahce', 'Fenerbahçe'], ['besiktas', 'Beşiktaş'], ['trabzonspor', 'Trabzonspor'],
+    ['basaksehir', 'Başakşehir'], ['kasimpasa', 'Kasımpaşa'], ['antalyaspor', 'Antalyaspor'], ['kayserispor', 'Kayserispor'],
+    ['sivasspor', 'Sivasspor'], ['kocaelispor', 'Kocaelispor'], ['erzurumspor', 'Erzurumspor'], ['amedspor', 'Amedspor']]],
+  ['Avrupa', [['real-madrid', 'Real Madrid'], ['barcelona', 'Barcelona'], ['psg', 'Paris Saint-Germain'], ['bayern', 'Bayern Münih'],
+    ['inter', 'Inter'], ['arsenal', 'Arsenal'], ['chelsea', 'Chelsea'], ['liverpool', 'Liverpool'],
+    ['man-united', 'Manchester United'], ['man-city', 'Manchester City']]],
+  ['diger', 'Diğer']];
+const teamOpt = (k, l, cur) => `<option value="${k}" ${cur === k ? 'selected' : ''}>${l}</option>`;
+const teamOptions = (cur) => TEAMS.map(([k, v]) => (Array.isArray(v)
+  ? `<optgroup label="${k}">${v.map(([a, b]) => teamOpt(a, b, cur)).join('')}</optgroup>` : teamOpt(k, v, cur))).join('');
 
 const longDate = (d) => new Date(d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 const row = (label, html, sub = '') => `<div class="acc-row"><label class="acc-l">${label}${sub ? `<small>${sub}</small>` : ''}</label><div class="acc-v">${html}</div></div>`;
@@ -144,7 +154,7 @@ function prefs(box, me) {
   const theme = document.documentElement.dataset.theme;
   box.innerHTML = `<form id="pf">
     ${row('Tema:', `<select id="th"><option value="dark" ${theme === 'dark' ? 'selected' : ''}>Koyu</option><option value="light" ${theme === 'light' ? 'selected' : ''}>Açık</option></select>`)}
-    ${row('Takımın:', `<select id="tm">${TEAMS.map(([k, l]) => `<option value="${k}" ${(me.team || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select><p class="hint">Galatasaray seçenler Galatasaray rozetini kazanır.</p>`)}
+    ${row('Takımın:', `<select id="tm">${teamOptions(me.team || '')}</select><p class="hint">Seçtiğin takımın rozetini kazanırsın; takımını değiştirirsen rozet de değişir.</p>`)}
     <div class="acc-save"><button class="btn pri">💾 Kaydet</button></div></form>`;
   $('#pf', box).addEventListener('submit', async (e) => {
     e.preventDefault();
