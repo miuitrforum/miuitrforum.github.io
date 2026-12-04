@@ -726,3 +726,13 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 .p-body tbody tr:hover { background: var(--card2); }
 .p-body hr { border: 0; height: 1px; margin: 18px 0; background: linear-gradient(90deg, transparent, var(--acc), transparent); }
 .p-body h4 { margin: 18px 0 8px; font-size: 17px; padding-left: 10px; border-left: 4px solid var(--acc); }
+
+/* ---- Dar telefonlarda üst bar taşmasın ---- */
+@media (max-width: 520px) {
+  .top .logo-txt { display: none; }
+  .top-actions { gap: 6px; min-width: 0; }
+  .user-area { gap: 6px; }
+  .user-area .btn.sm.pri { padding: 0 10px; font-size: 0; }
+  .user-area .btn.sm.pri::before { content: '＋'; font-size: 16px; }
+}
+.p-body .p-img { max-height: 460px; width: auto; object-fit: contain; }
