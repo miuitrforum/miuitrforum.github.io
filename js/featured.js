@@ -18,30 +18,6 @@ export const FMKOS = {
 /** Yalnızca yöneticiler ROM (dosya/indirme) konusu yayınlayabilir */
 export const canShareRom = () => api.me()?.role === 'admin';
 
-const deviceCard = (d) => `<a class="fk-dev" href="#/t/${d.topic}">
-  <img src="${d.img}" alt="${d.name}" loading="lazy"><span class="fk-dn">${d.name}</span><span class="fk-dc">${d.code} · ${d.os}</span></a>`;
-
-/**
- * FMKOS Prime vitrini.
- * @param {'hero'|'compact'|'side'} variant
- * @returns {string}
- */
-export function fmkosBanner(variant = 'hero') {
-  if (variant === 'side') {
-    return `<div class="card fk-side"><div class="card-h"><h3>⭐ Öne çıkan ROM</h3></div><div class="card-b">
-      <div class="fk-brand">FMKOS <b>Prime</b></div><p class="hint">${FMKOS.slogan}</p>
-      ${FMKOS.devices.map((d) => `<a class="fk-line" href="#/t/${d.topic}"><span>${d.name}</span><small>${d.os}</small></a>`).join('')}
-      <a class="btn pri sm fk-cta" href="#/f/fmkos-prime">FMKOS Prime bölümü</a></div></div>`;
-  }
-  const compact = variant === 'compact';
-  return `<section class="fk-banner ${compact ? 'compact' : ''}">
-    <div class="fk-txt"><span class="fk-badge">🏆 Forumun 1 numaralı ROM'u</span>
-      <div class="fk-brand">FMKOS <b>Prime</b></div>
-      <p>${FMKOS.slogan}. Xiaomi 17 serisi için lisanslı, Türkçe, kararlı global ROM.</p>
-      <div class="fk-act"><a class="btn pri" href="#/f/fmkos-prime">FMKOS Prime bölümü</a><a class="btn" href="${FMKOS.site}" target="_blank" rel="noopener">🌐 Resmî site</a></div></div>
-    <div class="fk-devs">${FMKOS.devices.map(deviceCard).join('')}</div></section>`;
-}
-
 /** Üyeler ROM paylaşmaya çalıştığında gösterilen bilgilendirme */
 export const romNotice = () => `<div class="fk-notice"><b>📦 ROM paylaşımı hakkında</b>
   <p>Sitede ROM dosyası ve indirme bağlantısı paylaşımı kapalıdır; ROM'lar yalnızca yönetim tarafından yayınlanır.

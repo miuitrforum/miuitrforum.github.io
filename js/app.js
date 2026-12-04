@@ -1,5 +1,4 @@
 // Uygulama: yönlendirme, üst bar, kenar çubuğu, bildirimler, tema
-import { fmkosBanner } from './featured.js';
 import { api } from './api.js';
 import { SITE } from './config.js';
 import { esc, ago, num, avatar, userLink, toast, errMsg, $, $$ } from './util.js';
@@ -138,7 +137,6 @@ async function sidebar() {
   }
   const s = sideCache.stats || {};
   side.innerHTML = `
-    ${fmkosBanner('side')}
     <div class="card"><div class="card-h"><h3>📊 İstatistikler</h3></div><div class="card-b">
       <div class="stat-grid"><div class="stat"><b>${num(s.topics)}</b><span>Konu</span></div><div class="stat"><b>${num(s.posts)}</b><span>Mesaj</span></div>
       <div class="stat"><b>${num(s.users)}</b><span>Üye</span></div><div class="stat"><b id="onlineCount">${num(online.users.length + online.guests)}</b><span>Çevrimiçi</span></div></div>
