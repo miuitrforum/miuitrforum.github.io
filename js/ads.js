@@ -10,6 +10,7 @@ let scriptAdded = false;
 
 function loadAdsense() {
   if (scriptAdded || !hasAdsense()) return;
+  if (document.querySelector('script[src*="adsbygoogle.js"]')) { scriptAdded = true; return; } // index.html'de zaten var
   scriptAdded = true;
   const s = document.createElement('script');
   s.async = true; s.crossOrigin = 'anonymous';
