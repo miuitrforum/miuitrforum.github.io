@@ -14,8 +14,8 @@ const busy = async (btn, fn) => { btn.disabled = true; try { await fn(); } final
 // ---------- Yeni konu ----------
 export async function compose(el, { query, go }) {
   if (!api.me()) return needLogin(el);
-  const forums = await api.forumList();
-  const sel = forums.find((f) => f.slug === query.f) || forums.find((f) => f.slug === 'sohbet') || forums[0];
+  const forums = (await api.forumList()).filter((f) => !f.staff_only || canShareRom());
+  const sel = forums.find((f) => f.slug === query.f) || (query.f === 'fmkos-prime' ? forums.find((f) => f.slug === 'hyperos-4') : null) || forums.find((f) => f.slug === 'sohbet') || forums[0];
   el.innerHTML = `<div class="page-h"><div><h1>✍️ Yeni konu</h1><p>Bilgini paylaş, soru sor, deneyimini anlat.</p></div></div>
   <form class="card" id="cf"><div class="card-b">
     <div class="grid2">

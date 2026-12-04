@@ -109,7 +109,7 @@ export const api = {
     return { ...f, subs, parent };
   },
   async forumList() {
-    return sb.from('forums').select('id,slug,name,icon,is_rom,category_id,parent_id').order('category_id').order('sort').then(ok);
+    return sb.from('forums').select('id,slug,name,icon,is_rom,staff_only,category_id,parent_id').order('category_id').order('sort').then(ok);
   },
 
   /** @param {{forumId?:number, sort?:string, page?:number, rom?:boolean, q?:string, tag?:string, device?:string, authorId?:string}} o */

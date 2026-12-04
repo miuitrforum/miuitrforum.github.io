@@ -776,3 +776,13 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 @media (max-width: 900px) { .fk-banner { grid-template-columns: 1fr; } .fk-devs { overflow-x: auto; padding-bottom: 4px; } .fk-dev { flex: 0 0 auto; } }
 @media (max-width: 520px) { .fk-brand { font-size: 28px; } .fk-banner { padding: 18px; } }
 .fk-devs { scrollbar-width: thin; scrollbar-color: #ff6900 transparent; }
+
+/* ---- FMKOS Prime forum satırı: her zaman ilk ve öne çıkan ---- */
+.forum-row.fk-row { position: relative; background: radial-gradient(420px 120px at 0% 50%, rgba(255,105,0,.18), transparent 70%), var(--card);
+  box-shadow: inset 4px 0 0 #ff6900; }
+.forum-row.fk-row .f-ico { background: linear-gradient(135deg, #ff8a00, #ff3d00); color: #fff; box-shadow: 0 4px 14px rgba(255,105,0,.45); }
+.forum-row.fk-row .f-name { font-size: 16px; font-weight: 900; background: linear-gradient(90deg, #ff3d00, #ff8a00); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.forum-row.fk-row .f-name::after { content: 'RESMÎ ROM'; margin-left: 8px; padding: 2px 7px; border-radius: 5px; font-size: 10px; letter-spacing: .5px;
+  -webkit-text-fill-color: #1a0f00; background: linear-gradient(135deg, #ffb300, #ff6900); vertical-align: 2px; }
+.pill-lock { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700;
+  background: var(--card2); border: 1px solid var(--line); color: var(--mut, #9aa0a6); }

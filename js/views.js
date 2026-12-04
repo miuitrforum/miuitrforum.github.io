@@ -58,7 +58,7 @@ async function topicList(el, opts, base) {
 // ---------- Ana sayfa ----------
 const subLinks = (subs) => (subs?.length
   ? `<div class="f-subs">${subs.map((x) => `<a href="#/f/${esc(x.slug)}"><i>${esc(x.icon)}</i>${esc(x.name)}</a>`).join('')}</div>` : '');
-const forumRow = (f) => `<div class="forum-row">
+const forumRow = (f) => `<div class="forum-row${f.slug === 'fmkos-prime' ? ' fk-row' : ''}">
     <div class="f-ico">${esc(f.icon)}</div>
     <div style="min-width:0"><a class="f-name" href="#/f/${esc(f.slug)}">${esc(f.name)}</a>${f.is_rom ? '<span class="tag-rom">ROM</span>' : ''}
       <div class="f-desc">${esc(f.description || '')}</div></div>
@@ -78,7 +78,7 @@ export async function home(el) {
   else $('#homeLatest', el).remove();
   $('#cats', el).innerHTML = cats.map((c) => `<section class="card">
       <div class="card-h"><h2>${esc(c.name)}</h2></div>
-      ${c.forums.map((f) => `<div class="forum-row">
+      ${c.forums.map((f) => `<div class="forum-row${f.slug === 'fmkos-prime' ? ' fk-row' : ''}">
         <div class="f-ico">${esc(f.icon)}</div>
         <div style="min-width:0"><a class="f-name" href="#/f/${esc(f.slug)}">${esc(f.name)}</a>${f.is_rom ? '<span class="tag-rom">ROM</span>' : ''}
           <div class="f-desc">${esc(f.description || '')}</div>${subLinks(f.subs)}</div>
@@ -96,8 +96,8 @@ export async function forum(el, { params, query }) {
   document.title = `${f.name} — ${SITE.name}`;
   el.innerHTML = `<div class="crumbs"><a href="#/">Forumlar</a><span>›</span>${f.parent ? `<a href="#/f/${esc(f.parent.slug)}">${esc(f.parent.name)}</a><span>›</span>` : ''}${esc(f.name)}</div>
     <div class="page-h"><div><h1>${esc(f.icon)} ${esc(f.name)}</h1><p>${esc(f.description || '')}</p></div>
-      <a class="btn pri" href="#/new?f=${esc(f.slug)}">✍️ Yeni konu</a></div>
-    ${f.is_rom || f.parent?.is_rom ? fmkosBanner('compact') : ''}
+      ${f.staff_only && !canShareRom() ? '<span class="pill-lock">🔒 Yalnızca yönetim konu açabilir</span>' : `<a class="btn pri" href="#/new?f=${esc(f.slug)}">✍️ Yeni konu</a>`}</div>
+    ${(f.is_rom || f.parent?.is_rom) && f.slug !== 'fmkos-prime' ? fmkosBanner('compact') : ''}
     ${f.subs?.length ? `<section class="card"><div class="card-h"><h2>📂 Alt forumlar</h2></div>${f.subs.map(forumRow).join('')}</section>` : ''}<div id="list">${skeleton()}</div>`;
   await topicList($('#list', el), { forumId: f.id, sort: query.sort, page: +query.p || 1 }, `#/f/${f.slug}`);
 }
@@ -256,7 +256,7 @@ function bindTopic(el, t, posts, go) {
 export async function roms(el, { query, go }) {
   const page = +query.p || 1;
   el.innerHTML = `<div class="page-h"><div><h1>📦 ROM Arşivi</h1><p>Yönetim tarafından yayınlanan, doğrulanmış ROM'lar.</p></div>
-      ${canShareRom() ? '<a class="btn pri" href="#/new?f=hyperos-mod">ROM yayınla</a>' : ''}</div>${fmkosBanner('hero')}
+      ${canShareRom() ? '<a class="btn pri" href="#/new?f=fmkos-prime">ROM yayınla</a>' : ''}</div>${fmkosBanner('hero')}
     <form id="devForm" class="row" style="margin-bottom:16px"><input class="input" id="dev" style="max-width:340px" placeholder="Cihaz ara: Poco F6, Redmi Note 13…" value="${esc(query.device || '')}"><button class="btn">Filtrele</button></form>
     <div id="grid">${skeleton(3)}</div>`;
   $('#devForm', el).addEventListener('submit', (e) => { e.preventDefault(); go(`#/roms?device=${encodeURIComponent($('#dev', el).value.trim())}`); });
