@@ -222,3 +222,20 @@ async function main() {
 }
 
 main();
+
+// Konu içindeki küçük resme tıklanınca tam boyutu gösterir
+document.addEventListener('click', (e) => {
+  const img = e.target.closest?.('.p-body .p-img');
+  if (!img) return;
+  const box = document.createElement('div');
+  box.className = 'lbox';
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Görsel');
+  box.innerHTML = '<button class="btn sm lbox-x" aria-label="Kapat">✕</button><img alt=""><a class="btn sm lbox-o" target="_blank" rel="noopener">Orijinalini aç ↗</a>';
+  box.querySelector('img').src = img.src;
+  box.querySelector('.lbox-o').href = img.src;
+  const close = () => { box.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = (ev) => { if (ev.key === 'Escape') close(); };
+  box.addEventListener('click', (ev) => { if (!ev.target.closest('.lbox-o')) close(); });
+  document.addEventListener('keydown', onKey);
+  document.body.append(box);
+});

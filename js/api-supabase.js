@@ -1,4 +1,4 @@
-import { watermark } from './watermark.js';
+import { preparePostImage } from './watermark.js';
 // Supabase veri katmanı — api-demo.js ile aynı arayüzü sunar
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { SUPABASE_URL, SUPABASE_ANON_KEY, SITE } from './config.js';
@@ -215,12 +215,22 @@ export const api = {
   },
   /** Sıkıştırılmış profil resmini Storage'a yükler, herkese açık adresini döndürür */
   async uploadAvatar(raw) {
-    const blob = await watermark(raw);
+    const blob = raw;
     const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
     const path = `${me.id}/avatar.${ext}`;
     const { error } = await sb.storage.from('avatars').upload(path, blob, { upsert: true, contentType: blob.type, cacheControl: '3600' });
     if (error) throw error;
     return `${sb.storage.from('avatars').getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
+  },
+  /** Konu/cevap görseli: küçültülmüş ve filigranlı olarak yükler, herkese açık adresini döndürür */
+  async uploadPostImage(file) {
+    if (!me) throw new Error('Görsel eklemek için giriş yapmalısın.');
+    const blob = await preparePostImage(file);
+    const ext = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/gif': 'gif' }[blob.type] || 'webp';
+    const path = `${me.id}/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await sb.storage.from('post-images').upload(path, blob, { contentType: blob.type, cacheControl: '31536000' });
+    if (error) throw error;
+    return sb.storage.from('post-images').getPublicUrl(path).data.publicUrl;
   },
   /** Çevrimiçi listesinde "şu an nerede" bilgisi */
   setPage(info) { pageInfo = info; trackPage(); },

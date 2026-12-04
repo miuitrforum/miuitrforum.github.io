@@ -812,3 +812,16 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
   background: linear-gradient(135deg, #ff8a00, #ff3d00); box-shadow: 0 6px 18px rgba(255,61,0,.45); }
 @media (max-width: 900px) { .lb { grid-template-columns: minmax(0, 1fr) auto; } .lb-cta { display: none; } .lb-sub { white-space: normal; } }
 @media (max-width: 560px) { .lb { gap: 10px; padding: 12px 14px; min-height: 96px; } .lb-brand { font-size: 23px; } .lb-devs { height: 70px; } .lb-sub { font-size: 11.5px; } .lb-badge { font-size: 10px; } }
+
+/* ---- Konu görselleri: küçük resim + tıklayınca büyük görünüm (klasik forum) ---- */
+.p-body .p-img { display: inline-block; vertical-align: top; max-width: min(100%, 420px); max-height: 300px; width: auto; height: auto;
+  margin: 6px 6px 6px 0; object-fit: cover; border-radius: 10px; cursor: zoom-in; box-shadow: 0 4px 16px rgba(0,0,0,.3);
+  border: 1px solid var(--line); transition: transform .15s, box-shadow .15s; }
+.p-body .p-img:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+.lbox { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 3vh 3vw; background: rgba(4,6,10,.92);
+  backdrop-filter: blur(4px); animation: fade .2s; cursor: zoom-out; }
+.lbox img { max-width: 100%; max-height: 88vh; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+.lbox-x { position: absolute; top: 14px; right: 14px; }
+.lbox-o { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); }
+.toolbar [data-img] { font-size: 12px; }
+@media (max-width: 520px) { .p-body .p-img { max-width: 100%; max-height: 240px; } }

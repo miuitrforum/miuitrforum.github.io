@@ -179,11 +179,48 @@ export function editorHtml(id, value, ph) {
       <button type="button" data-wrap="~~|~~" title="Üstü çizili"><s>S</s></button><button type="button" data-wrap="\`|\`" title="Kod">&lt;/&gt;</button>
       <button type="button" data-wrap="\`\`\`\\n|\\n\`\`\`" title="Kod bloğu">{ }</button><button type="button" data-wrap="> |" title="Alıntı">❝</button>
       <button type="button" data-wrap="[|](https://)" title="Bağlantı">🔗</button><button type="button" data-wrap="- |" title="Liste">•</button>
+      <button type="button" data-img title="Fotoğraf ekle (otomatik küçültülür ve filigranlanır)">📷 Fotoğraf</button>
+      <input type="file" accept="image/*" multiple hidden data-imgfile>
     </div><textarea id="${id}" class="input" placeholder="${esc(ph)}" maxlength="20000">${esc(value)}</textarea>`;
 }
 
+/** İmlecin olduğu yere metin ekler */
+function insertAt(ta, text) {
+  const { selectionStart: s, selectionEnd: e, value } = ta;
+  ta.value = value.slice(0, s) + text + value.slice(e);
+  ta.selectionStart = ta.selectionEnd = s + text.length;
+}
+
+/** Seçilen fotoğrafları sırayla yükler; her biri için yer tutucuyu gerçek adresle değiştirir */
+async function uploadImages(ta, btn, files) {
+  btn.disabled = true;
+  for (const f of files) {
+    const mark = `![yükleniyor: ${f.name.replace(/[\]\n]/g, '')}…]()`;
+    insertAt(ta, `${mark}\n`);
+    btn.textContent = '⏳ Yükleniyor…';
+    try {
+      const url = await api.uploadPostImage(f);
+      ta.value = ta.value.replace(mark, `![](${url})`);
+    } catch (e) {
+      ta.value = ta.value.replace(`${mark}\n`, '');
+      toast(errMsg(e), 'err');
+    }
+  }
+  btn.disabled = false; btn.textContent = '📷 Fotoğraf';
+  ta.focus();
+}
+
 export function bindEditor(root) {
-  $$('.toolbar button', root).forEach((b) => b.addEventListener('click', () => {
+  $$('.toolbar [data-img]', root).forEach((b) => {
+    const input = b.parentElement.querySelector('[data-imgfile]');
+    b.addEventListener('click', () => input.click());
+    input.addEventListener('change', () => {
+      const files = [...input.files].slice(0, 10);
+      input.value = '';
+      if (files.length) uploadImages(b.closest('.toolbar').nextElementSibling, b, files);
+    });
+  });
+  $$('.toolbar button[data-wrap]', root).forEach((b) => b.addEventListener('click', () => {
     const ta = b.closest('.toolbar').nextElementSibling;
     const [pre, post] = b.dataset.wrap.replace(/\\n/g, '\n').split('|');
     const { selectionStart: s, selectionEnd: e, value } = ta;

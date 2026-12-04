@@ -95,3 +95,45 @@ export async function watermark(blob) {
     return blob;
   }
 }
+
+// ---------- Konu görselleri: küçült + sıkıştır + filigran ----------
+const POST_MAX_SIDE = 1600;          // en uzun kenar (px); konu içinde net, dosya küçük
+const POST_QUALITY = [0.8, 0.7, 0.6]; // hedef boyuta inene kadar sırayla denenir
+const POST_TARGET_BYTES = 450 * 1024;
+const RAW_MAX_BYTES = 20 * 1024 * 1024;
+export const GIF_MAX_BYTES = 2 * 1024 * 1024;
+
+const toBlob = (c, type, q) => new Promise((r) => c.toBlob(r, type, q));
+
+/**
+ * Konuya eklenecek görseli hazırlar: en uzun kenarı 1600px'e indirir, filigran basar,
+ * WebP (desteklenmezse JPEG) olarak hedef boyutun altına sıkıştırır.
+ * GIF'ler animasyon bozulmasın diye olduğu gibi (en fazla 2 MB) kabul edilir.
+ * @param {File} file
+ * @returns {Promise<Blob>}
+ */
+export async function preparePostImage(file) {
+  if (!/^image\//.test(file?.type || '')) throw new Error('Yalnızca resim dosyası yüklenebilir.');
+  if (file.type === 'image/gif') {
+    if (file.size > GIF_MAX_BYTES) throw new Error('GIF en fazla 2 MB olabilir.');
+    return file;
+  }
+  if (file.size > RAW_MAX_BYTES) throw new Error('Resim 20 MB\'tan küçük olmalı.');
+  const img = await loadImage(file);
+  const scale = Math.min(1, POST_MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.round(img.naturalWidth * scale), h = Math.round(img.naturalHeight * scale);
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, w, h);
+  if (Math.min(w, h) >= WM_MIN_SIDE) drawMark(ctx, w, h, await getMascot());
+  let out = null;
+  for (const q of POST_QUALITY) {
+    out = await toBlob(c, 'image/webp', q);
+    if (!out || out.type !== 'image/webp') out = await toBlob(c, 'image/jpeg', q);
+    if (out && out.size <= POST_TARGET_BYTES) break;
+  }
+  if (!out) throw new Error('Resim işlenemedi.');
+  return out;
+}
