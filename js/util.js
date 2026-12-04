@@ -14,6 +14,17 @@ export function safeUrl(u) {
   } catch { return ''; }
 }
 
+/** "| a | b |" satırlarını tabloya çevirir; ilk satır başlık, "|---|" satırı atlanır */
+function tables(s) {
+  return s.replace(/(?:^\|.*\|[ \t]*(?:\n|$))+/gm, (block) => {
+    const rows = block.trim().split('\n').filter((r) => !/^\|[\s:|-]+\|$/.test(r.trim()));
+    const cells = (r) => r.trim().slice(1, -1).split('|').map((c) => c.trim());
+    const [head, ...body] = rows;
+    return `<div class="p-table"><table><thead><tr>${cells(head).map((c) => `<th>${c}</th>`).join('')}</tr></thead>`
+      + `<tbody>${body.map((r) => `<tr>${cells(r).map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>\n`;
+  });
+}
+
 /** Basit ve güvenli biçimlendirme: önce kaçış, sonra sınırlı işaretler */
 export function format(text) {
   const blocks = [];
@@ -27,13 +38,21 @@ export function format(text) {
     .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
     .replace(/~~([^~\n]+)~~/g, '<del>$1</del>')
+    // Görsel: ![açıklama](https://…)
+    .replace(/!\[([^\]\n]*)\]\((https:\/\/[^\s)]+)\)/g, '<img class="p-img" src="$2" alt="$1" loading="lazy">')
+    // Renkli buton: [Yazı](https://… veya #/…){turuncu}
+    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+|#\/[^\s)]*)\)\{(turuncu|mavi|yesil|mor|kirmizi|telegram|gri)\}/g,
+      (_, label, url, c) => `<a class="p-btn c-${c}" href="${url}"${url.startsWith('#') ? '' : ' target="_blank" rel="noopener nofollow ugc"'}>${label}</a>`)
     .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener nofollow ugc">$1</a>')
+    // Site içi bağlantı: [Yazı](#/t/12)
+    .replace(/\[([^\]\n]+)\]\((#\/[^\s)]*)\)/g, '<a href="$2">$1</a>')
     .replace(/(^|[\s(]|<br>)(https?:\/\/[^\s<]+)/g, '$1<a href="$2" target="_blank" rel="noopener nofollow ugc">$2</a>')
+    .replace(/^---$/gm, '<hr>')
     .replace(/^#{1,3} (.+)$/gm, '<h4>$1</h4>')
-    .replace(/^[-•] (.+)$/gm, '<li>$1</li>')
-    .replace(/\n/g, '<br>');
+    .replace(/^[-•] (.+)$/gm, '<li>$1</li>');
+  s = tables(s).replace(/\n/g, '<br>');
   s = s.replace(/(<li>.*?<\/li>)(<br>)?/g, '$1').replace(/(<li>.*?<\/li>)+/g, (m) => `<ul>${m}</ul>`);
-  s = s.replace(/(<\/(?:h4|blockquote)>)<br>/g, '$1');
+  s = s.replace(/(<\/(?:h4|blockquote|table)>|<\/div>|<hr>)<br>/g, '$1');
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => blocks[+i]);
 }
 
