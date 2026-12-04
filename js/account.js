@@ -62,7 +62,7 @@ export async function account(el, { params, go }) {
 // ---------- Kişisel detaylar ----------
 function devicePicker(selected) {
   const sel = new Set(selected || []);
-  return `<div class="dev-pick">${DEVICE_GROUPS.map(([g, list]) => `<details ${list.some((d) => sel.has(d)) ? 'open' : ''}><summary>${g}</summary>
+  return `<div class="dev-pick">${DEVICE_GROUPS.map(([g, list]) => `<details><summary>${g}${list.some((d) => sel.has(d)) ? ` <small class="dev-n">(${list.filter((d) => sel.has(d)).length} seçili)</small>` : ''}</summary>
     <div class="dev-grid">${list.map((d) => `<label><input type="checkbox" value="${esc(d)}" ${sel.has(d) ? 'checked' : ''}>${esc(d)}</label>`).join('')}</div></details>`).join('')}
     <p class="hint">Destek almak istediğiniz telefonu seçiniz (${MAX_DEVICES} adet seçilebilirsiniz) · <b id="devCount">${sel.size}</b>/${MAX_DEVICES}</p></div>`;
 }
