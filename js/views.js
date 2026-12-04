@@ -67,7 +67,7 @@ const forumRow = (f) => `<div class="forum-row${f.slug === 'fmkos-prime' ? ' fk-
   </div>`;
 
 export async function home(el) {
-  el.innerHTML = `${fmkosBanner('hero')}<section class="hero">
+  el.innerHTML = `<section class="hero">
       <h1>Xiaomi, HyperOS ve Custom ROM topluluğu</h1>
       <p>FMKOS Prime başta olmak üzere doğrulanmış ROM'lar, adım adım rehberler, sorun çözümleri ve sıcak bir sohbet ortamı. Bilgini paylaş, birlikte öğrenelim.</p>
       <div class="row"><a class="btn pri" href="#/new">✍️ Konu aç</a><a class="btn" href="#/roms">📦 ROM arşivi</a><a class="btn" href="#/chat">💬 Canlı sohbet</a></div>

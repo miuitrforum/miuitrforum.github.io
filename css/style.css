@@ -786,3 +786,29 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
   -webkit-text-fill-color: #1a0f00; background: linear-gradient(135deg, #ffb300, #ff6900); vertical-align: 2px; }
 .pill-lock { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 700;
   background: var(--card2); border: 1px solid var(--line); color: var(--mut, #9aa0a6); }
+
+/* ---- Üst reklam alanı: FMKOS Prime leaderboard ---- */
+.ad-house { position: relative; padding: 0; border: 0; background: none; }
+.ad-house .ad-lbl { position: absolute; top: 6px; right: 10px; z-index: 2; font-size: 10px; letter-spacing: .6px; text-transform: uppercase;
+  color: rgba(255,255,255,.55); background: rgba(0,0,0,.35); padding: 1px 6px; border-radius: 4px; }
+.lb { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 18px;
+  min-height: 112px; padding: 14px 22px; border-radius: 16px; overflow: hidden; text-decoration: none !important; color: #fff;
+  border: 1px solid rgba(255,105,0,.5);
+  background: radial-gradient(500px 160px at 85% 50%, rgba(255,105,0,.35), transparent 70%), linear-gradient(120deg, #120d0a 0%, #0c0c11 55%, #1d0f08 100%);
+  box-shadow: 0 10px 30px rgba(0,0,0,.35); transition: transform .2s, box-shadow .2s; }
+.lb:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(255,105,0,.25); }
+.lb-glow { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.08) 48%, transparent 60%);
+  background-size: 260% 100%; animation: fkShine 5s linear infinite; }
+.lb-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; z-index: 1; }
+.lb-badge { align-self: flex-start; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; color: #1a0f00; background: linear-gradient(135deg, #ffb300, #ff6900); }
+.lb-brand { font: 900 30px/1.05 'Segoe UI', system-ui, sans-serif; letter-spacing: -.5px; }
+.lb-brand b { background: linear-gradient(90deg, #ff3d00, #ff8a00, #ffc04d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lb-sub { font-size: 13px; color: #d4d4da; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-devs { display: flex; align-items: flex-end; gap: 4px; height: 96px; z-index: 1; }
+.lb-devs img { height: 100%; width: auto; filter: drop-shadow(0 6px 12px rgba(0,0,0,.6)); transition: transform .25s; }
+.lb-devs img:nth-child(2) { height: 108%; margin-bottom: -4px; }
+.lb:hover .lb-devs img { transform: translateY(-3px) rotate(-2deg); }
+.lb-cta { z-index: 1; padding: 11px 18px; border-radius: 12px; font-weight: 900; font-size: 14px; white-space: nowrap; color: #fff;
+  background: linear-gradient(135deg, #ff8a00, #ff3d00); box-shadow: 0 6px 18px rgba(255,61,0,.45); }
+@media (max-width: 900px) { .lb { grid-template-columns: minmax(0, 1fr) auto; } .lb-cta { display: none; } .lb-sub { white-space: normal; } }
+@media (max-width: 560px) { .lb { gap: 10px; padding: 12px 14px; min-height: 96px; } .lb-brand { font-size: 23px; } .lb-devs { height: 70px; } .lb-sub { font-size: 11.5px; } .lb-badge { font-size: 10px; } }

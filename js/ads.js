@@ -2,6 +2,7 @@
 import { ADS } from './config.js';
 import { api } from './api.js';
 import { esc, safeUrl } from './util.js';
+import { FMKOS } from './featured.js';
 
 const hasAdsense = () => /^ca-pub-\d{10,20}$/.test(ADS.client);
 const isAdmin = () => api.me()?.role === 'admin';
@@ -25,7 +26,21 @@ export function adSlot(name, cls = '') {
   if (hasAdsense() && slot) {
     return `<div class="ad ${cls}" data-ad="${esc(name)}"><span class="ad-lbl">Reklam</span><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(ADS.client)}" data-ad-slot="${esc(slot)}" data-ad-format="auto" data-full-width-responsive="true"></ins></div>`;
   }
+  if (name === 'top') return topHouseAd();
   return isAdmin() ? `<div class="ad ${cls}"><div class="ad-ph">REKLAM ALANI · ${esc(name)} · config.js &gt; ADS</div></div>` : '';
+}
+
+/** AdSense yokken üst alanda gösterilen sitenin kendi reklamı: FMKOS Prime (728x90 / esnek leaderboard) */
+function topHouseAd() {
+  const devs = FMKOS.devices.map((d) => `<img src="${esc(d.img)}" alt="${esc(d.name)}" loading="lazy">`).join('');
+  return `<div class="ad ad-house"><span class="ad-lbl">Reklam</span>
+    <a class="lb" href="#/f/fmkos-prime" aria-label="FMKOS Prime">
+      <span class="lb-glow"></span>
+      <span class="lb-txt"><span class="lb-badge">🏆 Forumun 1 numaralı ROM'u</span>
+        <span class="lb-brand">FMKOS <b>Prime</b></span>
+        <span class="lb-sub">Xiaomi 17 Pro · 17 Pro Max · 17 Ultra — lisanslı, Türkçe, kararlı global ROM</span></span>
+      <span class="lb-devs">${devs}</span>
+      <span class="lb-cta">Hemen incele →</span></a></div>`;
 }
 
 /** Sayfaya yeni eklenen AdSense birimlerini doldurur */
