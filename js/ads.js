@@ -22,11 +22,11 @@ function loadAdsense() {
  * @param {'top'|'inPost'|'side'|'bottom'} name
  */
 export function adSlot(name, cls = '') {
+  if (name === 'top') return topHouseAd(); // üst alan her zaman FMKOS Prime'a ayrılmıştır
   const slot = ADS.slots[name];
   if (hasAdsense() && slot) {
     return `<div class="ad ${cls}" data-ad="${esc(name)}"><span class="ad-lbl">Reklam</span><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(ADS.client)}" data-ad-slot="${esc(slot)}" data-ad-format="auto" data-full-width-responsive="true"></ins></div>`;
   }
-  if (name === 'top') return topHouseAd();
   return isAdmin() ? `<div class="ad ${cls}"><div class="ad-ph">REKLAM ALANI · ${esc(name)} · config.js &gt; ADS</div></div>` : '';
 }
 
@@ -34,7 +34,7 @@ export function adSlot(name, cls = '') {
 function topHouseAd() {
   const devs = FMKOS.devices.map((d) => `<img src="${esc(d.img)}" alt="${esc(d.name)}" loading="lazy">`).join('');
   return `<div class="ad ad-house"><span class="ad-lbl">Reklam</span>
-    <a class="lb" href="#/f/fmkos-prime" aria-label="FMKOS Prime">
+    <a class="lb" href="${esc(FMKOS.promo)}" target="_blank" rel="noopener sponsored" aria-label="FMKOS Prime">
       <span class="lb-glow"></span>
       <span class="lb-txt"><span class="lb-badge">🏆 Forumun 1 numaralı ROM'u</span>
         <span class="lb-brand">FMKOS <b>Prime</b></span>
@@ -95,6 +95,20 @@ function showInterstitial() {
   document.addEventListener('keydown', esc_);
 }
 
+let timer = 0;
+/** Süreye bağlı gösterim: gezinirken ilk kez firstAfterSec sonra, sonra her everyMin dakikada bir */
+function scheduleTimed() {
+  const cfg = ADS.interstitial;
+  clearTimeout(timer);
+  const wait = Math.max(cfg.firstAfterSec * 1000, cfg.everyMin * 60_000 - (Date.now() - state().last));
+  timer = setTimeout(() => {
+    if (!isAdmin() && !document.hidden && !document.querySelector('.ipop, .modal-bg')) {
+      const s = state(); s.views = 0; s.last = Date.now(); save(s); showInterstitial();
+    }
+    scheduleTimed();
+  }, state().last ? wait : cfg.firstAfterSec * 1000);
+}
+
 /** Her sayfa geçişinde çağrılır; sıklık sınırlarına uyarak geçiş reklamını açar */
 export function onPageView() {
   const cfg = ADS.interstitial;
@@ -112,4 +126,5 @@ export function onPageView() {
 /** AdSense otomatik reklamları (Google'ın kendi tam ekran "vignette" reklamları dahil) */
 export function initAds() {
   if (hasAdsense() && ADS.autoAds) loadAdsense();
+  if (ADS.interstitial?.enabled) scheduleTimed();
 }

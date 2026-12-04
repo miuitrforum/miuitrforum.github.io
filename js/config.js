@@ -34,11 +34,13 @@ export const ADS = {
   interstitial: {           // sitenin kendi tam ekran reklamı (popup)
     enabled: true,
     everyPages: 4,          // her 4 sayfa geçişinde bir
-    minGapMin: 2,           // iki popup arasında en az 2 dakika
+    minGapMin: 5,           // iki popup arasında en az 5 dakika
     closeAfterSec: 5,       // "Geç" butonu kaç saniye sonra açılsın
+    firstAfterSec: 60,      // sitede gezinirken ilk popup 60 sn sonra
+    everyMin: 5,            // sonra en fazla 5 dakikada bir
   },
   // AdSense yokken popup'ta gösterilecek kendi reklamların (sponsor, Telegram kanalı vb.)
   house: [
-    { title: 'FMKOS Prime', text: "Xiaomi 17 Pro, 17 Pro Max ve 17 Ultra için lisanslı, Türkçe, kararlı global ROM. Forumun 1 numaralı ROM'u.", url: '#/t/16', cta: 'Hemen incele', img: 'https://fmkos.github.io/img/promax.webp' },
+    { title: 'FMKOS Prime', text: "Xiaomi 17 Pro, 17 Pro Max ve 17 Ultra için lisanslı, Türkçe, kararlı global ROM. Forumun 1 numaralı ROM'u.", url: 'https://fmkosprime.github.io', cta: 'Siteye git', img: 'https://fmkos.github.io/img/promax.webp' },
   ],
 };

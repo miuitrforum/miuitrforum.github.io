@@ -616,7 +616,7 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 .house .ic { font-size: clamp(80px, 14vh, 140px); }
 .house h3 { font-size: clamp(24px, 4vh, 40px); } .house p { font-size: 17px; }
 .house .btn { font-size: 17px; padding: 12px 34px; }
-@media (max-width: 760px) { .ipop { padding: 0; } .ipop-box { width: 100vw; height: 100dvh; border-radius: 0; } }
+@media (max-width: 760px) { .ipop { padding: 4vh 4vw; } .ipop-box { width: 92vw; height: 86dvh; border-radius: 16px; } }
 
 /* Yan reklamlar: 200px genişlik, daha kısa boy, hem kenar boşluğunun hem ekranın ortasında */
 @media (min-width: 1500px) {

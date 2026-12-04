@@ -8,6 +8,7 @@ export const FMKOS = {
   name: 'FMKOS Prime',
   slogan: 'Geliştirme • Performans • Kararlılık • Özel Deneyim',
   site: SITE_URL,
+  promo: 'https://fmkosprime.github.io', // reklamların gittiği asıl site
   devices: [
     { name: 'Xiaomi 17 Pro', code: 'pandora', os: 'HyperOS 4', topic: 16, img: `${SITE_URL}/img/pro.webp` },
     { name: 'Xiaomi 17 Pro Max', code: 'popsicle', os: 'HyperOS 3', topic: 17, img: `${SITE_URL}/img/promax.webp` },
