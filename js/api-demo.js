@@ -1,3 +1,4 @@
+import { watermark } from './watermark.js';
 // DEMO veri katmanı: Supabase ayarlanmadan önce siteyi denemek için (veriler yalnızca bu tarayıcıda)
 import { SITE } from './config.js';
 
@@ -175,7 +176,8 @@ export const api = {
   async updateAuth() { throw new Error('Demo modda hesap bilgisi değiştirilemez.'); },
   async following() { return []; },
   async follow() { throw new Error('Demo modda takip yok.'); },
-  async uploadAvatar(blob) {
+  async uploadAvatar(raw) {
+    const blob = await watermark(raw);
     return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
   },
   async members(p = 1, sort = 'posts') { return wait(page(db.users.map(pub).sort((a, b) => (sort === 'new' ? b.created_at.localeCompare(a.created_at) : b.post_count - a.post_count)), p)); },

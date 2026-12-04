@@ -1,3 +1,4 @@
+import { watermark } from './watermark.js';
 // Supabase veri katmanı — api-demo.js ile aynı arayüzü sunar
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
 import { SUPABASE_URL, SUPABASE_ANON_KEY, SITE } from './config.js';
@@ -211,7 +212,8 @@ export const api = {
     return rows.map((r) => ({ ...r.user, since: r.created_at }));
   },
   /** Sıkıştırılmış profil resmini Storage'a yükler, herkese açık adresini döndürür */
-  async uploadAvatar(blob) {
+  async uploadAvatar(raw) {
+    const blob = await watermark(raw);
     const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
     const path = `${me.id}/avatar.${ext}`;
     const { error } = await sb.storage.from('avatars').upload(path, blob, { upsert: true, contentType: blob.type, cacheControl: '3600' });
