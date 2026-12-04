@@ -625,3 +625,7 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
   .rail.l { left: calc((var(--gut) - 200px) / 2); }
   .rail.r { right: calc((var(--gut) - 200px) / 2); left: auto; }
 }
+@media (min-width: 1500px) {
+  .rail.l { left: calc(((100% - var(--cw)) / 2 + 18px - 200px) / 2); }
+  .rail.r { right: calc(((100% - var(--cw)) / 2 + 18px - 200px) / 2); }
+}
