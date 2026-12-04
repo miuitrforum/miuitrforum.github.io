@@ -739,3 +739,39 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 .p-body td { white-space: nowrap; }
 .p-body td code { white-space: nowrap; }
 .p-body .p-table { scrollbar-width: thin; scrollbar-color: var(--acc) transparent; }
+
+/* ---- FMKOS Prime vitrini ---- */
+.fk-banner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px; align-items: center; margin-bottom: 18px;
+  padding: 24px 26px; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,105,0,.45);
+  background: radial-gradient(600px 300px at 100% 0%, rgba(255,105,0,.28), transparent 60%), linear-gradient(135deg, #17120f, #0d0d12 60%, #1a0f0a); color: #fff; }
+.fk-banner::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.06) 45%, transparent 60%); background-size: 250% 100%; animation: fkShine 6s linear infinite; }
+@keyframes fkShine { from { background-position: 150% 0; } to { background-position: -100% 0; } }
+.fk-badge { display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-weight: 800; letter-spacing: .3px;
+  background: linear-gradient(135deg, #ffb300, #ff6900); color: #1a0f00; }
+.fk-brand { font: 900 34px/1.1 'Segoe UI', system-ui, sans-serif; letter-spacing: -.5px; margin: 10px 0 6px; color: #fff; }
+.fk-brand b { background: linear-gradient(90deg, #ff3d00, #ff8a00, #ffc04d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fk-banner p { color: #d8d8de; margin: 0 0 14px; max-width: 520px; font-size: 14px; }
+.fk-act { display: flex; gap: 8px; flex-wrap: wrap; }
+.fk-act .btn:not(.pri) { background: rgba(255,255,255,.08); color: #fff; border-color: rgba(255,255,255,.18); }
+.fk-devs { display: flex; gap: 12px; }
+.fk-dev { display: flex; flex-direction: column; align-items: center; width: 118px; padding: 10px 8px; border-radius: 14px; text-decoration: none !important;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); transition: transform .2s, border-color .2s, background .2s; }
+.fk-dev:hover { transform: translateY(-4px); border-color: #ff6900; background: rgba(255,105,0,.12); }
+.fk-dev img { height: 110px; width: auto; object-fit: contain; filter: drop-shadow(0 8px 14px rgba(0,0,0,.5)); }
+.fk-dn { margin-top: 8px; font-weight: 800; font-size: 12.5px; color: #fff; text-align: center; }
+.fk-dc { font-size: 11px; color: #ff9a4d; }
+.fk-banner.compact { padding: 16px 18px; gap: 16px; }
+.fk-banner.compact .fk-brand { font-size: 24px; margin: 6px 0 4px; }
+.fk-banner.compact .fk-dev { width: 96px; } .fk-banner.compact .fk-dev img { height: 76px; }
+.fk-side .fk-brand { font-size: 22px; margin: 0 0 2px; color: var(--tx); }
+.fk-line { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; margin-top: 6px; border-radius: 9px;
+  background: var(--card2); border: 1px solid var(--line); font-weight: 700; font-size: 13px; color: var(--tx); text-decoration: none !important; }
+.fk-line:hover { border-color: var(--acc); color: var(--acc); }
+.fk-line small { color: var(--acc); font-weight: 700; }
+.fk-cta { width: 100%; justify-content: center; margin-top: 10px; }
+.fk-notice { margin: 0 0 16px; padding: 14px 16px; border-radius: 14px; border: 1px dashed var(--acc); background: var(--acc-soft); }
+.fk-notice p { margin: 6px 0; font-size: 13.5px; }
+.fk-notice .fk-banner { margin: 10px 0 0; }
+@media (max-width: 900px) { .fk-banner { grid-template-columns: 1fr; } .fk-devs { overflow-x: auto; padding-bottom: 4px; } .fk-dev { flex: 0 0 auto; } }
+@media (max-width: 520px) { .fk-brand { font-size: 28px; } .fk-banner { padding: 18px; } }

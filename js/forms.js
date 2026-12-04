@@ -1,4 +1,5 @@
 // Etkileşim sayfaları: konu açma, giriş/kayıt, profil, canlı sohbet
+import { canShareRom, romNotice } from './featured.js';
 import { api } from './api.js';
 import { SITE } from './config.js';
 import { esc, format, ago, num, avatar, userLink, ROLE_LABEL, toast, errMsg, safeUrl, modal, compressImage, $, $$ } from './util.js';
@@ -15,7 +16,7 @@ export async function compose(el, { query, go }) {
   if (!api.me()) return needLogin(el);
   const forums = await api.forumList();
   const sel = forums.find((f) => f.slug === query.f) || forums.find((f) => f.slug === 'sohbet') || forums[0];
-  el.innerHTML = `<div class="page-h"><div><h1>✍️ Yeni konu</h1><p>Bilgini paylaş, soru sor ya da ROM yayınla.</p></div></div>
+  el.innerHTML = `<div class="page-h"><div><h1>✍️ Yeni konu</h1><p>Bilgini paylaş, soru sor, deneyimini anlat.</p></div></div>
   <form class="card" id="cf"><div class="card-b">
     <div class="grid2">
       <div class="field"><label>Bölüm</label><select id="cfForum">${forums.filter((f) => !f.parent_id).flatMap((p) => [p, ...forums.filter((x) => x.parent_id === p.id)]).map((f) => `<option value="${f.id}" data-rom="${f.is_rom}" ${f.id === sel.id ? 'selected' : ''}>${f.parent_id ? '   └ ' : ''}${esc(f.icon)} ${esc(f.name)}</option>`).join('')}</select></div>
@@ -26,7 +27,8 @@ export async function compose(el, { query, go }) {
     <div class="pfx-prev" id="cfPrev"><span class="hint">Önizleme:</span> <b id="cfPrevT">Konu başlığın burada görünecek</b></div>
     <div class="field"><label>Başlık</label><input id="cfTitle" required minlength="5" maxlength="140" placeholder="Açıklayıcı bir başlık yaz (ör. Poco F6 HyperOS 2 Mod ROM — Türkçe)"></div>
     <div class="field"><label>Etiketler <span class="hint">(virgülle ayır, en fazla 6: poco-f6, hyperos2)</span></label><input id="cfTags" maxlength="120"></div>
-    <label class="row sm" style="margin-bottom:14px;gap:8px;cursor:pointer"><input type="checkbox" id="cfIsRom"> Bu konu bir ROM / dosya paylaşımı</label>
+    <div id="romNotice" hidden>${romNotice()}</div>
+    <label class="row sm" style="margin-bottom:14px;gap:8px;cursor:pointer" ${canShareRom() ? '' : 'hidden'}><input type="checkbox" id="cfIsRom"> Bu konu bir ROM / dosya paylaşımı</label>
     <fieldset class="rom-fields" id="romFields" hidden><legend>📦 ROM bilgileri</legend>
       <div class="grid2">
         <div class="field"><label>Cihaz (kod adıyla)</label><input id="rDevice" maxlength="80" placeholder="Poco F6 (peridot)"></div>
@@ -44,7 +46,12 @@ export async function compose(el, { query, go }) {
   </div></form>`;
   bindEditor(el);
   const romBox = $('#romFields', el); const isRom = $('#cfIsRom', el);
-  const syncRom = () => { romBox.hidden = !isRom.checked; };
+  const admin = canShareRom();
+  const syncRom = () => {
+    if (!admin) isRom.checked = false;
+    romBox.hidden = !isRom.checked;
+    $('#romNotice', el).hidden = admin || $('#cfForum', el).selectedOptions[0]?.dataset.rom !== 'true';
+  };
   const prev = () => { const p = $('#cfPrefix', el).value; $('#cfPrevT', el).innerHTML = prefixTag(p) + esc($('#cfTitle', el).value.trim() || 'Konu başlığın burada görünecek'); };
   $$('.pfx-opt', el).forEach((b) => b.addEventListener('click', () => {
     $$('.pfx-opt', el).forEach((x) => x.classList.toggle('on', x === b));
@@ -64,7 +71,7 @@ export async function compose(el, { query, go }) {
     if (!body) return toast('Mesaj boş olamaz.', 'err');
     const tags = [...new Set(v('#cfTags').toLocaleLowerCase('tr').split(',').map((s) => s.trim().replace(/\s+/g, '-').replace(/[^\p{L}\p{N}._-]/gu, '')).filter(Boolean))].slice(0, 6);
     let rom = null;
-    if (isRom.checked) {
+    if (isRom.checked && admin) {
       rom = { device: v('#rDevice'), version: v('#rVersion'), android: v('#rAndroid'), size: v('#rSize'), url: safeUrl(v('#rUrl')), mirror: safeUrl(v('#rMirror')) };
       if (!rom.device || !rom.url) return toast('ROM için cihaz ve geçerli bir indirme linki (https://) gerekli.', 'err');
     }

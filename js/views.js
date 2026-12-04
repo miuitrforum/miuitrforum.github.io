@@ -1,4 +1,5 @@
 // Okuma sayfaları: ana sayfa, forum, konu, ROM'lar, yeni mesajlar, arama, üyeler, sabit sayfalar
+import { fmkosBanner, canShareRom } from './featured.js';
 import { api } from './api.js';
 import { SITE, ADS } from './config.js';
 import { adSlot } from './ads.js';
@@ -70,7 +71,7 @@ export async function home(el) {
       <h1>Xiaomi, HyperOS ve Custom ROM topluluğu</h1>
       <p>Ücretsiz custom ve global ROM'lar, adım adım rehberler, sorun çözümleri ve sıcak bir sohbet ortamı. Bilgini paylaş, birlikte öğrenelim.</p>
       <div class="row"><a class="btn pri" href="#/new">✍️ Konu aç</a><a class="btn" href="#/roms">📦 ROM arşivi</a><a class="btn" href="#/chat">💬 Canlı sohbet</a></div>
-    </section><section class="card" id="homeLatest"><div class="card-h"><h2>🆕 Son konular</h2><a class="hint" href="#/whats-new?tab=konular">Tümü →</a></div><div>${skeleton(4)}</div></section><div id="cats">${skeleton(8)}</div>`;
+    </section>${fmkosBanner('hero')}<section class="card" id="homeLatest"><div class="card-h"><h2>🆕 Son konular</h2><a class="hint" href="#/whats-new?tab=konular">Tümü →</a></div><div>${skeleton(4)}</div></section><div id="cats">${skeleton(8)}</div>`;
   const [cats, latest] = await Promise.all([api.categories(), api.topics({ sort: 'latest', page: 1 }).catch(() => ({ items: [] }))]);
   const lb = $('#homeLatest > div:last-child', el);
   if (latest.items.length) lb.innerHTML = topicHead() + latest.items.slice(0, 8).map((t) => topicRow(t)).join('');
@@ -96,6 +97,7 @@ export async function forum(el, { params, query }) {
   el.innerHTML = `<div class="crumbs"><a href="#/">Forumlar</a><span>›</span>${f.parent ? `<a href="#/f/${esc(f.parent.slug)}">${esc(f.parent.name)}</a><span>›</span>` : ''}${esc(f.name)}</div>
     <div class="page-h"><div><h1>${esc(f.icon)} ${esc(f.name)}</h1><p>${esc(f.description || '')}</p></div>
       <a class="btn pri" href="#/new?f=${esc(f.slug)}">✍️ Yeni konu</a></div>
+    ${f.is_rom || f.parent?.is_rom ? fmkosBanner('compact') : ''}
     ${f.subs?.length ? `<section class="card"><div class="card-h"><h2>📂 Alt forumlar</h2></div>${f.subs.map(forumRow).join('')}</section>` : ''}<div id="list">${skeleton()}</div>`;
   await topicList($('#list', el), { forumId: f.id, sort: query.sort, page: +query.p || 1 }, `#/f/${f.slug}`);
 }
@@ -253,8 +255,8 @@ function bindTopic(el, t, posts, go) {
 // ---------- ROM arşivi ----------
 export async function roms(el, { query, go }) {
   const page = +query.p || 1;
-  el.innerHTML = `<div class="page-h"><div><h1>📦 ROM Arşivi</h1><p>Topluluğun paylaştığı ücretsiz custom ve global ROM'lar.</p></div>
-      <a class="btn pri" href="#/new?f=hyperos-mod">ROM paylaş</a></div>
+  el.innerHTML = `<div class="page-h"><div><h1>📦 ROM Arşivi</h1><p>Yönetim tarafından yayınlanan, doğrulanmış ROM'lar.</p></div>
+      ${canShareRom() ? '<a class="btn pri" href="#/new?f=hyperos-mod">ROM yayınla</a>' : ''}</div>${fmkosBanner('hero')}
     <form id="devForm" class="row" style="margin-bottom:16px"><input class="input" id="dev" style="max-width:340px" placeholder="Cihaz ara: Poco F6, Redmi Note 13…" value="${esc(query.device || '')}"><button class="btn">Filtrele</button></form>
     <div id="grid">${skeleton(3)}</div>`;
   $('#devForm', el).addEventListener('submit', (e) => { e.preventDefault(); go(`#/roms?device=${encodeURIComponent($('#dev', el).value.trim())}`); });
