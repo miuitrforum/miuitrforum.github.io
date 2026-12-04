@@ -2,8 +2,9 @@
 // Kişisel detaylar, Şifre ve güvenlik, Tercihler, Takip ettiklerim
 import { api } from './api.js';
 import { SITE } from './config.js';
-import { esc, ago, avatar, userLink, toast, errMsg, safeUrl, compressImage, $, $$ } from './util.js';
+import { esc, format, ago, avatar, userLink, toast, errMsg, safeUrl, compressImage, $, $$ } from './util.js';
 import { DEVICE_GROUPS, MAX_DEVICES } from './devices.js';
+import { editorHtml, bindEditor } from './editor.js';
 
 const MENU = [
   ['Hesabınız', [['profil', '👤', 'Profiliniz'], ['rozetler', '🏅', 'Rozetlerim']]],
@@ -44,8 +45,6 @@ function devicePicker(selected) {
     <p class="hint">Destek almak istediğiniz telefonu seçiniz (${MAX_DEVICES} adet seçilebilirsiniz) · <b id="devCount">${sel.size}</b>/${MAX_DEVICES}</p></div>`;
 }
 
-const TOOLS = [['**|**', '<b>B</b>', 'Kalın'], ['*|*', '<i>I</i>', 'İtalik'], ['~~|~~', '<s>S</s>', 'Üstü çizili'], ['[|](https://)', '🔗', 'Bağlantı'], ['`|`', '&lt;/&gt;', 'Kod'], ['- |', '•', 'Liste']];
-const EMOJI = ['👍', '🙂', '😂', '😉', '😎', '😍', '🔥', '🚀', '❤️', '📱', '🛠️', '✅'];
 
 async function details(box, me, go) {
   const email = await api.authEmail().catch(() => '');
@@ -66,9 +65,7 @@ async function details(box, me, go) {
     ${row('Konum:', `<input id="pLoc" maxlength="40" value="${esc(me.location || '')}">`)}
     ${row('İnternet sitesi:', `<input id="pWeb" maxlength="120" value="${esc(me.website || '')}" placeholder="https://">`)}
     ${row('Cihazlar:', devicePicker(me.devices), 'Gerekli alan')}
-    ${row('Hakkınızda:', `<div class="ed"><div class="ed-bar">${TOOLS.map(([w, l, t]) => `<button type="button" data-wrap="${esc(w)}" title="${t}">${l}</button>`).join('')}</div>
-      <textarea id="pBio" maxlength="1000" rows="7">${esc(me.bio || '')}</textarea>
-      <div class="ed-emo">${EMOJI.map((e) => `<button type="button" data-emo="${e}">${e}</button>`).join('')}</div></div>`)}
+    ${row('Hakkınızda:', editorHtml('pBio', me.bio || '', 'Kendini tanıt…', { attach: false, max: 1000, rows: 7 }))}
     <h3 class="acc-sec">Sosyal kimlikler</h3>
     ${SOCIAL.map(([k, l, h]) => row(`${l}:`, `<input data-soc="${k}" maxlength="60" value="${esc(social[k] || '')}">${h ? `<p class="hint">${h}</p>` : ''}`)).join('')}
     <div class="acc-save"><button class="btn pri">💾 Kaydet</button></div></form>`;
@@ -94,15 +91,7 @@ async function details(box, me, go) {
   };
   boxes.forEach((i) => i.addEventListener('change', sync)); sync();
 
-  // Hakkında editörü
-  const ta = $('#pBio', box);
-  const insert = (pre, post = '') => {
-    const { selectionStart: a, selectionEnd: b, value } = ta;
-    ta.value = value.slice(0, a) + pre + value.slice(a, b) + post + value.slice(b);
-    ta.focus(); ta.selectionStart = a + pre.length; ta.selectionEnd = b + pre.length;
-  };
-  $$('[data-wrap]', box).forEach((b) => b.addEventListener('click', () => { const [p, q] = b.dataset.wrap.split('|'); insert(p, q); }));
-  $$('[data-emo]', box).forEach((b) => b.addEventListener('click', () => insert(b.dataset.emo)));
+  bindEditor(box, format);
 
   $('#dt', box).addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -115,7 +104,7 @@ async function details(box, me, go) {
       if (!devices.length) throw new Error('En az bir cihaz seçmelisin (gerekli alan).');
       const soc = Object.fromEntries($$('[data-soc]', box).map((i) => [i.dataset.soc, i.value.trim().replace(/^@/, '')]).filter(([, x]) => x));
       const patch = {
-        title: v('#pTitle') || null, location: v('#pLoc') || null, website: web || null, bio: ta.value.trim() || null,
+        title: v('#pTitle') || null, location: v('#pLoc') || null, website: web || null, bio: $('#pBio', box).value.trim() || null,
         devices, social: soc, show_birthday: $('#pShowB', box).checked, show_birth_year: $('#pShowY', box).checked,
       };
       if (!birthLocked && v('#pBirth')) patch.birth_date = v('#pBirth');

@@ -3,7 +3,7 @@ import { canShareRom, romNotice } from './featured.js';
 import { api } from './api.js';
 import { SITE } from './config.js';
 import { esc, format, ago, num, avatar, userLink, ROLE_LABEL, toast, errMsg, safeUrl, modal, compressImage, $, $$ } from './util.js';
-import { editorHtml, bindEditor, isUploading, topicRow, prefixTag, RULES_HTML, PRIVACY_HTML } from './views.js';
+import { editorHtml, bindEditor, isUploading, editorValue, topicRow, prefixTag, RULES_HTML, PRIVACY_HTML } from './views.js';
 
 const needLogin = (el) => {
   el.innerHTML = `<div class="card auth-box"><div class="card-b empty">Bu sayfa için giriş yapmalısın.<br><br>
@@ -22,12 +22,10 @@ export async function compose(el, { query, go }) {
       <div class="field"><label>Bölüm</label><select id="cfForum">${forums.filter((f) => !f.parent_id).flatMap((p) => [p, ...forums.filter((x) => x.parent_id === p.id)]).map((f) => `<option value="${f.id}" data-rom="${f.is_rom}" ${f.id === sel.id ? 'selected' : ''}>${f.parent_id ? '   └ ' : ''}${esc(f.icon)} ${esc(f.name)}</option>`).join('')}</select></div>
     </div>
     <div id="romNotice" hidden>${romNotice()}</div>
-    <div class="field"><label>Önek <span class="hint">(konunun türünü gösteren etiket)</span></label><input type="hidden" id="cfPrefix" value="">
-      <div class="pfx-pick">${[...new Set(SITE.prefixes.map((x) => x[3]))].map((g) => `<div class="pfx-grp"><span class="pfx-gh">${esc(g)}</span><div>${SITE.prefixes.filter((x) => x[3] === g).map(([p]) => `<button type="button" class="pfx-opt" data-p="${esc(p)}">${prefixTag(p)}</button>`).join('')}</div></div>`).join('')}
-        <button type="button" class="pfx-opt pfx-none on" data-p="">Önek yok</button></div></div>
-    <div class="pfx-prev" id="cfPrev"><span class="hint">Önizleme:</span> <b id="cfPrevT">Konu başlığın burada görünecek</b></div>
-    <div class="field"><label>Başlık</label><input id="cfTitle" required minlength="5" maxlength="140" placeholder="Açıklayıcı bir başlık yaz (ör. Poco F6 HyperOS 2 Mod ROM — Türkçe)"></div>
-    <div class="field"><label>Etiketler <span class="hint">(virgülle ayır, en fazla 6: poco-f6, hyperos2)</span></label><input id="cfTags" maxlength="120"></div>
+    <input type="hidden" id="cfPrefix" value="">
+    <div class="cf-title"><div class="dd pfx-dd"><button type="button" class="icon-btn pfx-btn" id="cfPfxBtn" aria-label="Önek seç">(Önek yok) ▾</button>
+      <div class="dd-menu pfx-menu"><button type="button" class="pfx-opt on" data-p="">(Önek yok)</button>${[...new Set(SITE.prefixes.map((x) => x[3]))].map((g) => `<div class="pfx-gh">${esc(g)}</div>${SITE.prefixes.filter((x) => x[3] === g).map(([p]) => `<button type="button" class="pfx-opt" data-p="${esc(p)}">${prefixTag(p)}</button>`).join('')}`).join('')}</div></div>
+      <input id="cfTitle" required minlength="5" maxlength="140" placeholder="Konu başlığı"></div>
     <label class="row sm" style="margin-bottom:14px;gap:8px;cursor:pointer" ${canShareRom() ? '' : 'hidden'}><input type="checkbox" id="cfIsRom"> Bu konu bir ROM / dosya paylaşımı</label>
     <fieldset class="rom-fields" id="romFields" hidden><legend>📦 ROM bilgileri</legend>
       <div class="grid2">
@@ -40,9 +38,10 @@ export async function compose(el, { query, go }) {
       </div>
       <p class="hint">Dosyaları GitHub Releases, SourceForge, Google Drive veya MEGA'ya yükleyip linkini ekle. Yalnızca ücretsiz ve paylaşımı serbest dosyalar.</p>
     </fieldset>
-    <div class="field"><label>Mesaj</label>${editorHtml('cfBody', '', 'Detayları yaz: özellikler, kurulum adımları, değişiklik listesi…')}</div>
-    <div id="cfBodyPrev" class="preview p-body" hidden></div>
-    <div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="cfPrevBtn">Önizle</button><button class="btn pri" type="submit">Konuyu yayınla</button></div>
+    ${editorHtml('cfBody', '', 'Detayları yaz: özellikler, kurulum adımları, değişiklik listesi…', { rows: 12 })}
+    <div class="cf-row"><label for="cfTags">Etiketler:</label><div><input id="cfTags" maxlength="120"><p class="hint">Birden fazla etiket virgülle ayrılmalıdır.</p></div></div>
+    <div id="cfBodyPrev" class="cf-full-prev" hidden></div>
+    <div class="cf-actions"><button class="btn pri" type="submit">✎ Paylaş</button><button type="button" class="btn" id="cfPrevBtn">👁 Önizleme yap</button></div>
   </div></form>`;
   bindEditor(el);
   const romBox = $('#romFields', el); const isRom = $('#cfIsRom', el);
@@ -52,7 +51,7 @@ export async function compose(el, { query, go }) {
     romBox.hidden = !isRom.checked;
     $('#romNotice', el).hidden = admin || $('#cfForum', el).selectedOptions[0]?.dataset.rom !== 'true';
   };
-  const prev = () => { const p = $('#cfPrefix', el).value; $('#cfPrevT', el).innerHTML = prefixTag(p) + esc($('#cfTitle', el).value.trim() || 'Konu başlığın burada görünecek'); };
+  const prev = () => { const p = $('#cfPrefix', el).value; $('#cfPfxBtn', el).innerHTML = `${p ? prefixTag(p) : '(Önek yok)'} ▾`; };
   $$('.pfx-opt', el).forEach((b) => b.addEventListener('click', () => {
     $$('.pfx-opt', el).forEach((x) => x.classList.toggle('on', x === b));
     $('#cfPrefix', el).value = b.dataset.p; prev();
@@ -61,12 +60,21 @@ export async function compose(el, { query, go }) {
   $('#cfForum', el).addEventListener('change', (e) => { isRom.checked = e.target.selectedOptions[0].dataset.rom === 'true'; syncRom(); });
   isRom.checked = sel.is_rom; syncRom();
   isRom.addEventListener('change', syncRom);
-  $('#cfPrevBtn', el).addEventListener('click', () => { const p = $('#cfBodyPrev', el); p.hidden = false; p.innerHTML = format($('#cfBody', el).value) || '<span class="muted">Boş</span>'; });
+  $('#cfPrevBtn', el).addEventListener('click', () => {
+    const box = $('#cfBodyPrev', el);
+    const tags = $('#cfTags', el).value.split(',').map((t) => t.trim()).filter(Boolean);
+    box.hidden = false;
+    box.innerHTML = `<div class="hint">Önizleme — paylaşınca konun böyle görünecek</div>
+      <h2 class="cf-prev-t">${prefixTag($('#cfPrefix', el).value)}${esc($('#cfTitle', el).value.trim() || 'Konu başlığı')}</h2>
+      <div class="p-body">${format(editorValue($('#cfBody', el))) || '<span class="muted">Mesaj boş</span>'}</div>
+      ${tags.length ? `<div class="cf-prev-tags">${tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}`;
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
   $('#cf', el).addEventListener('submit', (e) => {
     e.preventDefault();
     const v = (id) => $(id, el).value.trim();
-    const title = v('#cfTitle'); const body = v('#cfBody');
+    const title = v('#cfTitle'); const body = editorValue($('#cfBody', el));
     if (title.length < 5) return toast('Başlık en az 5 karakter olmalı.', 'err');
     if (!body) return toast('Mesaj boş olamaz.', 'err');
     if (isUploading(body)) return toast('Görsel yükleniyor, biraz bekle.', 'err');

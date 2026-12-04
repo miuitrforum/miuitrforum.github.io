@@ -1,7 +1,7 @@
 // Profil sayfası: üye kartı, takip, konular, rozet vitrini, profil ayarları, yönetici paneli
 import { api } from './api.js';
 import { SITE } from './config.js';
-import { esc, avatar, toast, errMsg, safeUrl, compressImage, $, $$ } from './util.js';
+import { esc, format, avatar, toast, errMsg, safeUrl, compressImage, $, $$ } from './util.js';
 import { userCard, badgesOf, badgeIcon } from './profilecard.js';
 import { topicRow, topicHead } from './views.js';
 import { profilePostRow, bindProfilePostDelete } from './pages.js';
@@ -26,7 +26,7 @@ export async function profile(el, { params, query, go }) {
       <div class="prof-follow"><span><b>${u.follower_count || 0}</b> takipçi</span><span><b>${u.following_count || 0}</b> takip</span></div>
     </aside>
     <section class="prof-main">
-      ${u.bio ? `<div class="card"><div class="card-b">${esc(u.bio)}</div></div>` : ''}
+      ${u.bio ? `<div class="card"><div class="card-b p-body">${format(u.bio)}</div></div>` : ''}
       <div class="card"><div class="tabs">${tabs.map(([k, l]) => `<a class="${k === tab ? 'on' : ''}" href="#/u/${encodeURIComponent(u.username)}?tab=${k}">${l}</a>`).join('')}</div>
       <div id="ptab"><div class="skel"></div></div></div>
     </section></div>`;

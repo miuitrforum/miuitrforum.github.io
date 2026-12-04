@@ -853,3 +853,60 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 #side .ad.side-tall ins.adsbygoogle { min-height: 600px; }
 #side .ad.side-rect ins.adsbygoogle { min-height: 250px; }
 #side .ad.side-small .ad-ph, #side .ad.side-small ins.adsbygoogle { min-height: 100px; }
+
+/* ---------- Zengin editör (araç çubuğu, emoji şeridi, dosya ekleri) ---------- */
+.xed { border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card2); }
+.xed:focus-within { border-color: color-mix(in srgb, var(--acc) 60%, var(--line)); }
+.ed-tb { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 5px 6px; border-bottom: 1px solid var(--line); border-top: 2px solid color-mix(in srgb, var(--acc) 35%, var(--line)); border-radius: var(--r-sm) var(--r-sm) 0 0; }
+.ed-tb > button, .ed-tb .ed-ddb { all: unset; box-sizing: border-box; min-width: 30px; height: 30px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 6px; cursor: pointer; font-size: 15px; font-weight: 700; color: var(--tx2); }
+.ed-tb > button:hover, .ed-tb .ed-ddb:hover, .ed-tb .dd.open .ed-ddb { background: var(--card); }
+.ed-sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+.ed-tb .c-pur { color: #9775fa; } .ed-tb .c-teal { color: #20c997; } .ed-tb .c-red { color: #fa5252; } .ed-tb .c-pink { color: #f06595; }
+.ed-tb .c-cyan { color: #22b8cf; } .ed-tb .c-org { color: #ff922b; } .ed-tb .c-yel { color: #fcc419; } .ed-tb .c-grn { color: #51cf66; } .ed-tb .c-sky { color: #4dabf7; }
+.ed-tb .dd-menu { left: 0; right: auto; top: 34px; min-width: 190px; z-index: 30; }
+.ed-pal { display: grid; grid-template-columns: repeat(8, 22px); gap: 5px; padding: 4px; }
+.ed-tb .ed-pal button { width: 22px; height: 22px; padding: 0; border-radius: 5px; border: 1px solid var(--line); }
+.xed textarea { display: block; width: 100%; border: 0 !important; border-radius: 0 !important; background: var(--card) !important; min-height: 220px; resize: vertical; padding: 12px; }
+.xed textarea:focus { outline: none; box-shadow: none; }
+.ed-prev { border-top: 1px dashed var(--line); padding: 12px; background: var(--card); max-height: 420px; overflow: auto; }
+.ed-emo { position: relative; display: flex; flex-wrap: wrap; gap: 0; padding: 4px 40px 4px 6px; border-top: 1px solid var(--line); }
+.ed-emo-row { display: flex; flex-wrap: wrap; width: 100%; }
+.ed-emo-more { border-top: 1px dashed var(--line); padding-top: 4px; margin-top: 4px; }
+.ed-emo button[data-emo] { all: unset; cursor: pointer; font-size: 20px; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 6px; }
+.ed-emo button[data-emo]:hover { background: var(--card); transform: scale(1.15); }
+.ed-emo-tg { position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; border: 0; border-radius: 6px; background: none; color: var(--tx); font-size: 20px; cursor: pointer; transition: transform .15s; }
+.ed-emo-tg.on { transform: rotate(180deg); }
+.ed-att { border-top: 1px solid var(--line); padding: 10px; display: grid; gap: 10px; }
+.att-list { display: grid; gap: 8px; }
+.att-list:empty { display: none; }
+.att { display: flex; gap: 12px; align-items: flex-start; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card); }
+.att img { width: 90px; height: 90px; object-fit: cover; border-radius: 6px; flex: none; }
+.att-i { flex: 1; min-width: 0; } .att-i b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 8px; }
+.att-ins { display: flex; align-items: center; flex-wrap: wrap; } .att-ins .hint { margin-right: 4px; }
+.att-ins button { border: 1px solid var(--line); background: var(--card2); color: var(--tx); padding: 4px 8px; font-size: 12px; cursor: pointer; }
+.att-ins button:first-of-type { border-radius: 4px 0 0 4px; } .att-ins button:last-of-type { border-radius: 0 4px 4px 0; border-left: 0; }
+.att-ins button:hover { border-color: var(--acc); color: var(--acc); }
+.p-body .p-img.full { display: block; max-width: 100%; max-height: none; width: auto; margin: 8px 0; }
+.p-body details.spoiler { border: 1px solid var(--line); border-radius: var(--r-sm); padding: 6px 10px; margin: 6px 0; background: var(--card2); }
+.p-body details.spoiler summary { cursor: pointer; font-weight: 600; color: var(--acc); }
+.fs-1 { font-size: 10px; } .fs-2 { font-size: 12px; } .fs-3 { font-size: 15px; } .fs-4 { font-size: 18px; } .fs-5 { font-size: 22px; } .fs-6 { font-size: 26px; } .fs-7 { font-size: 32px; }
+
+/* Yeni konu formu: önek + başlık satırı, etiketler, alt düğmeler */
+.cf-title { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card2); margin-bottom: 14px; }
+.cf-title .pfx-btn { all: unset; box-sizing: border-box; height: 100%; min-height: 46px; padding: 0 12px; border-right: 1px solid var(--line); cursor: pointer; white-space: nowrap; font-size: 14px; display: flex; align-items: center; }
+.cf-title .pfx-btn:hover { background: var(--card); }
+.cf-title .pfx-dd .dd-menu { left: 0; right: auto; top: 48px; min-width: 260px; z-index: 30; }
+.pfx-menu .pfx-gh { font-size: 11px; text-transform: uppercase; color: var(--muted); padding: 8px 12px 2px; }
+.cf-title #cfTitle { flex: 1; border: 0 !important; background: transparent !important; font-size: 20px; padding: 10px 12px; min-width: 0; }
+.cf-title #cfTitle:focus { outline: none; box-shadow: none; }
+.cf-row { display: grid; grid-template-columns: 160px 1fr; gap: 12px; align-items: start; padding: 16px 0; border-top: 1px solid var(--line); margin-top: 16px; }
+.cf-row label { text-align: right; padding-top: 10px; font-weight: 600; }
+.cf-actions { display: flex; justify-content: center; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.cf-full-prev { border: 1px solid color-mix(in srgb, var(--acc) 40%, var(--line)); border-radius: var(--r-sm); padding: 14px; margin-bottom: 14px; background: var(--card2); }
+.cf-prev-t { margin: 6px 0 12px; font-size: 20px; }
+.cf-prev-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+@media (max-width: 640px) {
+  .cf-row { grid-template-columns: 1fr; } .cf-row label { text-align: left; padding: 0; }
+  .ed-emo button[data-emo] { width: 30px; height: 30px; font-size: 18px; }
+}
+.cf-prev-tags .tag { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--acc-soft); color: var(--acc); }

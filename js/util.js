@@ -25,6 +25,22 @@ function tables(s) {
   });
 }
 
+const FONT_OK = new Set(['Arial', 'Georgia', 'Tahoma', 'Verdana', 'Courier New', 'Times New Roman', 'Comic Sans MS']);
+const RICH_PASSES = 4; // iç içe etiketler için tur sayısı
+/** Editörün [u] [color] [size] [font] [hizalama] [spoiler] etiketleri (yalnızca beyaz liste değerleri) */
+function richTags(s) {
+  for (let n = 0; n < RICH_PASSES; n++) {
+    s = s
+      .replace(/\[u\]([\s\S]*?)\[\/u\]/g, '<u>$1</u>')
+      .replace(/\[color=(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})\]([\s\S]*?)\[\/color\]/g, '<span style="color:$1">$2</span>')
+      .replace(/\[size=([1-7])\]([\s\S]*?)\[\/size\]/g, '<span class="fs-$1">$2</span>')
+      .replace(/\[font=([^\]\n]{1,30})\]([\s\S]*?)\[\/font\]/g, (m, f, t) => (FONT_OK.has(f) ? `<span style="font-family:'${f}'">${t}</span>` : t))
+      .replace(/\[(left|center|right|justify)\]\n?([\s\S]*?)\n?\[\/\1\]/g, '<div style="text-align:$1">$2</div>')
+      .replace(/\[spoiler\]\n?([\s\S]*?)\n?\[\/spoiler\]/g, '<details class="spoiler"><summary>Spoiler — görmek için tıkla</summary><div>$1</div></details>');
+  }
+  return s;
+}
+
 /** Basit ve güvenli biçimlendirme: önce kaçış, sonra sınırlı işaretler */
 export function format(text) {
   const blocks = [];
@@ -38,9 +54,10 @@ export function format(text) {
     .replace(/`([^`\n]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
-    .replace(/~~([^~\n]+)~~/g, '<del>$1</del>')
-    // Görsel: ![açıklama](https://…)
-    .replace(/!\[([^\]\n]*)\]\((https:\/\/[^\s)]+)\)/g, (_, alt, url) => stash(`<img class="p-img" src="${url}" alt="${alt}" loading="lazy">`))
+    .replace(/~~([^~\n]+)~~/g, '<del>$1</del>');
+  s = richTags(s)
+    // Görsel: ![açıklama](https://…) — sonunda {tam} varsa tam boy gösterilir
+    .replace(/!\[([^\]\n]*)\]\((https:\/\/[^\s)]+)\)(\{tam\})?/g, (_, alt, url, full) => stash(`<img class="p-img${full ? ' full' : ''}" src="${url}" alt="${alt}" loading="lazy">`))
     // Renkli buton: [Yazı](https://… veya #/…){turuncu}
     .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+|#\/[^\s)]*)\)\{(turuncu|mavi|yesil|mor|kirmizi|telegram|gri)\}/g,
       (_, label, url, c) => stash(`<a class="p-btn c-${c}" href="${url}"${url.startsWith('#') ? '' : ' target="_blank" rel="noopener nofollow ugc"'}>${label}</a>`))
@@ -54,10 +71,13 @@ export function format(text) {
     })
     .replace(/^---$/gm, '<hr>')
     .replace(/^#{1,3} (.+)$/gm, '<h4>$1</h4>')
-    .replace(/^[-•] (.+)$/gm, '<li>$1</li>');
+    .replace(/^[-•] (.+)$/gm, '<li>$1</li>')
+    .replace(/^\d{1,3}\. (.+)$/gm, '<li class="ol">$1</li>');
   s = tables(s).replace(/\n/g, '<br>');
-  s = s.replace(/(<li>.*?<\/li>)(<br>)?/g, '$1').replace(/(<li>.*?<\/li>)+/g, (m) => `<ul>${m}</ul>`);
-  s = s.replace(/(<\/(?:h4|blockquote|table)>|<\/div>|<hr>)<br>/g, '$1');
+  s = s.replace(/(<li( class="ol")?>.*?<\/li>)(<br>)?/g, '$1')
+    .replace(/(<li>.*?<\/li>)+/g, (m) => `<ul>${m}</ul>`)
+    .replace(/(<li class="ol">.*?<\/li>)+/g, (m) => `<ol>${m.replace(/ class="ol"/g, '')}</ol>`);
+  s = s.replace(/(<\/(?:h4|blockquote|table|details)>|<\/div>|<hr>)<br>/g, '$1');
   // İç içe saklananlar (ör. bağlantı içindeki görsel) için birkaç tur geri koy
   for (let n = 0; n < 4 && s.includes('\u0000'); n++) s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => blocks[+i] ?? '');
   return s;

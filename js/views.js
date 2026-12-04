@@ -6,6 +6,7 @@ import { adSlot } from './ads.js';
 import { icon } from './icons.js';
 import { shareBar, bindShare } from './pages.js';
 import { userCard } from './profilecard.js';
+import { bindEditor as bindEditorRaw, editorHtml, isUploading, editorValue } from './editor.js';
 import { esc, format, ago, num, avatar, userLink, ROLE_LABEL, toast, errMsg, pager, safeUrl, $, $$ } from './util.js';
 
 const PS = SITE.pageSize;
@@ -173,75 +174,20 @@ export async function topic(el, { params, query, go }) {
 function replyForm(t, me) {
   if (!me) return '<div class="empty" style="padding:16px">Cevap yazmak için <a class="btn sm pri" href="#/login">giriş yap</a> veya <a class="btn sm" href="#/register">kayıt ol</a></div>';
   if (t.locked && !isMod()) return '<div class="empty" style="padding:16px">🔒 Bu konu cevaplara kapatıldı.</div>';
-  return `<form id="replyForm">${editorHtml('replyBody', '', 'Cevabını yaz… (**kalın**, *italik*, `kod`, > alıntı, link)')}
+  return `<form id="replyForm">${editorHtml('replyBody', '', 'Cevabını yaz…', { rows: 6 })}
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" type="submit">Cevap gönder</button></div></form>`;
 }
 
-export function editorHtml(id, value, ph) {
-  return `<div class="toolbar">
-      <button type="button" data-wrap="**|**" title="Kalın">B</button><button type="button" data-wrap="*|*" title="İtalik"><i>I</i></button>
-      <button type="button" data-wrap="~~|~~" title="Üstü çizili"><s>S</s></button><button type="button" data-wrap="\`|\`" title="Kod">&lt;/&gt;</button>
-      <button type="button" data-wrap="\`\`\`\\n|\\n\`\`\`" title="Kod bloğu">{ }</button><button type="button" data-wrap="> |" title="Alıntı">❝</button>
-      <button type="button" data-wrap="[|](https://)" title="Bağlantı">🔗</button><button type="button" data-wrap="- |" title="Liste">•</button>
-      <button type="button" data-img title="Fotoğraf ekle (otomatik küçültülür ve filigranlanır)">📷 Fotoğraf</button>
-      <input type="file" accept="image/*" multiple hidden data-imgfile>
-    </div><textarea id="${id}" class="input" placeholder="${esc(ph)}" maxlength="20000">${esc(value)}</textarea>`;
-}
-
-/** Metinde henüz yüklenmesi bitmemiş görsel yer tutucusu var mı */
-export const isUploading = (text) => text.includes('![yükleniyor: ');
-
-/** İmlecin olduğu yere metin ekler */
-function insertAt(ta, text) {
-  const { selectionStart: s, selectionEnd: e, value } = ta;
-  ta.value = value.slice(0, s) + text + value.slice(e);
-  ta.selectionStart = ta.selectionEnd = s + text.length;
-}
-
-/** Seçilen fotoğrafları sırayla yükler; her biri için yer tutucuyu gerçek adresle değiştirir */
-async function uploadImages(ta, btn, files) {
-  btn.disabled = true;
-  for (const f of files) {
-    const mark = `![yükleniyor: ${f.name.replace(/[\]\n]/g, '')}…]()`;
-    insertAt(ta, `${mark}\n`);
-    btn.textContent = '⏳ Yükleniyor…';
-    try {
-      const url = await api.uploadPostImage(f);
-      ta.value = ta.value.replace(mark, `![](${url})`);
-    } catch (e) {
-      ta.value = ta.value.replace(`${mark}\n`, '');
-      toast(errMsg(e), 'err');
-    }
-  }
-  btn.disabled = false; btn.textContent = '📷 Fotoğraf';
-  ta.focus();
-}
-
-export function bindEditor(root) {
-  $$('.toolbar [data-img]', root).forEach((b) => {
-    const input = b.parentElement.querySelector('[data-imgfile]');
-    b.addEventListener('click', () => input.click());
-    input.addEventListener('change', () => {
-      const files = [...input.files].slice(0, 10);
-      input.value = '';
-      if (files.length) uploadImages(b.closest('.toolbar').nextElementSibling, b, files);
-    });
-  });
-  $$('.toolbar button[data-wrap]', root).forEach((b) => b.addEventListener('click', () => {
-    const ta = b.closest('.toolbar').nextElementSibling;
-    const [pre, post] = b.dataset.wrap.replace(/\\n/g, '\n').split('|');
-    const { selectionStart: s, selectionEnd: e, value } = ta;
-    ta.value = value.slice(0, s) + pre + value.slice(s, e) + post + value.slice(e);
-    ta.focus(); ta.selectionStart = s + pre.length; ta.selectionEnd = e + pre.length;
-  }));
-}
+export { editorHtml, isUploading, editorValue } from './editor.js';
+/** Kapsayıcıdaki editörleri bağlar (önizleme için forum biçimlendiricisini verir) */
+export const bindEditor = (root) => bindEditorRaw(root, format);
 
 function bindTopic(el, t, posts, go) {
   bindEditor(el);
   const reload = () => go(location.hash, true);
   $('#replyForm', el)?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const body = $('#replyBody', el).value.trim();
+    const body = editorValue($('#replyBody', el));
     if (!body) return toast('Boş mesaj gönderilemez.', 'err');
     if (isUploading(body)) return toast('Görsel yükleniyor, biraz bekle.', 'err');
     const btn = e.submitter; btn.disabled = true;
@@ -273,7 +219,7 @@ function bindTopic(el, t, posts, go) {
         body.onclick = async (ev) => {
           const btnX = ev.target.closest('[data-x]'); const x = btnX?.dataset.x; if (!x) return;
           if (x === 'cancel') return reload();
-          const v = $(`#ed${p.id}`, body).value.trim(); if (!v) return;
+          const v = editorValue($(`#ed${p.id}`, body)); if (!v) return;
           if (isUploading(v)) return toast('Görsel yükleniyor, biraz bekle.', 'err');
           btnX.disabled = true;
           try { await api.editPost(p.id, v); toast('Düzenlendi'); reload(); } catch (err) { toast(errMsg(err), 'err'); btnX.disabled = false; }
