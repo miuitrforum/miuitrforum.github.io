@@ -736,3 +736,6 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
   .user-area .btn.sm.pri::before { content: '＋'; font-size: 16px; }
 }
 .p-body .p-img { max-height: 460px; width: auto; object-fit: contain; }
+.p-body td { white-space: nowrap; }
+.p-body td code { white-space: nowrap; }
+.p-body .p-table { scrollbar-width: thin; scrollbar-color: var(--acc) transparent; }
