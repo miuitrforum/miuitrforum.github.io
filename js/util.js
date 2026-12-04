@@ -145,6 +145,7 @@ export function errMsg(e) {
   if (/username|profiles_username_key/i.test(m)) return 'Bu kullanıcı adı alınmış ya da geçersiz.';
   if (/Email not confirmed/i.test(m)) return 'E-postanı onaylamalısın (gelen kutunu kontrol et).';
   if (/kilitli/i.test(m)) return 'Bu konu kilitli.';
+  if (/sending.*(confirmation|email)|smtp|unexpected_failure/i.test(m)) return 'Onay e-postası şu an gönderilemedi. Lütfen birkaç dakika sonra tekrar dene; sorun sürerse yöneticiye bildir.';
   if (/rate limit|too many/i.test(m)) return 'Çok hızlı işlem yaptın, biraz bekle.';
   if (/row-level security|permission denied|not authorized|JWT/i.test(m)) return 'Bu işlem için yetkin yok. Oturumun kapanmış olabilir; sayfayı yenileyip tekrar giriş yap.';
   if (/check constraint|violates check/i.test(m)) return 'Girdiğin bilgi kurallara uymuyor (çok uzun ya da geçersiz olabilir). Lütfen kontrol et.';
