@@ -27,7 +27,8 @@ export const ADS = {
   client: 'ca-pub-4466305699687991', // AdSense yayıncı kimliği
   autoAds: true,            // AdSense otomatik reklamları (tam ekran "vignette" geçiş reklamları dahil)
   slots: {                  // AdSense panelinde oluşturulan reklam biriminin data-ad-slot numarası
-    top: '', inPost: '', side: '', bottom: '', interstitial: '',
+    top: '', inPost: '', side: '', sideTall: '', // sideTall: kenar çubuğu dikey 300x600
+    bottom: '', interstitial: '',
     railLeft: '', railRight: '', // sağ ve sol sabit dikey reklamlar (200px genişlik, ekran boyu; AdSense'te 'dikey/duyarlı' birim seç)
   },
   inPostEvery: 4,           // konularda her N mesajdan sonra bir reklam

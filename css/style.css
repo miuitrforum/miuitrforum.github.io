@@ -844,3 +844,11 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 .pp-body{white-space:pre-wrap;word-break:break-word;margin:4px 0}
 .pp-form textarea{width:100%;resize:vertical}
 .linkbtn{background:none;border:0;padding:0;color:var(--acc);cursor:pointer;font:inherit}
+
+/* Kenar çubuğu: uzun çevrimiçi üyeler kutusu ve dikey/dikdörtgen reklamlar */
+.side-online { min-height: 340px; max-height: 520px; overflow-y: auto; display: flex; flex-direction: column; }
+.side-online .online { flex: 1; align-content: flex-start; }
+#side .ad.side-tall .ad-ph { min-height: 600px; }
+#side .ad.side-rect .ad-ph { min-height: 250px; }
+#side .ad.side-tall ins.adsbygoogle { min-height: 600px; }
+#side .ad.side-rect ins.adsbygoogle { min-height: 250px; }
