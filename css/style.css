@@ -548,3 +548,12 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 .rail.l { left: calc(50% - 620px - 176px); } .rail.r { right: calc(50% - 620px - 176px); }
 .rail .ad { margin: 0; } .rail .ad-ph { min-height: 600px; writing-mode: vertical-rl; }
 @media (min-width: 1600px) { .rail { display: block; } }
+
+/* Kişisel detaylar: kutular temaya uygun (koyu temada koyu zemin + açık yazı) */
+.acc-v input:not([type=checkbox]), .acc-v select, .acc-v textarea {
+  padding: 9px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg2); color: var(--tx); outline: none; transition: border-color .15s, box-shadow .15s; }
+.acc-v input:not([type=checkbox]):focus, .acc-v select:focus, .acc-v textarea:focus { border-color: var(--acc); box-shadow: 0 0 0 3px var(--acc-soft); }
+.acc-v input::placeholder, .acc-v textarea::placeholder { color: var(--tx3); }
+.acc-v select option { background: var(--card); color: var(--tx); }
+[data-theme="dark"] .acc-v input[type=date] { color-scheme: dark; }
+.ed textarea { background: var(--bg2); }
