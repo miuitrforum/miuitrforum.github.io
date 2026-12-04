@@ -18,15 +18,17 @@ update public.forums set parent_id = (select id from public.forums where slug = 
 from (values ('hyperos-mod', 1), ('xiaomi-eu', 2), ('hypertn-elite', 3), ('hyperos-port', 4), ('aosp', 5), ('gsi', 6), ('coloros-flyme', 7)) as x(slug, s)
 where forums.slug = x.slug;
 
--- FMKOS Prime konuları kendi forumuna
+-- FMKOS Prime konuları kendi forumuna (koruma tetikleyicisi bu işlem için atlanır; ayar yalnızca bu işlemde geçerli)
+select set_config('app.sys', '1', true);
 update public.topics set forum_id = (select id from public.forums where slug = 'fmkos-prime') where id in (16, 17, 18);
 
 -- Sayaçları yeniden hesapla
-select set_config('app.sys', '1', true);
 update public.forums f set
   topic_count = (select count(*) from public.topics t where t.forum_id = f.id),
   post_count = (select count(*) from public.posts p join public.topics t on t.id = p.topic_id where t.forum_id = f.id),
   last_topic_id = (select t.id from public.topics t where t.forum_id = f.id order by t.last_post_at desc limit 1);
+
+select set_config('app.sys', '0', true);
 
 -- Yalnızca yönetimin konu açabildiği forumlar
 create or replace function public.guard_staff_forum() returns trigger
