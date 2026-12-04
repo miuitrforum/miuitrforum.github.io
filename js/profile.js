@@ -49,7 +49,7 @@ async function badgeShowcase(box, u) {
   const have = new Set(badgesOf(u).map((b) => b.id));
   const card = (b) => `<div class="bcard ${have.has(b.id) ? 'on' : 'off'}">${badgeIcon(b, 'lg')}
     <div><b>${esc(b.name)}</b><div class="hint">${esc(b.description || '')}</div>
-    ${b.task ? `<div class="btask ${have.has(b.id) ? 'done' : ''}">${have.has(b.id) ? '✅ Görev tamamlandı' : `🎯 Görev: ${esc(b.task)}`}${b.auto_rule ? '' : ' <span class="muted">(yönetici onayı)</span>'}</div>` : ''}</div></div>`;
+    ${b.task ? `<div class="btask ${have.has(b.id) ? 'done' : ''}">${have.has(b.id) ? '✅ Görev tamamlandı' : `🎯 Görev: ${esc(b.task)}`}${b.auto_rule || have.has(b.id) ? '' : ' <span class="muted">(yönetici onayı)</span>'}</div>` : ''}</div></div>`;
   const earned = all.filter((b) => have.has(b.id));
   const locked = all.filter((b) => !have.has(b.id));
   box.innerHTML = `<div class="card-b">
