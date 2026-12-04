@@ -21,13 +21,13 @@ export async function compose(el, { query, go }) {
     <div class="grid2">
       <div class="field"><label>Bölüm</label><select id="cfForum">${forums.filter((f) => !f.parent_id).flatMap((p) => [p, ...forums.filter((x) => x.parent_id === p.id)]).map((f) => `<option value="${f.id}" data-rom="${f.is_rom}" ${f.id === sel.id ? 'selected' : ''}>${f.parent_id ? '   └ ' : ''}${esc(f.icon)} ${esc(f.name)}</option>`).join('')}</select></div>
     </div>
+    <div id="romNotice" hidden>${romNotice()}</div>
     <div class="field"><label>Önek <span class="hint">(konunun türünü gösteren etiket)</span></label><input type="hidden" id="cfPrefix" value="">
       <div class="pfx-pick">${[...new Set(SITE.prefixes.map((x) => x[3]))].map((g) => `<div class="pfx-grp"><span class="pfx-gh">${esc(g)}</span><div>${SITE.prefixes.filter((x) => x[3] === g).map(([p]) => `<button type="button" class="pfx-opt" data-p="${esc(p)}">${prefixTag(p)}</button>`).join('')}</div></div>`).join('')}
         <button type="button" class="pfx-opt pfx-none on" data-p="">Önek yok</button></div></div>
     <div class="pfx-prev" id="cfPrev"><span class="hint">Önizleme:</span> <b id="cfPrevT">Konu başlığın burada görünecek</b></div>
     <div class="field"><label>Başlık</label><input id="cfTitle" required minlength="5" maxlength="140" placeholder="Açıklayıcı bir başlık yaz (ör. Poco F6 HyperOS 2 Mod ROM — Türkçe)"></div>
     <div class="field"><label>Etiketler <span class="hint">(virgülle ayır, en fazla 6: poco-f6, hyperos2)</span></label><input id="cfTags" maxlength="120"></div>
-    <div id="romNotice" hidden>${romNotice()}</div>
     <label class="row sm" style="margin-bottom:14px;gap:8px;cursor:pointer" ${canShareRom() ? '' : 'hidden'}><input type="checkbox" id="cfIsRom"> Bu konu bir ROM / dosya paylaşımı</label>
     <fieldset class="rom-fields" id="romFields" hidden><legend>📦 ROM bilgileri</legend>
       <div class="grid2">
