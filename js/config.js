@@ -39,6 +39,6 @@ export const ADS = {
   },
   // AdSense yokken popup'ta gösterilecek kendi reklamların (sponsor, Telegram kanalı vb.)
   house: [
-    { title: "En yeni ROM'lar burada", text: "HyperOS, Global ve custom ROM'ların hepsi tek sayfada.", url: '#/roms', cta: 'Göz at', icon: '📦' },
+    { title: 'FMKOS Prime', text: "Xiaomi 17 Pro, 17 Pro Max ve 17 Ultra için lisanslı, Türkçe, kararlı global ROM. Forumun 1 numaralı ROM'u.", url: '#/t/16', cta: 'Hemen incele', img: 'https://fmkos.github.io/img/promax.webp' },
   ],
 };
