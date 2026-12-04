@@ -5,6 +5,7 @@ import { esc, ago, num, avatar, userLink, toast, errMsg, $, $$ } from './util.js
 import * as V from './views.js';
 import * as F from './forms.js';
 import { profile } from './profile.js';
+import { account } from './account.js';
 import { initHoverCards } from './hovercard.js';
 import { whatsNew, onlinePage, setOnline } from './pages.js';
 import { adSlot, fillAds, onPageView, initAds } from './ads.js';
@@ -20,6 +21,7 @@ const ROUTES = [
   [/^\/search$/, V.search, ''],
   [/^\/members$/, V.members, 'members'],
   [/^\/u\/([^/]+)$/, profile, 'members', ['name'], true],
+  [/^\/account(?:\/(\w+))?$/, account, '', ['sec'], true],
   [/^\/new$/, F.compose, '', [], true],
   [/^\/chat$/, F.chat, 'chat', [], true],
   [/^\/login$/, F.login, '', [], true],
@@ -55,7 +57,7 @@ async function render() {
   if (!match) { view.innerHTML = '<div class="card"><div class="empty"><h2>Sayfa bulunamadı</h2><a class="btn" href="#/">Ana sayfa</a></div></div>'; return; }
   const [re, fn, nav, keys = [], full = false] = match;
   const m = path.match(re);
-  const params = Object.fromEntries(keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
+  const params = Object.fromEntries(keys.map((k, i) => [k, m[i + 1] === undefined ? undefined : decodeURIComponent(m[i + 1])]));
   $$('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.nav === nav));
   $('.layout').classList.toggle('full', full);
   view.style.animation = 'none'; void view.offsetWidth; view.style.animation = '';
@@ -91,7 +93,9 @@ function header() {
       <div class="dd-menu">
         <div style="padding:8px 12px"><b>${esc(me.username)}</b><div class="hint">${num(me.post_count)} mesaj</div></div>
         <a href="#/u/${encodeURIComponent(me.username)}">👤 Profilim</a>
-        <a href="#/new">✍️ Yeni konu</a>
+        <a href="#/account/detaylar">🪪 Kişisel detaylar</a>
+        <a href="#/account/guvenlik">🛡️ Şifre ve güvenlik</a>
+        <a href="#/account/tercihler">⚙️ Tercihler</a>
         <button id="logoutBtn">🚪 Çıkış yap</button>
       </div></div>`;
   $('#logoutBtn').addEventListener('click', async () => { await api.signOut(); toast('Çıkış yapıldı'); go('#/'); });

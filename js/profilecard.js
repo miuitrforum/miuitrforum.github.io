@@ -23,7 +23,9 @@ export function ageOf(birth) {
 export const longDate = (d) => new Date(d).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
 export function badgeIcon(b, size = 'md') {
-  return `<span class="bdg ${size}" style="--c:${esc(b.color)}" title="${esc(b.name)}${b.description ? ` — ${esc(b.description)}` : ''}" tabindex="0">${esc(b.icon)}</span>`;
+  const tip = esc(b.name);
+  if (b.image && /^img\/badges\/[\w.-]+$/.test(b.image)) return `<img class="bimg ${size}" src="${esc(b.image)}" alt="${tip}" title="${tip}" loading="lazy" decoding="async">`;
+  return `<span class="bdg ${size}" style="--c:${esc(b.color)}" title="${tip}">${esc(b.icon)}</span>`;
 }
 
 export function barsHtml(u, badges = badgesOf(u)) {
@@ -35,7 +37,7 @@ export function barsHtml(u, badges = badgesOf(u)) {
 }
 
 function extraHtml(u) {
-  const age = ageOf(u.birth_date);
+  const age = u.show_birth_year === false ? null : ageOf(u.birth_date);
   const site = safeUrl(u.website && !/^https?:/i.test(u.website) ? `https://${u.website}` : u.website || '');
   const row = (k, v) => `<div class="xr"><span>${k}:</span><b>${v}</b></div>`;
   return `${row('Katılım', longDate(u.created_at))}
@@ -58,7 +60,7 @@ export function userCard(u, o = {}) {
   const badges = badgesOf(u);
   const icons = badges.filter((b) => b.style !== 'bar');
   return `<div class="ucard ${o.compact ? 'compact' : ''}">
-    <a class="uc-av" href="#/u/${encodeURIComponent(u.username)}">${avatar(u, o.compact ? 110 : 128)}</a>
+    <a class="uc-av glow" href="#/u/${encodeURIComponent(u.username)}">${avatar(u, o.compact ? 110 : 128)}</a>
     <div class="uc-name"><a class="ulink role-${esc(u.role)}" href="#/u/${encodeURIComponent(u.username)}">${esc(u.username)}</a>${u.verified ? TICK : ''}</div>
     ${u.title ? `<div class="uc-title">${esc(u.title)}</div>` : ''}
     <div class="uc-bars">${barsHtml(u, badges)}</div>

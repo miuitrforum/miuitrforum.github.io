@@ -198,8 +198,17 @@ export const api = {
   },
   async updateProfile(patch) {
     me = await sb.from('profiles').update(patch).eq('id', me.id).select('*').single().then(ok);
+    await sb.rpc('award_auto_badges', { uid: me.id }); // takım / sosyal kimlik görevleri
     authCbs.forEach((cb) => cb(me));
     return me;
+  },
+  async authEmail() { const { data } = await sb.auth.getUser(); return data.user?.email || ''; },
+  /** E-posta veya şifre değiştirir (e-posta değişikliği onay postası gerektirir) */
+  async updateAuth(attrs) { const { error } = await sb.auth.updateUser(attrs); if (error) throw error; },
+  async following() {
+    const rows = await sb.from('follows').select('created_at, user:profiles!follows_following_id_fkey(username,avatar_url,role,verified,post_count)')
+      .eq('follower_id', me.id).order('created_at', { ascending: false }).then(ok);
+    return rows.map((r) => ({ ...r.user, since: r.created_at }));
   },
   /** Sıkıştırılmış profil resmini Storage'a yükler, herkese açık adresini döndürür */
   async uploadAvatar(blob) {

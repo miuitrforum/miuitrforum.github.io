@@ -17,10 +17,10 @@ async function load(name) {
 
 function html(u, following) {
   const me = api.me();
-  const age = ageOf(u.birth_date);
+  const age = u.show_birth_year === false ? null : ageOf(u.birth_date);
   const line2 = [u.title && esc(u.title), age && `${age}`, u.location && `<span class="k">Konum</span> ${esc(u.location)}`].filter(Boolean).join(' · ');
   const href = `#/u/${encodeURIComponent(u.username)}`;
-  return `<div class="mt-top"><a href="${href}">${avatar(u, 96)}</a><div style="min-width:0">
+  return `<div class="mt-top"><a class="glow" href="${href}">${avatar(u, 96)}</a><div style="min-width:0">
       <div class="mt-name"><a class="role-${esc(u.role)}" href="${href}">${esc(u.username)}</a>${u.verified ? TICK : ''}</div>
       <div class="mt-bars">${barsHtml(u)}</div>
       ${line2 ? `<div class="mt-line">${line2}</div>` : ''}

@@ -5,8 +5,6 @@ import { esc, avatar, toast, errMsg, safeUrl, compressImage, $, $$ } from './uti
 import { userCard, badgesOf, badgeIcon } from './profilecard.js';
 import { topicRow } from './views.js';
 
-const RULE_TEXT = { posts: 'mesaj', topics: 'konu', likes: 'beğeni', followers: 'takipçi', following: 'takip', days: 'gün üyelik' };
-const ruleLabel = (r) => { const [k, v] = r.split('>='); return `${v} ${RULE_TEXT[k] || k}`; };
 
 export async function profile(el, { params, query, go }) {
   const u = await api.profile(decodeURIComponent(params.name));
@@ -39,7 +37,7 @@ export async function profile(el, { params, query, go }) {
 
   const box = $('#ptab', el);
   if (tab === 'rozetler') return badgeShowcase(box, u);
-  if (tab === 'ayarlar' && mine) return settings(box, u, go);
+  if (tab === 'ayarlar' && mine) { go('#/account/detaylar'); return; }
   if (tab === 'yonetim' && isAdmin) return adminPanel(box, u, go);
   const { items } = await api.topics({ authorId: u.id, sort: 'new' });
   box.innerHTML = items.length ? items.map((t) => topicRow(t)).join('') : '<div class="empty">Henüz konu açmamış.</div>';
@@ -50,7 +48,8 @@ async function badgeShowcase(box, u) {
   const all = await api.badges();
   const have = new Set(badgesOf(u).map((b) => b.id));
   const card = (b) => `<div class="bcard ${have.has(b.id) ? 'on' : 'off'}">${badgeIcon(b, 'lg')}
-    <div><b>${esc(b.name)}</b><div class="hint">${esc(b.description || '')}${b.auto_rule ? ` · Otomatik: ${esc(ruleLabel(b.auto_rule))}` : ''}</div></div></div>`;
+    <div><b>${esc(b.name)}</b><div class="hint">${esc(b.description || '')}</div>
+    ${b.task ? `<div class="btask ${have.has(b.id) ? 'done' : ''}">${have.has(b.id) ? '✅ Görev tamamlandı' : `🎯 Görev: ${esc(b.task)}`}${b.auto_rule ? '' : ' <span class="muted">(yönetici onayı)</span>'}</div>` : ''}</div></div>`;
   const earned = all.filter((b) => have.has(b.id));
   const locked = all.filter((b) => !have.has(b.id));
   box.innerHTML = `<div class="card-b">

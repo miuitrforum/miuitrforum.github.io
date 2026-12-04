@@ -171,6 +171,9 @@ export const api = {
   async setBadge() { throw new Error('Demo modda rozet verilemez.'); },
   async adminUpdateProfile() { throw new Error('Demo modda kullanılamaz.'); },
   async isFollowing() { return false; },
+  async authEmail() { return 'yonetici@demo'; },
+  async updateAuth() { throw new Error('Demo modda hesap bilgisi değiştirilemez.'); },
+  async following() { return []; },
   async follow() { throw new Error('Demo modda takip yok.'); },
   async uploadAvatar(blob) {
     return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
