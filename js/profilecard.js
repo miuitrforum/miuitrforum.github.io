@@ -44,7 +44,6 @@ function extraHtml(u) {
     ${row('Mesajlar', num(u.post_count))}
     ${row('Beğeni puanı', num(u.like_count))}
     ${row('Puanlar', num(pointsOf(u)))}
-    ${u.follower_count ? row('Takipçi', num(u.follower_count)) : ''}
     ${age ? row('Yaş', age) : ''}
     ${u.location ? row('Konum', esc(u.location)) : ''}
     ${site ? row('İnternet sitesi', `<a href="${esc(site)}" target="_blank" rel="noopener nofollow">${esc(new URL(site).host)}</a>`) : ''}

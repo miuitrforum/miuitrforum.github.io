@@ -72,6 +72,7 @@ async function render() {
   if (!full) await sidebar();
   const top = $('#adTop'); if (top) top.innerHTML = adSlot('top');
   const bot = $('#adBottom'); if (bot) bot.innerHTML = adSlot('bottom');
+  for (const id of ['railLeft', 'railRight']) { const r = $(`#${id}`); if (r && !r.dataset.done) { r.innerHTML = adSlot(id, 'rail-ad'); r.dataset.done = r.innerHTML ? '1' : ''; } }
   fillAds();
   onPageView();
   api.setPage({ path: location.hash || '#/', title: (document.title.startsWith(SITE.name) ? 'Forumlar' : document.title.replace(` — ${SITE.name}`, '')).slice(0, 80) });

@@ -542,3 +542,9 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
   .acc-row { grid-template-columns: 1fr; } .acc-l { text-align: left; padding: 10px 14px 4px; background: none; }
   .acc-save { padding-left: 16px; } .dev-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Sağ ve sol sabit dikey reklamlar (referans: kayarken yerinde kalır), yalnızca geniş ekranda */
+.rail { position: fixed; top: 80px; width: 160px; z-index: 20; display: none; }
+.rail.l { left: calc(50% - 620px - 176px); } .rail.r { right: calc(50% - 620px - 176px); }
+.rail .ad { margin: 0; } .rail .ad-ph { min-height: 600px; writing-mode: vertical-rl; }
+@media (min-width: 1600px) { .rail { display: block; } }
