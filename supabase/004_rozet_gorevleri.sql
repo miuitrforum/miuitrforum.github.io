@@ -24,7 +24,7 @@ delete from public.badges where id in ('fenerbahce','besiktas','trabzonspor','il
 --   forum:temalar>=5                                    o bölümde (alt forumlar dahil) N konu
 --   date:10-29  /  date:2026-03-20                       o gün siteye giriş yapan
 insert into public.badges (id, name, icon, color, style, auto_rule, description, task, image, sort) values
- ('miuitr-ailesi','MIUITR Ailesi','💛','#f59e0b','icon','days>=30','MIUITR ailesinin bir parçası','30 gün boyunca üye kal','img/badges/miuitr-ailesi.png',10),
+ ('miuitr-ailesi','MIUITRForum Ailesi','💛','#ff6900','icon','days>=30','MIUITRForum ailesinin bir parçası','30 gün boyunca üye kal','img/badges/miuitr-ailesi.svg',10),
  ('miuitr-tester','MIUITR Tester','🧪','#10b981','icon',null,'ROM ve güncellemeleri test eden üye','Bir beta ROM için test raporu paylaş, yönetici onaylasın','img/badges/miuitr-tester.png',11),
  ('yonetici','Yönetici','🛡️','#eab308','icon','role=admin','Forum yöneticisi','Forum yönetim ekibine katıl','img/badges/yonetici.png',12),
  ('vip','VIP Üye','👑','#eab308','icon',null,'Ayrıcalıklı üye','Foruma katkılarınla yönetimin VIP seçimine gir','img/badges/vip.png',13),
