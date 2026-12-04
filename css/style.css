@@ -557,3 +557,13 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 .acc-v select option { background: var(--card); color: var(--tx); }
 [data-theme="dark"] .acc-v input[type=date] { color-scheme: dark; }
 .ed textarea { background: var(--bg2); }
+
+/* Logo yazısı: etrafında dönen ışık (Mi simgesi hariç), üzerine gelince renk değişimi */
+.logo-txt.glow { line-height: 1.2; padding: 4px 10px; }
+.logo-txt.glow::before, .logo-txt.glow::after { inset: 0; border-radius: 9px; }
+.logo-txt .lt-a, .logo-txt b { transition: color .3s, text-shadow .3s; }
+.logo:hover .logo-txt .lt-a { color: var(--acc); text-shadow: 0 0 12px rgba(255,105,0,.55); }
+.logo:hover .logo-txt b { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,.5); }
+[data-theme="light"] .logo:hover .logo-txt b { color: #161a22; text-shadow: none; }
+.logo:hover { color: inherit; }
+@media (max-width: 760px) { .logo-txt.glow { padding: 3px 7px; } }
