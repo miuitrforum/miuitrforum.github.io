@@ -12,6 +12,9 @@ block = '<script type="importmap">' + json.dumps({'imports': imports}, ensure_as
 s = re.sub(r'<script type="importmap">.*?</script>\n?', '', s, flags=re.S)
 s = s.replace('  <link rel="stylesheet"', f'  {block}\n  <link rel="stylesheet"', 1)
 s = re.sub(r'css/style\.css(\?v=\w+)?', f'css/style.css?v={h(css)}', s)
-s = re.sub(r'src="js/app\.js(\?v=\w+)?"', f'src="{imports["./js/app.js"]}"', s)
+s = re.sub(r'src="(\./)?js/app\.js(\?v=\w+)?"', f'src="{imports["./js/app.js"]}"', s)
+build = hashlib.sha1(json.dumps(imports).encode() + h(css).encode()).hexdigest()[:10]
+s = re.sub(r'\s*<meta name="build" content="\w*">', '', s)
+s = s.replace('<meta charset="utf-8">', f'<meta charset="utf-8">\n  <meta name="build" content="{build}">', 1)
 index.write_text(s, encoding='utf8')
 print(f'{len(imports)} modül sürümlendi')
