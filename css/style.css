@@ -775,3 +775,4 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 .fk-notice .fk-banner { margin: 10px 0 0; }
 @media (max-width: 900px) { .fk-banner { grid-template-columns: 1fr; } .fk-devs { overflow-x: auto; padding-bottom: 4px; } .fk-dev { flex: 0 0 auto; } }
 @media (max-width: 520px) { .fk-brand { font-size: 28px; } .fk-banner { padding: 18px; } }
+.fk-devs { scrollbar-width: thin; scrollbar-color: #ff6900 transparent; }

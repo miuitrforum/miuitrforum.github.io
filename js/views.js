@@ -67,11 +67,11 @@ const forumRow = (f) => `<div class="forum-row">
   </div>`;
 
 export async function home(el) {
-  el.innerHTML = `<section class="hero">
+  el.innerHTML = `${fmkosBanner('hero')}<section class="hero">
       <h1>Xiaomi, HyperOS ve Custom ROM topluluğu</h1>
-      <p>Ücretsiz custom ve global ROM'lar, adım adım rehberler, sorun çözümleri ve sıcak bir sohbet ortamı. Bilgini paylaş, birlikte öğrenelim.</p>
+      <p>FMKOS Prime başta olmak üzere doğrulanmış ROM'lar, adım adım rehberler, sorun çözümleri ve sıcak bir sohbet ortamı. Bilgini paylaş, birlikte öğrenelim.</p>
       <div class="row"><a class="btn pri" href="#/new">✍️ Konu aç</a><a class="btn" href="#/roms">📦 ROM arşivi</a><a class="btn" href="#/chat">💬 Canlı sohbet</a></div>
-    </section>${fmkosBanner('hero')}<section class="card" id="homeLatest"><div class="card-h"><h2>🆕 Son konular</h2><a class="hint" href="#/whats-new?tab=konular">Tümü →</a></div><div>${skeleton(4)}</div></section><div id="cats">${skeleton(8)}</div>`;
+    </section><section class="card" id="homeLatest"><div class="card-h"><h2>🆕 Son konular</h2><a class="hint" href="#/whats-new?tab=konular">Tümü →</a></div><div>${skeleton(4)}</div></section><div id="cats">${skeleton(8)}</div>`;
   const [cats, latest] = await Promise.all([api.categories(), api.topics({ sort: 'latest', page: 1 }).catch(() => ({ items: [] }))]);
   const lb = $('#homeLatest > div:last-child', el);
   if (latest.items.length) lb.innerHTML = topicHead() + latest.items.slice(0, 8).map((t) => topicRow(t)).join('');
