@@ -22,7 +22,7 @@ export async function profile(el, { params, query, go }) {
   const ignoring = me && !mine ? (await api.ignoredIds()).has(u.id) : false;
 
   el.innerHTML = `<div class="prof">
-    <aside class="prof-side card">${userCard(u, { open: true })}
+    <aside class="prof-side card">${userCard(u)}
       ${me && !mine ? `<button class="btn ${following ? '' : 'pri'}" id="followBtn" style="width:100%;margin-top:12px">${following ? '✓ Takip ediliyor' : '＋ Takip et'}</button>
         <button class="btn sm ghost" id="ignBtn" style="width:100%;margin-top:6px">${ignoring ? '✓ Yok sayılıyor — kaldır' : '🚫 Yok say'}</button>` : ''}
       ${mine || u.show_follows !== false ? `<div class="prof-follow"><span><b>${u.follower_count || 0}</b> takipçi</span><span><b>${u.following_count || 0}</b> takip</span></div>` : ''}
