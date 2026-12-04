@@ -60,9 +60,11 @@ export const api = {
   },
   onAuth(cb) {
     authCbs.push(cb);
-    sb.auth.onAuthStateChange(async (ev, session) => {
+    // Callback içinde Supabase çağrısı await edilirse auth kilidi kilitlenir (supabase-js bilinen sorun);
+    // bu yüzden işi bir sonraki tura erteliyoruz.
+    sb.auth.onAuthStateChange((ev, session) => {
       if (ev === 'INITIAL_SESSION') return;
-      cb(await loadMe(session?.user));
+      setTimeout(async () => cb(await loadMe(session?.user)), 0);
     });
   },
   async signUp({ email, password, username }) {
