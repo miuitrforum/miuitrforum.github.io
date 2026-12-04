@@ -469,3 +469,9 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 .f-subs a i { display: none; }
 .f-subs a:hover { color: var(--acc); }
 .f-desc { white-space: normal; }
+
+/* Paylaş butonları */
+.share { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.sh { border: 0; cursor: pointer; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; color: #fff; background: #4b5563; transition: transform .12s, filter .12s; }
+.sh:hover { transform: translateY(-1px); filter: brightness(1.15); }
+.sh.wa { background: #25d366; } .sh.tg { background: #229ed9; } .sh.x { background: #000; border: 1px solid #444; } .sh.fb { background: #1877f2; }

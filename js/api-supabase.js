@@ -44,6 +44,9 @@ export function groupForums(cats, forums) {
   })).filter((c) => c.forums.length);
 }
 
+let pageInfo = {};
+let trackPage = () => {};
+
 export const api = {
   mode: 'supabase',
   me: () => me,
@@ -206,9 +209,11 @@ export const api = {
     if (error) throw error;
     return `${sb.storage.from('avatars').getPublicUrl(path).data.publicUrl}?v=${Date.now()}`;
   },
-  async members(page = 1) {
+  /** Çevrimiçi listesinde "şu an nerede" bilgisi */
+  setPage(info) { pageInfo = info; trackPage(); },
+  async members(page = 1, sort = 'posts') {
     const { data, count } = ok(await sb.from('profiles').select('*', { count: 'exact' })
-      .order('post_count', { ascending: false }).range(...range(page)));
+      .order(sort === 'new' ? 'created_at' : 'post_count', { ascending: false }).range(...range(page)));
     return { items: data, total: count || 0 };
   },
   async stats() { return sb.rpc('forum_stats').then(ok); },
@@ -236,14 +241,16 @@ export const api = {
   presence(onChange) {
     const key = me?.id || `guest-${Math.random().toString(36).slice(2)}`;
     const ch = sb.channel('online', { config: { presence: { key } } });
+    const base = me ? { username: me.username, role: me.role, avatar_url: me.avatar_url, verified: me.verified } : {};
+    let ready = false;
+    const track = () => { if (ready) ch.track({ ...base, ...pageInfo, at: Date.now() }); };
     ch.on('presence', { event: 'sync' }, () => {
-      const state = ch.presenceState();
-      const users = Object.values(state).map((v) => v[0]).filter((u) => u.username);
-      onChange({ users, guests: Object.keys(state).length - users.length });
-    }).subscribe(async (s) => {
-      if (s === 'SUBSCRIBED') await ch.track(me ? { username: me.username, role: me.role } : {});
-    });
-    return () => sb.removeChannel(ch);
+      const all = Object.values(ch.presenceState()).map((v) => v[0]);
+      const users = all.filter((u) => u.username);
+      onChange({ users, guests: all.length - users.length, all });
+    }).subscribe((s) => { if (s === 'SUBSCRIBED') { ready = true; track(); } });
+    trackPage = track;
+    return () => { trackPage = () => {}; sb.removeChannel(ch); };
   },
 
   async notifications() {

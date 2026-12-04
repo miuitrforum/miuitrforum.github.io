@@ -6,6 +6,7 @@ import * as V from './views.js';
 import * as F from './forms.js';
 import { profile } from './profile.js';
 import { initHoverCards } from './hovercard.js';
+import { whatsNew, onlinePage, setOnline } from './pages.js';
 import { adSlot, fillAds, onPageView, initAds } from './ads.js';
 
 const ROUTES = [
@@ -14,6 +15,8 @@ const ROUTES = [
   [/^\/t\/(\d+)$/, V.topic, 'home', ['id']],
   [/^\/roms$/, V.roms, 'roms'],
   [/^\/new-posts$/, V.newPosts, 'new-posts'],
+  [/^\/whats-new$/, whatsNew, 'whats-new'],
+  [/^\/online$/, onlinePage, 'members'],
   [/^\/search$/, V.search, ''],
   [/^\/members$/, V.members, 'members'],
   [/^\/u\/([^/]+)$/, profile, 'members', ['name'], true],
@@ -69,6 +72,7 @@ async function render() {
   const bot = $('#adBottom'); if (bot) bot.innerHTML = adSlot('bottom');
   fillAds();
   onPageView();
+  api.setPage({ path: location.hash || '#/', title: (document.title.startsWith(SITE.name) ? 'Forumlar' : document.title.replace(` — ${SITE.name}`, '')).slice(0, 80) });
 }
 
 // ---------- Üst bar ----------
@@ -141,13 +145,14 @@ async function sidebar() {
     ${api.me() ? '' : '<div class="card"><div class="card-b" style="text-align:center"><b>Aramıza katıl!</b><p class="sm muted">Soru sor, ROM paylaş, sohbete katıl.</p><a class="btn pri" style="width:100%" href="#/register">Ücretsiz kayıt ol</a></div></div>'}`;
 }
 const onlineHtml = () => `<div class="online">${online.users.map((u) => userLink(u)).join('') || '<span class="muted">Kimse yok</span>'}</div>
-  <p class="hint" style="margin:10px 0 0">Toplam ${online.users.length + online.guests} (Üye: ${online.users.length}, ziyaretçi: ${online.guests})</p>`;
+  <p class="hint" style="margin:10px 0 0"><a href="#/online" style="color:var(--acc)">Tümünü gör →</a> · Toplam ${online.users.length + online.guests} (Üye: ${online.users.length}, ziyaretçi: ${online.guests})</p>`;
 
 let stopPresence = null;
 function startPresence() {
   stopPresence?.();
   stopPresence = api.presence((o) => {
     online = o;
+    setOnline(o);
     const box = $('#onlineBox'); if (box) box.innerHTML = onlineHtml();
     const c = $('#onlineCount'); if (c) c.textContent = num(o.users.length + o.guests);
   });

@@ -2,6 +2,7 @@
 import { api } from './api.js';
 import { SITE, ADS } from './config.js';
 import { adSlot } from './ads.js';
+import { shareBar, bindShare } from './pages.js';
 import { userCard } from './profilecard.js';
 import { esc, format, ago, num, avatar, userLink, ROLE_LABEL, toast, errMsg, pager, safeUrl, $, $$ } from './util.js';
 
@@ -140,6 +141,7 @@ export async function topic(el, { params, query, go }) {
   el.innerHTML = `<div class="crumbs"><a href="#/">Forumlar</a><span>›</span><a href="#/f/${esc(t.forum.slug)}">${esc(t.forum.name)}</a></div>
     <div class="page-h"><div><h1>${t.locked ? '🔒 ' : ''}${prefixTag(t.prefix)}${esc(t.title)}</h1>
       <p class="sm">${userLink(t.author)} başlattı · ${ago(t.created_at)} · ${num(t.views)} görüntüleme · ${num(t.reply_count)} cevap</p>
+      ${shareBar(t.title)}
       <div class="row" style="gap:6px;margin-top:6px">${t.tags.map((g) => `<a class="chip" href="#/search?tag=${encodeURIComponent(g)}">#${esc(g)}</a>`).join('')}</div></div>
       ${isMod() ? `<div class="row" style="gap:6px">
         <button class="btn sm" data-mod="pin">${t.pinned ? 'Sabitlemeyi kaldır' : '📌 Sabitle'}</button>
@@ -150,6 +152,7 @@ export async function topic(el, { params, query, go }) {
     <div id="posts">${posts.items.map((p, i) => postHtml(p, t, firstIdx + i + 1, me) + ((i + 1) % ADS.inPostEvery === 1 && i < posts.items.length - 1 ? adSlot('inPost', 'post-ad') : '')).join('')}</div>
     ${pager(page, posts.total, PS, `#/t/${id}`)}
     <div class="card" id="replyBox"><div class="card-b">${replyForm(t, me)}</div></div>`;
+  bindShare(el);
 
   const target = query.post && $(`#p${CSS.escape(query.post)}`, el);
   if (target) { target.classList.add('hl'); target.scrollIntoView(); }

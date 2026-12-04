@@ -175,7 +175,8 @@ export const api = {
   async uploadAvatar(blob) {
     return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
   },
-  async members(p = 1) { return wait(page(db.users.map(pub).sort((a, b) => b.post_count - a.post_count), p)); },
+  async members(p = 1, sort = 'posts') { return wait(page(db.users.map(pub).sort((a, b) => (sort === 'new' ? b.created_at.localeCompare(a.created_at) : b.post_count - a.post_count)), p)); },
+  setPage() {},
   async stats() {
     const newest = [...db.users].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
     return wait({ topics: db.topics.length, posts: db.posts.length, users: db.users.length, newest: newest?.username });
@@ -193,7 +194,8 @@ export const api = {
   },
   presence(onChange) {
     const m = this.me();
-    onChange({ users: [m, pub(user('u2'))].filter(Boolean), guests: 3 });
+    const users = [m, pub(user('u2'))].filter(Boolean).map((u) => ({ ...u, path: '#/', title: 'Forumlar', at: Date.now() }));
+    onChange({ users, guests: 3, all: [...users, { path: '#/roms', title: "ROM'lar", at: Date.now() }] });
     return () => {};
   },
   async notifications() {
