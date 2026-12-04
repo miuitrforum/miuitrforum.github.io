@@ -329,9 +329,17 @@ export const RULES_HTML = `
   <p>Üye; doğru bilgi vermeyi, hesabının güvenliğini korumayı ve hesabıyla yapılan tüm işlemlerden şahsen sorumlu olduğunu kabul eder. 13 yaşından
   küçükler üye olamaz; 18 yaşından küçükler veli izniyle kullanmalıdır.</p>
   <h3>4. Bağlantı ve paylaşım kuralı</h3>
-  <p>Üyeler yalnızca <b>resmi üretici sitelerine</b> (mi.com, xiaomi.com, miui.com, redmi.com, poco.net, android.com, google.com) ve Forum'un kendi
-  sayfalarına bağlantı verebilir. Bunların dışındaki her türlü site, alan adı, dosya barındırma, kısaltılmış veya yönlendirme bağlantısı sistem
-  tarafından engellenir. Dosya ve ROM indirme bağlantılarını yalnızca Forum yönetimi paylaşır.</p>
+  <p>Üyeler konu, mesaj ve imzalarında <b>“https://” ile başlayan güvenli bağlantılar</b> paylaşabilir. Kullanıcıları ve cihazlarını korumak için
+  şunlar sistem tarafından otomatik olarak engellenir:</p>
+  <ul>
+    <li>Güvensiz <b>http://</b> bağlantılar,</li>
+    <li>Dosya ve ROM dağıtım siteleri (Mega, MediaFire, AndroidFileHost, Google Drive vb.),</li>
+    <li>Korsan, kırılmış veya mod APK siteleri ve torrent siteleri,</li>
+    <li>Kısaltılmış ve yönlendirmeli bağlantılar (bit.ly, tinyurl vb.),</li>
+    <li>Doğrudan dosya indirme bağlantıları (.apk, .exe, .zip, .img vb.).</li>
+  </ul>
+  <p>Resmi olmayan ROM, lisanssız/illegal yazılım veya virüs içerebilecek dosya paylaşımı yasaktır. ROM ve dosya indirme bağlantılarını yalnızca
+  Forum yönetimi paylaşır.</p>
   <h3>5. ROM ve konu düzeni</h3>
   <ul>
     <li>Bölümler (ana başlıklar) yalnızca yönetim tarafından açılır. Üyeler kendi ROM'u, projesi, markası veya sitesi için bağımsız bölüm,
@@ -387,7 +395,8 @@ export const CONTACT_HTML = `
 
 export const HELP_HTML = `
   <h3>Nasıl konu açarım?</h3><p>Üst menüdeki <b>＋ Konu</b> düğmesine bas, uygun bölümü seç, başlığı ve içeriği yaz, <b>Paylaş</b>'a bas.</p>
-  <h3>Neden bağlantım reddedildi?</h3><p>Forumda yalnızca resmi üretici sitelerine (mi.com, xiaomi.com, miui.com vb.) bağlantı verilebilir.
+  <h3>Neden bağlantım reddedildi?</h3><p>“https://” ile başlayan güvenli bağlantılar serbesttir. http:// bağlantılar, dosya/ROM paylaşım siteleri,
+  korsan APK siteleri, kısaltılmış bağlantılar ve doğrudan dosya (.apk, .zip vb.) bağlantıları güvenlik nedeniyle engellenir; uyarı mesajı nedenini söyler.
   Ayrıntı: <a href="#/rules">Şartlar ve kurallar</a>.</p>
   <h3>Kendi ROM'umu paylaşabilir miyim?</h3><p>Hayır. ROM ve dosya paylaşımı yalnızca yönetim tarafından yapılır. Mevcut ROM'lar hakkında ilgili
   bölümün altında bağlantısız konu açıp tartışabilirsin.</p>
