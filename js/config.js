@@ -27,7 +27,7 @@ export const ADS = {
   client: 'ca-pub-4466305699687991', // AdSense yayıncı kimliği
   autoAds: true,            // AdSense otomatik reklamları (tam ekran "vignette" geçiş reklamları dahil)
   slots: {                  // AdSense panelinde oluşturulan reklam biriminin data-ad-slot numarası
-    top: '', inPost: '', side: '', sideTall: '', sideMid: '', // sideTall: kenar çubuğu dikey 300x600, sideMid: profil mesajları üstü 300x250
+    top: '', inPost: '', side: '', sideTall: '', sideMid: '', // sideMid: profil mesajları üstü dikey 300x600, sideTall: paylaş üstü dikey 300x600, side: en alt küçük yatay
     bottom: '', interstitial: '',
     railLeft: '', railRight: '', // sağ ve sol sabit dikey reklamlar (200px genişlik, ekran boyu; AdSense'te 'dikey/duyarlı' birim seç)
   },

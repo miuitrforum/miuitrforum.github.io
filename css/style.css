@@ -852,3 +852,4 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 #side .ad.side-rect .ad-ph { min-height: 250px; }
 #side .ad.side-tall ins.adsbygoogle { min-height: 600px; }
 #side .ad.side-rect ins.adsbygoogle { min-height: 250px; }
+#side .ad.side-small .ad-ph, #side .ad.side-small ins.adsbygoogle { min-height: 100px; }

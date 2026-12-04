@@ -152,14 +152,14 @@ async function sidebar() {
   side.innerHTML = `
     <div class="card side-blk"><div class="card-h"><h3><a href="#/online">Çevrimiçi yöneticiler</a></h3></div><div class="card-b" id="staffBox">${staffHtml()}</div></div>
     <div class="card side-blk"><div class="card-h"><h3><a href="#/online">Çevrimiçi üyeler</a></h3></div><div class="card-b side-online" id="onlineBox">${onlineHtml()}</div></div>
-    ${adSlot('sideMid', 'side-rect')}
+    ${adSlot('sideMid', 'side-tall')}
     <div class="card side-blk"><div class="card-h"><h3><a href="#/whats-new?tab=profil">Profil mesajları</a></h3></div><div class="card-b">${wallHtml(sideCache.wall)}</div></div>
     <div class="card side-blk"><div class="card-h"><h3>İstatistikler</h3></div><div class="card-b"><dl class="side-dl">
       <div><dt>Konular</dt><dd>${num(s.topics)}</dd></div><div><dt>Mesajlar</dt><dd>${num(s.posts)}</dd></div>
       <div><dt>Üyeler</dt><dd>${num(s.users)}</dd></div>${s.newest ? `<div><dt>Son üye</dt><dd>${userLink({ username: s.newest })}</dd></div>` : ''}</dl></div></div>
-    <div class="card side-blk"><div class="card-h"><h3>Paylaş</h3></div><div class="card-b">${shareHtml()}</div></div>
     ${adSlot('sideTall', 'side-tall')}
-    ${adSlot('side', 'side-rect')}`;
+    <div class="card side-blk"><div class="card-h"><h3>Paylaş</h3></div><div class="card-b">${shareHtml()}</div></div>
+    ${adSlot('side', 'side-small')}`;
   bindShare(side);
 }
 
