@@ -113,7 +113,7 @@ function scheduleTimed() {
 /** Her sayfa geçişinde çağrılır; sıklık sınırlarına uyarak geçiş reklamını açar */
 export function onPageView() {
   const cfg = ADS.interstitial;
-  if (!cfg?.enabled || isAdmin()) return;
+  if (!cfg?.enabled || isAdmin() || document.querySelector('.ipop, .modal-bg, .lbox')) return;
   const s = state();
   s.views += 1;
   const gapOk = Date.now() - s.last > cfg.minGapMin * 60_000;

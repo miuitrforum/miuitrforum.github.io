@@ -33,9 +33,11 @@ const ROUTES = [
 const view = $('#view');
 let cleanup = null;
 let renderId = 0;
+let lastPath = null;
 
 function parse(hash) {
-  const raw = hash.replace(/^#/, '') || '/';
+  let raw = hash.replace(/^#/, '') || '/';
+  if (!raw.startsWith('/')) raw = '/'; // ör. şifre sıfırlama dönüşündeki #access_token=… adresi
   const [path, qs = ''] = raw.split('?');
   return { path, query: Object.fromEntries(new URLSearchParams(qs)) };
 }
@@ -57,24 +59,32 @@ async function render() {
   if (!match) { view.innerHTML = '<div class="card"><div class="empty"><h2>Sayfa bulunamadı</h2><a class="btn" href="#/">Ana sayfa</a></div></div>'; return; }
   const [re, fn, nav, keys = [], full = false] = match;
   const m = path.match(re);
-  const params = Object.fromEntries(keys.map((k, i) => [k, m[i + 1] === undefined ? undefined : decodeURIComponent(m[i + 1])]));
+  const dec = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
+  const params = Object.fromEntries(keys.map((k, i) => [k, m[i + 1] === undefined ? undefined : dec(m[i + 1])]));
+  if (query.p !== undefined) query.p = String(Math.max(1, Math.floor(+query.p) || 1));
   $$('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.nav === nav));
   $('.layout').classList.toggle('full', full);
   view.style.animation = 'none'; void view.offsetWidth; view.style.animation = '';
   if (!query.post) window.scrollTo(0, 0);
+  // Her çizim kendi kabına yazar: yavaş gelen eski sayfa, yenisinin üstüne yazamaz
+  const host = document.createElement('div');
+  host.style.display = 'contents';
+  view.replaceChildren(host);
   try {
-    const c = await fn(view, { params, query, go });
+    const c = await fn(host, { params, query, go });
     if (id === renderId) cleanup = c; else if (typeof c === 'function') c();
   } catch (err) {
     if (id !== renderId) return;
-    view.innerHTML = `<div class="card"><div class="empty"><h2>Bir sorun oluştu</h2><p>${esc(errMsg(err))}</p><button class="btn" onclick="location.reload()">Yeniden dene</button></div></div>`;
+    host.innerHTML = `<div class="card"><div class="empty"><h2>Bir sorun oluştu</h2><p>${esc(errMsg(err))}</p><button class="btn" onclick="location.reload()">Yeniden dene</button></div></div>`;
   }
+  if (id !== renderId) return;
   if (!full) await sidebar();
+  if (id !== renderId) return;
   const top = $('#adTop'); if (top) top.innerHTML = adSlot('top');
   const bot = $('#adBottom'); if (bot) bot.innerHTML = adSlot('bottom');
   for (const id of ['railLeft', 'railRight']) { const r = $(`#${id}`); if (r && !r.dataset.done) { r.innerHTML = adSlot(id, 'rail-ad'); r.dataset.done = r.innerHTML ? '1' : ''; } }
   fillAds();
-  onPageView();
+  if (path !== lastPath) { lastPath = path; onPageView(); } // yeniden çizim sayfa görüntülemesi sayılmaz
   api.setPage({ path: location.hash || '#/', title: (document.title.startsWith(SITE.name) ? 'Forumlar' : document.title.replace(` — ${SITE.name}`, '')).slice(0, 80) });
 }
 
@@ -202,6 +212,10 @@ async function checkUpdate() {
     const live = html.match(/<meta name="build" content="(\w+)">/)?.[1];
     if (!live || !BUILD || live === BUILD) return;
     if (sessionStorage.getItem('reloadedFor') === live) return; // aynı sürüm için tek sefer
+    // Yazı yazılırken veya pencere açıkken yenileme yapma; sonraki kontrolde tekrar dene
+    const busy = [...document.querySelectorAll('textarea, input[type=text], input:not([type])')].some((e) => e.value.trim())
+      || document.querySelector('.modal-bg, .ipop, .lbox');
+    if (busy) return;
     sessionStorage.setItem('reloadedFor', live);
     location.reload();
   } catch { /* çevrimdışıyken sessizce geç */ }

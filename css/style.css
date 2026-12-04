@@ -211,7 +211,7 @@ textarea { min-height: 150px; resize: vertical; line-height: 1.6; }
 .pg.on { background: var(--acc); border-color: var(--acc); color: #fff; }
 .pg.dots { border: 0; background: none; }
 .auth-box { max-width: 420px; margin: 30px auto; }
-.toolbar { display: flex; gap: 4px; padding: 6px; border: 1px solid var(--line); border-bottom: 0; border-radius: var(--r-sm) var(--r-sm) 0 0; background: var(--card2); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; border: 1px solid var(--line); border-bottom: 0; border-radius: var(--r-sm) var(--r-sm) 0 0; background: var(--card2); }
 .toolbar + textarea { border-radius: 0 0 var(--r-sm) var(--r-sm) !important; }
 .toolbar button { background: none; border: 0; padding: 4px 9px; border-radius: 6px; cursor: pointer; font-weight: 700; color: var(--tx2); }
 .toolbar button:hover { background: var(--card); color: var(--acc); }

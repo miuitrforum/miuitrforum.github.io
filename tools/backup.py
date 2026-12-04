@@ -16,7 +16,12 @@ URL = re.search(r"SUPABASE_URL = '([^']+)'", CONFIG).group(1)
 KEY = re.search(r"SUPABASE_ANON_KEY = '([^']+)'", CONFIG).group(1)
 HEADERS = {'apikey': KEY, 'Authorization': f'Bearer {KEY}'}
 
-TABLES = ['categories', 'forums', 'topics', 'posts', 'profiles', 'likes', 'follows', 'badges', 'user_badges']
+# Tablo -> sabit sayfalama için sıralama. Doğum tarihleri, bildirimler ve sohbet gizli olduğundan
+# herkese açık anahtarla okunamaz; bu yedekte bulunmaz.
+TABLES = {
+    'categories': 'id', 'forums': 'id', 'topics': 'id', 'posts': 'id', 'profiles': 'id', 'badges': 'id',
+    'likes': 'post_id,user_id', 'follows': 'follower_id,following_id', 'user_badges': 'user_id,badge_id',
+}
 BUCKETS = ['post-images', 'avatars']
 PAGE = 1000
 
@@ -28,11 +33,11 @@ def request(url, data=None):
         return r.read()
 
 
-def dump_table(name):
-    """Tablonun tüm satırlarını 1000'erli sayfalarla çeker"""
+def dump_table(name, order):
+    """Tablonun tüm satırlarını sabit sırayla 1000'erli sayfalarla çeker"""
     rows, start = [], 0
     while True:
-        chunk = json.loads(request(f'{URL}/rest/v1/{name}?select=*&offset={start}&limit={PAGE}'))
+        chunk = json.loads(request(f'{URL}/rest/v1/{name}?select=*&order={order}&offset={start}&limit={PAGE}'))
         rows += chunk
         if len(chunk) < PAGE:
             return rows
@@ -41,7 +46,13 @@ def dump_table(name):
 
 def list_bucket(bucket, prefix=''):
     """Kovadaki tüm dosya yollarını (alt klasörler dahil) döndürür"""
-    items = json.loads(request(f'{URL}/storage/v1/object/list/{bucket}', {'prefix': prefix, 'limit': PAGE}))
+    items, offset = [], 0
+    while True:
+        chunk = json.loads(request(f'{URL}/storage/v1/object/list/{bucket}', {'prefix': prefix, 'limit': PAGE, 'offset': offset}))
+        items += chunk
+        if len(chunk) < PAGE:
+            break
+        offset += PAGE
     paths = []
     for it in items:
         path = f'{prefix}{it["name"]}'
@@ -53,8 +64,8 @@ def main():
     out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'yedek')
     (out / 'veri').mkdir(parents=True, exist_ok=True)
     summary = {}
-    for t in TABLES:
-        rows = dump_table(t)
+    for t, order in TABLES.items():
+        rows = dump_table(t, order)
         (out / 'veri' / f'{t}.json').write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding='utf8')
         summary[t] = len(rows)
     for b in BUCKETS:

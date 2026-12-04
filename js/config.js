@@ -32,7 +32,7 @@ export const ADS = {
   },
   inPostEvery: 4,           // konularda her N mesajdan sonra bir reklam
   interstitial: {           // sitenin kendi tam ekran reklamı (popup)
-    enabled: true,
+    enabled: false,         // şimdilik kapalı; Google reklamları onaylanınca true yap
     everyPages: 4,          // her 4 sayfa geçişinde bir
     minGapMin: 5,           // iki popup arasında en az 5 dakika
     closeAfterSec: 5,       // "Geç" butonu kaç saniye sonra açılsın

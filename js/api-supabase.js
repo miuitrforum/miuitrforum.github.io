@@ -11,22 +11,32 @@ const TOPIC_SEL = `*, ${AUTHOR}, ${LAST}, forum:forums(slug,name,icon)`;
 const BADGES = 'user_badges(granted_at, badge:badges(*))';
 const POST_AUTHOR = `author:profiles!posts_author_id_fkey(*, profile_age, ${BADGES})`;
 
+const RANGE_PAST_END = 'PGRST103'; // istenen sayfa son sayfadan sonra: boş sayfa döndür
 const ok = ({ data, error, count }) => {
+  if (error?.code === RANGE_PAST_END) return Object.assign([], { data: [], count: 0 });
   if (error) throw error;
   return count === undefined || count === null ? data : { data, count };
 };
 const range = (page) => [(page - 1) * PS, page * PS - 1];
 const likeSafe = (s) => String(s).replace(/[%_,()]/g, ' ').trim();
+/** Kullanıcı adını birebir aramak için: _ ve % joker karakter olmasın */
+const ilikeExact = (s) => String(s).replace(/[\\%_]/g, '\\$&');
 
 let me = null;
 const authCbs = [];
+/** Oturumdaki kullanıcının profilini yükler; ağ hatasında eldeki profili korur (kullanıcı çıkış yapmış görünmesin) */
 async function loadMe(user) {
   if (!user) { me = null; return null; }
-  const [{ data }, { data: priv }] = await Promise.all([
+  const [prof, priv] = await Promise.all([
     sb.from('profiles').select('*, profile_age').eq('id', user.id).maybeSingle(),
     sb.from('profile_private').select('birth_date').eq('id', user.id).maybeSingle(),
   ]);
-  me = data ? { ...data, birth_date: priv?.birth_date || null } : null;
+  if (prof.error) {
+    if (me?.id === user.id) return me;
+    throw prof.error;
+  }
+  const birth = priv.error ? (me?.birth_date ?? null) : (priv.data?.birth_date || null);
+  me = prof.data ? { ...prof.data, birth_date: birth } : null;
   return me;
 }
 
@@ -74,12 +84,19 @@ export const api = {
     // Callback içinde Supabase çağrısı await edilirse auth kilidi kilitlenir (supabase-js bilinen sorun);
     // bu yüzden işi bir sonraki tura erteliyoruz.
     sb.auth.onAuthStateChange((ev, session) => {
-      if (ev === 'INITIAL_SESSION') return;
-      setTimeout(async () => cb(await loadMe(session?.user)), 0);
+      // Sekmeye dönünce/token yenilenince sayfa yeniden çizilmesin (yarım yazılan mesaj kaybolmasın)
+      if (ev === 'INITIAL_SESSION' || ev === 'TOKEN_REFRESHED') return;
+      if (ev === 'SIGNED_IN' && me && session?.user?.id === me.id) return;
+      setTimeout(async () => {
+        try {
+          cb(await loadMe(session?.user));
+          if (ev === 'PASSWORD_RECOVERY') location.hash = '#/account/guvenlik';
+        } catch (e) { console.warn('Oturum yenilenemedi:', e); }
+      }, 0);
     });
   },
   async signUp({ email, password, username }) {
-    const { data: taken } = await sb.from('profiles').select('id').ilike('username', username).maybeSingle();
+    const { data: taken } = await sb.from('profiles').select('id').ilike('username', ilikeExact(username)).maybeSingle();
     if (taken) throw new Error('Bu kullanıcı adı alınmış.');
     const { data, error } = await sb.auth.signUp({
       email, password,
@@ -187,7 +204,7 @@ export const api = {
   },
 
   async profile(username) {
-    const p = await sb.from('profiles').select(`*, profile_age, ${BADGES}`).ilike('username', likeSafe(username)).maybeSingle().then(ok);
+    const p = await sb.from('profiles').select(`*, profile_age, ${BADGES}`).ilike('username', ilikeExact(username)).maybeSingle().then(ok);
     return p && me && p.id === me.id ? { ...p, birth_date: me.birth_date } : p;
   },
   async badges() { return sb.from('badges').select('*').order('sort').then(ok); },

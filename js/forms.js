@@ -3,7 +3,7 @@ import { canShareRom, romNotice } from './featured.js';
 import { api } from './api.js';
 import { SITE } from './config.js';
 import { esc, format, ago, num, avatar, userLink, ROLE_LABEL, toast, errMsg, safeUrl, modal, compressImage, $, $$ } from './util.js';
-import { editorHtml, bindEditor, topicRow, prefixTag, RULES_HTML, PRIVACY_HTML } from './views.js';
+import { editorHtml, bindEditor, isUploading, topicRow, prefixTag, RULES_HTML, PRIVACY_HTML } from './views.js';
 
 const needLogin = (el) => {
   el.innerHTML = `<div class="card auth-box"><div class="card-b empty">Bu sayfa için giriş yapmalısın.<br><br>
@@ -41,7 +41,7 @@ export async function compose(el, { query, go }) {
       <p class="hint">Dosyaları GitHub Releases, SourceForge, Google Drive veya MEGA'ya yükleyip linkini ekle. Yalnızca ücretsiz ve paylaşımı serbest dosyalar.</p>
     </fieldset>
     <div class="field"><label>Mesaj</label>${editorHtml('cfBody', '', 'Detayları yaz: özellikler, kurulum adımları, değişiklik listesi…')}</div>
-    <div id="cfPrev" class="preview p-body" hidden></div>
+    <div id="cfBodyPrev" class="preview p-body" hidden></div>
     <div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="cfPrevBtn">Önizle</button><button class="btn pri" type="submit">Konuyu yayınla</button></div>
   </div></form>`;
   bindEditor(el);
@@ -61,7 +61,7 @@ export async function compose(el, { query, go }) {
   $('#cfForum', el).addEventListener('change', (e) => { isRom.checked = e.target.selectedOptions[0].dataset.rom === 'true'; syncRom(); });
   isRom.checked = sel.is_rom; syncRom();
   isRom.addEventListener('change', syncRom);
-  $('#cfPrevBtn', el).addEventListener('click', () => { const p = $('#cfPrev', el); p.hidden = false; p.innerHTML = format($('#cfBody', el).value) || '<span class="muted">Boş</span>'; });
+  $('#cfPrevBtn', el).addEventListener('click', () => { const p = $('#cfBodyPrev', el); p.hidden = false; p.innerHTML = format($('#cfBody', el).value) || '<span class="muted">Boş</span>'; });
 
   $('#cf', el).addEventListener('submit', (e) => {
     e.preventDefault();
@@ -69,6 +69,7 @@ export async function compose(el, { query, go }) {
     const title = v('#cfTitle'); const body = v('#cfBody');
     if (title.length < 5) return toast('Başlık en az 5 karakter olmalı.', 'err');
     if (!body) return toast('Mesaj boş olamaz.', 'err');
+    if (isUploading(body)) return toast('Görsel yükleniyor, biraz bekle.', 'err');
     const tags = [...new Set(v('#cfTags').toLocaleLowerCase('tr').split(',').map((s) => s.trim().replace(/\s+/g, '-').replace(/[^\p{L}\p{N}._-]/gu, '')).filter(Boolean))].slice(0, 6);
     let rom = null;
     if (isRom.checked && admin) {

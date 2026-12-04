@@ -135,13 +135,17 @@ function postHtml(p, t, idx, me) {
     </div></article>`;
 }
 
+let lastViewed = null;
 export async function topic(el, { params, query, go }) {
   el.innerHTML = skeleton(3);
   const id = +params.id;
   const page = +query.p || 1;
   const [t, posts] = await Promise.all([api.topic(id), api.posts(id, page)]);
   if (!t) return notFound(el, 'Konu');
-  if (page === 1) api.addView(id);
+  // Son sayfadan sonrası istendiyse (ör. son mesaj silindi) son sayfaya git
+  const lastPage = Math.max(1, Math.ceil(((t.reply_count || 0) + 1) / PS));
+  if (page > lastPage && !posts.items.length) return go(`#/t/${id}?p=${lastPage}`);
+  if (page === 1 && lastViewed !== id) { lastViewed = id; api.addView(id); } // yeniden çizimler görüntülenme sayılmaz
   document.title = `${t.title} — ${SITE.name}`;
   const me = api.me();
   const firstIdx = (page - 1) * PS;
@@ -183,6 +187,9 @@ export function editorHtml(id, value, ph) {
       <input type="file" accept="image/*" multiple hidden data-imgfile>
     </div><textarea id="${id}" class="input" placeholder="${esc(ph)}" maxlength="20000">${esc(value)}</textarea>`;
 }
+
+/** Metinde henüz yüklenmesi bitmemiş görsel yer tutucusu var mı */
+export const isUploading = (text) => text.includes('![yükleniyor: ');
 
 /** İmlecin olduğu yere metin ekler */
 function insertAt(ta, text) {
@@ -236,6 +243,7 @@ function bindTopic(el, t, posts, go) {
     e.preventDefault();
     const body = $('#replyBody', el).value.trim();
     if (!body) return toast('Boş mesaj gönderilemez.', 'err');
+    if (isUploading(body)) return toast('Görsel yükleniyor, biraz bekle.', 'err');
     const btn = e.submitter; btn.disabled = true;
     try {
       const lastPage = await api.reply(t.id, body);
@@ -259,14 +267,17 @@ function bindTopic(el, t, posts, go) {
         ta.focus(); ta.scrollIntoView({ block: 'center' });
       } else if (b.dataset.act === 'edit') {
         const body = $('.p-body', art);
+        if (body.querySelector('textarea')) return; // zaten düzenleniyor
         body.innerHTML = `${editorHtml(`ed${p.id}`, p.body, '')}<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn sm" data-x="cancel">Vazgeç</button><button class="btn sm pri" data-x="save">Kaydet</button></div>`;
         bindEditor(body);
-        body.addEventListener('click', async (ev) => {
-          const x = ev.target.closest('[data-x]')?.dataset.x; if (!x) return;
+        body.onclick = async (ev) => {
+          const btnX = ev.target.closest('[data-x]'); const x = btnX?.dataset.x; if (!x) return;
           if (x === 'cancel') return reload();
           const v = $(`#ed${p.id}`, body).value.trim(); if (!v) return;
-          try { await api.editPost(p.id, v); toast('Düzenlendi'); reload(); } catch (err) { toast(errMsg(err), 'err'); }
-        });
+          if (isUploading(v)) return toast('Görsel yükleniyor, biraz bekle.', 'err');
+          btnX.disabled = true;
+          try { await api.editPost(p.id, v); toast('Düzenlendi'); reload(); } catch (err) { toast(errMsg(err), 'err'); btnX.disabled = false; }
+        };
       } else if (b.dataset.act === 'del') {
         if (!confirm('Bu mesaj kalıcı olarak silinsin mi?')) return;
         await api.deletePost(p.id); toast('Mesaj silindi'); reload();
@@ -344,7 +355,11 @@ export const PRIVACY_HTML = `
   <p>Kayıt için yalnızca <b>e-posta adresin</b> ve seçtiğin <b>kullanıcı adı</b> saklanır. E-posta adresin diğer üyelere hiçbir zaman gösterilmez.</p>
   <p>Mesajların, profil bilgilerin, profil resmin ve sohbet mesajların herkese açıktır.</p>
   <p>Şifren şifrelenmiş olarak saklanır; biz dahil kimse göremez.</p>
-  <p>Site reklam veya takip aracı kullanmaz. Tarayıcı depolaması yalnızca oturumunu ve tema tercihini hatırlamak için kullanılır.</p>
+  <p><b>Reklamlar:</b> Site, Google AdSense reklamları gösterir. Google ve iş ortakları, ilgili reklamlar sunmak için çerez ve benzeri teknolojiler kullanabilir. Kişiselleştirilmiş reklamları <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Reklam Ayarları</a> üzerinden kapatabilirsin. Ayrıntılar: <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Google reklam politikası</a>.</p>
+  <p><b>Tarayıcı depolaması:</b> Oturumun, tema tercihin ve reklam gösterim sıklığı gibi site ayarları tarayıcında saklanır.</p>
+  <p><b>Çevrimiçi durumu:</b> Giriş yaptığında kullanıcı adın ve o an baktığın sayfa "Şu an çevrimiçi" listesinde görünür.</p>
+  <p><b>Doğum tarihi:</b> Diğer üyelere gösterilmez; yalnızca izin verirsen yaşın görünür.</p>
+  <p><b>Görseller:</b> Konulara yüklediğin fotoğraflar küçültülür, site filigranı eklenir ve herkese açık olarak saklanır.</p>
   <p>Hesabının ve verilerinin silinmesini istersen yöneticilere ulaşman yeterli.</p>`;
 
 export function rules(el) {

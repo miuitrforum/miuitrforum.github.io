@@ -28,10 +28,11 @@ function tables(s) {
 /** Basit ve güvenli biçimlendirme: önce kaçış, sonra sınırlı işaretler */
 export function format(text) {
   const blocks = [];
-  let s = esc(text).replace(/```([\s\S]*?)```/g, (_, code) => {
-    blocks.push(`<pre><code>${code.replace(/^\n/, '')}</code></pre>`);
-    return `\u0000${blocks.length - 1}\u0000`;
-  });
+  // Üretilen her etiket yer tutucuya saklanır: sonraki kurallar (özellikle düz URL bağlayıcı)
+  // etiketlerin içine dokunamaz, öznitelikten taşma (XSS) olmaz.
+  const stash = (html) => { blocks.push(html); return `\u0000${blocks.length - 1}\u0000`; };
+  let s = esc(String(text ?? '').replace(/\u0000/g, ''))
+    .replace(/```([\s\S]*?)```/g, (_, code) => stash(`<pre><code>${code.replace(/^\n/, '')}</code></pre>`));
   s = s
     .replace(/^&gt; ?(.*)$/gm, '<blockquote>$1</blockquote>')
     .replace(/`([^`\n]+)`/g, '<code>$1</code>')
@@ -39,21 +40,27 @@ export function format(text) {
     .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
     .replace(/~~([^~\n]+)~~/g, '<del>$1</del>')
     // Görsel: ![açıklama](https://…)
-    .replace(/!\[([^\]\n]*)\]\((https:\/\/[^\s)]+)\)/g, '<img class="p-img" src="$2" alt="$1" loading="lazy">')
+    .replace(/!\[([^\]\n]*)\]\((https:\/\/[^\s)]+)\)/g, (_, alt, url) => stash(`<img class="p-img" src="${url}" alt="${alt}" loading="lazy">`))
     // Renkli buton: [Yazı](https://… veya #/…){turuncu}
     .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+|#\/[^\s)]*)\)\{(turuncu|mavi|yesil|mor|kirmizi|telegram|gri)\}/g,
-      (_, label, url, c) => `<a class="p-btn c-${c}" href="${url}"${url.startsWith('#') ? '' : ' target="_blank" rel="noopener nofollow ugc"'}>${label}</a>`)
-    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener nofollow ugc">$1</a>')
+      (_, label, url, c) => stash(`<a class="p-btn c-${c}" href="${url}"${url.startsWith('#') ? '' : ' target="_blank" rel="noopener nofollow ugc"'}>${label}</a>`))
+    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => stash(`<a href="${url}" target="_blank" rel="noopener nofollow ugc">${label}</a>`))
     // Site içi bağlantı: [Yazı](#/t/12)
-    .replace(/\[([^\]\n]+)\]\((#\/[^\s)]*)\)/g, '<a href="$2">$1</a>')
-    .replace(/(^|[\s(]|<br>)(https?:\/\/[^\s<]+)/g, '$1<a href="$2" target="_blank" rel="noopener nofollow ugc">$2</a>')
+    .replace(/\[([^\]\n]+)\]\((#\/[^\s)]*)\)/g, (_, label, url) => stash(`<a href="${url}">${label}</a>`))
+    .replace(/(^|[\s(]|<br>)(https?:\/\/[^\s<\u0000]+)/g, (_, pre, raw) => {
+      const tail = raw.match(/[).,!?;:]+$/)?.[0] || ''; // cümle sonu noktalaması bağlantıya dahil değil
+      const url = raw.slice(0, raw.length - tail.length);
+      return pre + stash(`<a href="${url}" target="_blank" rel="noopener nofollow ugc">${url}</a>`) + tail;
+    })
     .replace(/^---$/gm, '<hr>')
     .replace(/^#{1,3} (.+)$/gm, '<h4>$1</h4>')
     .replace(/^[-•] (.+)$/gm, '<li>$1</li>');
   s = tables(s).replace(/\n/g, '<br>');
   s = s.replace(/(<li>.*?<\/li>)(<br>)?/g, '$1').replace(/(<li>.*?<\/li>)+/g, (m) => `<ul>${m}</ul>`);
   s = s.replace(/(<\/(?:h4|blockquote|table)>|<\/div>|<hr>)<br>/g, '$1');
-  return s.replace(/\u0000(\d+)\u0000/g, (_, i) => blocks[+i]);
+  // İç içe saklananlar (ör. bağlantı içindeki görsel) için birkaç tur geri koy
+  for (let n = 0; n < 4 && s.includes('\u0000'); n++) s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => blocks[+i] ?? '');
+  return s;
 }
 
 const RTF = new Intl.RelativeTimeFormat('tr', { numeric: 'auto' });
