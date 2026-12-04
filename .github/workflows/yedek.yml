@@ -1,0 +1,31 @@
+# Forum yedeği: her ayın 1'inde (ve istenince elle) çalışır.
+# Yedek, çalıştırmanın "Artifacts" bölümünde zip olarak 90 gün saklanır.
+name: Forum yedeği
+
+on:
+  schedule:
+    - cron: '0 3 1 * *'   # her ayın 1'i, 03:00 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  yedek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Yedek al
+        run: python tools/backup.py yedek
+      - name: Tarih
+        id: t
+        run: echo "d=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: miuitr-yedek-${{ steps.t.outputs.d }}
+          path: yedek
+          retention-days: 90
