@@ -37,7 +37,7 @@ export function barsHtml(u, badges = badgesOf(u)) {
 }
 
 function extraHtml(u) {
-  const age = u.show_birth_year === false ? null : ageOf(u.birth_date);
+  const age = u.show_birth_year === false ? null : (u.profile_age ?? ageOf(u.birth_date));
   const site = safeUrl(u.website && !/^https?:/i.test(u.website) ? `https://${u.website}` : u.website || '');
   const row = (k, v) => `<div class="xr"><span>${k}:</span><b>${v}</b></div>`;
   return `${row('Katılım', longDate(u.created_at))}

@@ -9,7 +9,7 @@ const AUTHOR = 'author:profiles!topics_author_id_fkey(id,username,avatar_url,rol
 const LAST = 'last:profiles!topics_last_poster_id_fkey(username,role,verified)';
 const TOPIC_SEL = `*, ${AUTHOR}, ${LAST}, forum:forums(slug,name,icon)`;
 const BADGES = 'user_badges(granted_at, badge:badges(*))';
-const POST_AUTHOR = `author:profiles!posts_author_id_fkey(*, ${BADGES})`;
+const POST_AUTHOR = `author:profiles!posts_author_id_fkey(*, profile_age, ${BADGES})`;
 
 const ok = ({ data, error, count }) => {
   if (error) throw error;
@@ -22,9 +22,20 @@ let me = null;
 const authCbs = [];
 async function loadMe(user) {
   if (!user) { me = null; return null; }
-  const { data } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
-  me = data;
+  const [{ data }, { data: priv }] = await Promise.all([
+    sb.from('profiles').select('*, profile_age').eq('id', user.id).maybeSingle(),
+    sb.from('profile_private').select('birth_date').eq('id', user.id).maybeSingle(),
+  ]);
+  me = data ? { ...data, birth_date: priv?.birth_date || null } : null;
   return me;
+}
+
+/** Doğum tarihi ayrı (gizli) tabloda tutulur; profil güncellemesinden ayırıp oraya yazar */
+async function splitBirth(userId, patch) {
+  if (!('birth_date' in patch)) return patch;
+  const { birth_date: birth, ...rest } = patch;
+  if (birth) await sb.from('profile_private').upsert({ id: userId, birth_date: birth }).then(ok);
+  return rest;
 }
 
 /** Üst forumların altına alt forumları yerleştirir; sayıları ve son konuyu üst foruma toplar */
@@ -176,7 +187,8 @@ export const api = {
   },
 
   async profile(username) {
-    return sb.from('profiles').select(`*, ${BADGES}`).ilike('username', likeSafe(username)).maybeSingle().then(ok);
+    const p = await sb.from('profiles').select(`*, profile_age, ${BADGES}`).ilike('username', likeSafe(username)).maybeSingle().then(ok);
+    return p && me && p.id === me.id ? { ...p, birth_date: me.birth_date } : p;
   },
   async badges() { return sb.from('badges').select('*').order('sort').then(ok); },
   async setBadge(userId, badgeId, on) {
@@ -186,7 +198,8 @@ export const api = {
     ok(r);
   },
   async adminUpdateProfile(userId, patch) {
-    return sb.from('profiles').update(patch).eq('id', userId).select('*').single().then(ok);
+    const rest = await splitBirth(userId, patch);
+    return sb.from('profiles').update(rest).eq('id', userId).select('*, profile_age').single().then(ok);
   },
   async isFollowing(userId) {
     if (!me) return false;
@@ -200,7 +213,9 @@ export const api = {
     ok(r);
   },
   async updateProfile(patch) {
-    me = await sb.from('profiles').update(patch).eq('id', me.id).select('*').single().then(ok);
+    const rest = await splitBirth(me.id, patch);
+    const row = await sb.from('profiles').update(rest).eq('id', me.id).select('*, profile_age').single().then(ok);
+    me = (await loadMe({ id: row.id })) || row;
     await sb.rpc('award_auto_badges', { uid: me.id }); // takım / sosyal kimlik görevleri
     authCbs.forEach((cb) => cb(me));
     return me;
@@ -235,7 +250,7 @@ export const api = {
   /** Çevrimiçi listesinde "şu an nerede" bilgisi */
   setPage(info) { pageInfo = info; trackPage(); },
   async members(page = 1, sort = 'posts') {
-    const { data, count } = ok(await sb.from('profiles').select('*', { count: 'exact' })
+    const { data, count } = ok(await sb.from('profiles').select('*, profile_age', { count: 'exact' })
       .order(sort === 'new' ? 'created_at' : 'post_count', { ascending: false }).range(...range(page)));
     return { items: data, total: count || 0 };
   },
