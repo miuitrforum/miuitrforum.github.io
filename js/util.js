@@ -145,6 +145,15 @@ export function errMsg(e) {
   if (/username|profiles_username_key/i.test(m)) return 'Bu kullanıcı adı alınmış ya da geçersiz.';
   if (/Email not confirmed/i.test(m)) return 'E-postanı onaylamalısın (gelen kutunu kontrol et).';
   if (/kilitli/i.test(m)) return 'Bu konu kilitli.';
+  if (/sending recovery/i.test(m)) return 'Şifre sıfırlama e-postası şu an gönderilemedi. Lütfen birkaç dakika sonra tekrar dene; sorun sürerse yöneticiye bildir.';
+  if (/sending (email change|change email)/i.test(m)) return 'E-posta değişikliği onay e-postası şu an gönderilemedi. Lütfen daha sonra tekrar dene.';
+  if (/sending (magic link|invite)/i.test(m)) return 'Giriş / davet e-postası şu an gönderilemedi. Lütfen daha sonra tekrar dene.';
+  if (/should be different from the old password|same password/i.test(m)) return 'Yeni şifren eski şifrenden farklı olmalı.';
+  if (/weak password|password is too weak|pwned/i.test(m)) return 'Bu şifre çok zayıf. Harf, rakam ve sembol içeren daha güçlü bir şifre seç.';
+  if (/signups? not allowed|signup is disabled/i.test(m)) return 'Şu an yeni kayıt alınmıyor.';
+  if (/otp.*expired|token.*expired|link.*(invalid|expired)/i.test(m)) return 'Bağlantının süresi dolmuş ya da daha önce kullanılmış. Yeni bir bağlantı iste.';
+  if (/user not found/i.test(m)) return 'Bu e-posta ile kayıtlı bir üye bulunamadı.';
+  if (/session.*missing|auth session missing/i.test(m)) return 'Oturumun bulunamadı. Lütfen tekrar giriş yap.';
   if (/sending.*(confirmation|email)|smtp|unexpected_failure/i.test(m)) return 'Onay e-postası şu an gönderilemedi. Lütfen birkaç dakika sonra tekrar dene; sorun sürerse yöneticiye bildir.';
   if (/rate limit|too many/i.test(m)) return 'Çok hızlı işlem yaptın, biraz bekle.';
   if (/row-level security|permission denied|not authorized|JWT/i.test(m)) return 'Bu işlem için yetkin yok. Oturumun kapanmış olabilir; sayfayı yenileyip tekrar giriş yap.';
