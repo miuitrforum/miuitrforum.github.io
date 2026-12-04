@@ -28,17 +28,29 @@ function tables(s) {
 const FONT_OK = new Set(['Arial', 'Georgia', 'Tahoma', 'Verdana', 'Courier New', 'Times New Roman', 'Comic Sans MS']);
 const RICH_PASSES = 4; // iç içe etiketler için tur sayısı
 /** Editörün [u] [color] [size] [font] [hizalama] [spoiler] etiketleri (yalnızca beyaz liste değerleri) */
+const COLOR_NAMES = new Set(['red', 'blue', 'green', 'orange', 'yellow', 'purple', 'gray', 'grey', 'white', 'black', 'gold', 'silver', 'pink', 'cyan']);
 function richTags(s) {
+  // XenForo/vBulletin BBCode: [URL=…]…[/URL], [URL]…[/URL], [IMG]…[/IMG] → forum işaretlerine (sonraki kurallar güvenle bağlar)
+  s = s
+    .replace(/\[url=(https:\/\/[^\]\s]+)\]([\s\S]*?)\[\/url\]/gi, (_, u, t) => `[${t.replace(/[[\]]/g, '')}](${u})`)
+    .replace(/\[url\](https:\/\/[^\s[]+)\[\/url\]/gi, '$1')
+    .replace(/\[img\](https:\/\/[^\s[]+)\[\/img\]/gi, '![]($1)');
   for (let n = 0; n < RICH_PASSES; n++) {
     s = s
-      .replace(/\[u\]([\s\S]*?)\[\/u\]/g, '<u>$1</u>')
-      .replace(/\[color=(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})\]([\s\S]*?)\[\/color\]/g, '<span style="color:$1">$2</span>')
-      .replace(/\[size=([1-7])\]([\s\S]*?)\[\/size\]/g, '<span class="fs-$1">$2</span>')
-      .replace(/\[font=([^\]\n]{1,30})\]([\s\S]*?)\[\/font\]/g, (m, f, t) => (FONT_OK.has(f) ? `<span style="font-family:'${f}'">${t}</span>` : t))
-      .replace(/\[(left|center|right|justify)\]\n?([\s\S]*?)\n?\[\/\1\]/g, '<div style="text-align:$1">$2</div>')
-      .replace(/\[spoiler\]\n?([\s\S]*?)\n?\[\/spoiler\]/g, '<details class="spoiler"><summary>Spoiler — görmek için tıkla</summary><div>$1</div></details>');
+      .replace(/\[b\]([\s\S]*?)\[\/b\]/gi, '<strong>$1</strong>')
+      .replace(/\[i\]([\s\S]*?)\[\/i\]/gi, '<em>$1</em>')
+      .replace(/\[u\]([\s\S]*?)\[\/u\]/gi, '<u>$1</u>')
+      .replace(/\[s\]([\s\S]*?)\[\/s\]/gi, '<del>$1</del>')
+      .replace(/\[color=(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|[a-zA-Z]{3,10})\]([\s\S]*?)\[\/color\]/gi,
+        (m, c, t) => (c.startsWith('#') || COLOR_NAMES.has(c.toLowerCase()) ? `<span style="color:${c}">${t}</span>` : t))
+      .replace(/\[size=([1-7])\]([\s\S]*?)\[\/size\]/gi, '<span class="fs-$1">$2</span>')
+      .replace(/\[font=([^\]\n]{1,30})\]([\s\S]*?)\[\/font\]/gi, (m, f, t) => (FONT_OK.has(f) ? `<span style="font-family:'${f}'">${t}</span>` : t))
+      .replace(/\[(left|center|right|justify)\]\n?([\s\S]*?)\n?\[\/\1\]/gi, (m, a, t) => `<div style="text-align:${a.toLowerCase()}">${t}</div>`)
+      .replace(/\[quote\]\n?([\s\S]*?)\n?\[\/quote\]/gi, '<blockquote>$1</blockquote>')
+      .replace(/\[spoiler\]\n?([\s\S]*?)\n?\[\/spoiler\]/gi, '<details class="spoiler"><summary>Spoiler — görmek için tıkla</summary><div>$1</div></details>');
   }
-  return s;
+  // Kapatılmamış hizalama etiketi ([CENTER] … metin sonu) metnin sonuna kadar uygulanır
+  return s.replace(/\[(left|center|right|justify)\]\n?([\s\S]*)$/i, (m, a, t) => `<div style="text-align:${a.toLowerCase()}">${t}</div>`);
 }
 
 /** Basit ve güvenli biçimlendirme: önce kaçış, sonra sınırlı işaretler */
@@ -130,7 +142,21 @@ export function errMsg(e) {
   if (/username|profiles_username_key/i.test(m)) return 'Bu kullanıcı adı alınmış ya da geçersiz.';
   if (/Email not confirmed/i.test(m)) return 'E-postanı onaylamalısın (gelen kutunu kontrol et).';
   if (/kilitli/i.test(m)) return 'Bu konu kilitli.';
-  if (/rate limit/i.test(m)) return 'Çok hızlı işlem yaptın, biraz bekle.';
+  if (/rate limit|too many/i.test(m)) return 'Çok hızlı işlem yaptın, biraz bekle.';
+  if (/row-level security|permission denied|not authorized|JWT/i.test(m)) return 'Bu işlem için yetkin yok. Oturumun kapanmış olabilir; sayfayı yenileyip tekrar giriş yap.';
+  if (/check constraint|violates check/i.test(m)) return 'Girdiğin bilgi kurallara uymuyor (çok uzun ya da geçersiz olabilir). Lütfen kontrol et.';
+  if (/duplicate key|unique constraint/i.test(m)) return 'Bu kayıt zaten var.';
+  if (/foreign key/i.test(m)) return 'İlgili kayıt bulunamadı; silinmiş olabilir.';
+  if (/value too long/i.test(m)) return 'Yazdığın metin izin verilenden uzun.';
+  if (/Password should be|password.*characters/i.test(m)) return 'Şifre en az 8 karakter olmalı.';
+  if (/invalid.*email|email.*invalid/i.test(m)) return 'Geçerli bir e-posta adresi yaz.';
+  if (/Failed to fetch|NetworkError|network/i.test(m)) return 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.';
+  if (/timeout/i.test(m)) return 'İşlem zaman aşımına uğradı, tekrar dene.';
+  if (/payload too large|file size|exceeded/i.test(m)) return 'Dosya çok büyük.';
+  // Türkçe karşılığı olmayan İngilizce hata metni kullanıcıya gösterilmez
+  if (!/[çğıöşüÇĞİÖŞÜ]/.test(m) && /\b(the|is|not|for|with|error|failed|invalid|cannot|unable|unexpected|undefined|null)\b/i.test(m)) {
+    return 'Bir hata oluştu, lütfen tekrar dene.';
+  }
   return m;
 }
 
