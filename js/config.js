@@ -27,7 +27,7 @@ export const ADS = {
   autoAds: true,            // AdSense otomatik reklamları (tam ekran "vignette" geçiş reklamları dahil)
   slots: {                  // AdSense panelinde oluşturulan reklam biriminin data-ad-slot numarası
     top: '', inPost: '', side: '', bottom: '', interstitial: '',
-    railLeft: '', railRight: '', // sağ ve sol sabit dikey reklamlar (160x600)
+    railLeft: '', railRight: '', // sağ ve sol sabit dikey reklamlar (300x600 yarım sayfa; dar ekranda 160x600)
   },
   inPostEvery: 4,           // konularda her N mesajdan sonra bir reklam
   interstitial: {           // sitenin kendi tam ekran reklamı (popup)
