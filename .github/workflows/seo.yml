@@ -1,0 +1,26 @@
+name: SEO sayfaları
+# Her konu için Google'ın tarayabileceği statik sayfa + sitemap.xml üretir
+on:
+  schedule:
+    - cron: '17 */6 * * *'   # 6 saatte bir
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/prerender.py', '.github/workflows/seo.yml']
+permissions:
+  contents: write
+concurrency: { group: seo, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python tools/prerender.py
+      - name: Değişiklik varsa kaydet
+        run: |
+          git config user.name "seo-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add konu forum konular sitemap.xml
+          git diff --cached --quiet || (git commit -m "chore: SEO sayfaları güncellendi" && git push)
