@@ -32,7 +32,6 @@ const COLOR_NAMES = new Set(['red', 'blue', 'green', 'orange', 'yellow', 'purple
 function richTags(s) {
   // XenForo/vBulletin BBCode: [URL=…]…[/URL], [URL]…[/URL], [IMG]…[/IMG] → forum işaretlerine (sonraki kurallar güvenle bağlar)
   s = s
-    .replace(/\[url=(https:\/\/[^\]\s]+)\]([\s\S]*?)\[\/url\]/gi, (_, u, t) => `[${t.replace(/[[\]]/g, '')}](${u})`)
     .replace(/\[url\](https:\/\/[^\s[]+)\[\/url\]/gi, '$1')
     .replace(/\[img\](https:\/\/[^\s[]+)\[\/img\]/gi, '![]($1)');
   for (let n = 0; n < RICH_PASSES; n++) {
@@ -49,6 +48,10 @@ function richTags(s) {
       .replace(/\[quote\]\n?([\s\S]*?)\n?\[\/quote\]/gi, '<blockquote>$1</blockquote>')
       .replace(/\[spoiler\]\n?([\s\S]*?)\n?\[\/spoiler\]/gi, '<details class="spoiler"><summary>Spoiler — görmek için tıkla</summary><div>$1</div></details>');
   }
+  // [URL=https://…]…[/URL]: etiket içi biçimler ([B] vb.) yukarıda işlendi. Adres boşluk/tırnak içeremez
+  // (metin önceden kaçışlandı), bu yüzden öznitelikten taşamaz; önündeki " düz-URL bağlayıcının eşleşmesini engeller.
+  s = s.replace(/\[url=(https:\/\/[^\]\s"<>]+)\]([\s\S]*?)\[\/url\]/gi,
+    (_, u, t) => `<a href="${u}" target="_blank" rel="noopener nofollow ugc">${t}</a>`);
   // Kapatılmamış hizalama etiketi ([CENTER] … metin sonu) metnin sonuna kadar uygulanır
   return s.replace(/\[(left|center|right|justify)\]\n?([\s\S]*)$/i, (m, a, t) => `<div style="text-align:${a.toLowerCase()}">${t}</div>`);
 }
