@@ -997,3 +997,14 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 /* Mesaj gönder: beyaz zemin, turuncu yazı ve kontur (Takip et'ten ayrışır, açık temada da belirgin) */
 .btn.dm-btn { background: #fff; color: #ff6900; border: 2px solid #ff6900; font-weight: 700; }
 .btn.dm-btn:hover { background: #fff4ec; color: #e55e00; border-color: #e55e00; }
+
+/* APK Dosyaları güvenlik uyarısı */
+.apk-note { display: flex; gap: 14px; padding: 16px 18px; margin: 0 0 16px; border: 1px solid rgba(245,158,11,.45); border-left: 4px solid #f59e0b; border-radius: 12px; background: rgba(245,158,11,.08); color: var(--tx); }
+.apk-note-ic { font-size: 26px; line-height: 1; }
+.apk-note b { color: var(--tx); }
+.apk-note > div > b:first-child { display: block; font-size: 15.5px; margin-bottom: 4px; color: #d97706; }
+.apk-note p { margin: 0 0 8px; color: var(--tx2); }
+.apk-note ul { margin: 0 0 8px; padding-left: 18px; color: var(--tx2); font-size: 13.5px; line-height: 1.6; }
+.apk-note a { color: var(--acc); font-weight: 600; }
+.apk-note small { color: var(--tx3); }
+@media (max-width: 760px) { .apk-note { padding: 12px; gap: 10px; } .apk-note-ic { font-size: 22px; } }

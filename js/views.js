@@ -56,6 +56,17 @@ async function topicList(el, opts, base) {
   </div>${pager(page, total, PS, `${base}${base.includes('?') ? '&' : '?'}sort=${sort}`)}`;
 }
 
+// APK Dosyaları bölümünde ve konularında gösterilen güvenlik uyarısı
+const APK_SLUG = 'apk-dosyalari';
+const apkNotice = (slug) => (slug === APK_SLUG ? `<div class="apk-note" role="note"><div class="apk-note-ic">🛡️</div><div>
+  <b>Güvenlik uyarısı</b>
+  <p>Bu bölümdeki APK dosyaları üyeler tarafından paylaşılır ve MIUITR Forum tarafından doğrulanmaz. <b>Kaynağından emin olmadığınız dosyaları yüklemeyin.</b></p>
+  <ul><li>Mümkünse uygulamayı Google Play veya geliştiricinin resmî sitesinden indirin.</li>
+  <li>Yüklemeden önce dosyayı <a href="https://www.virustotal.com/" target="_blank" rel="noopener">VirusTotal</a> ile taratın.</li>
+  <li>Gereğinden fazla izin isteyen (SMS, erişilebilirlik, cihaz yöneticisi) uygulamalara izin vermeyin.</li>
+  <li>Şüpheli bir dosya görürseniz konuyu yönetime bildirin.</li></ul>
+  <small>Paylaşılan dosyaların kullanımından doğabilecek sorumluluk kullanıcıya aittir.</small></div></div>` : '');
+
 // ---------- Ana sayfa ----------
 const subLinks = (subs) => (subs?.length
   ? `<div class="f-subs">${subs.map((x) => `<a href="#/f/${esc(x.slug)}"><i>${esc(x.icon)}</i>${esc(x.name)}</a>`).join('')}</div>` : '');
@@ -97,7 +108,7 @@ export async function forum(el, { params, query }) {
   document.title = `${f.name} — ${SITE.name}`;
   el.innerHTML = `<div class="crumbs"><a href="#/">Forumlar</a><span>›</span>${f.parent ? `<a href="#/f/${esc(f.parent.slug)}">${esc(f.parent.name)}</a><span>›</span>` : ''}${esc(f.name)}</div>
     <div class="page-h"><div><h1>${esc(f.icon)} ${esc(f.name)}</h1><p>${esc(f.description || '')}</p></div>
-      ${f.staff_only && !canShareRom() ? '<span class="pill-lock">🔒 Yalnızca yönetim konu açabilir</span>' : `<a class="btn pri" href="#/new?f=${esc(f.slug)}">✍️ Yeni konu</a>`}</div>
+      ${f.staff_only && !canShareRom() ? '<span class="pill-lock">🔒 Yalnızca yönetim konu açabilir</span>' : `<a class="btn pri" href="#/new?f=${esc(f.slug)}">✍️ Yeni konu</a>`}</div>${apkNotice(f.slug)}
     ${f.subs?.length ? `<section class="card"><div class="card-h"><h2>📂 Alt forumlar</h2></div>${f.subs.map(forumRow).join('')}</section>` : ''}<div id="list">${skeleton()}</div>`;
   await topicList($('#list', el), { forumId: f.id, sort: query.sort, page: +query.p || 1 }, `#/f/${f.slug}`);
 }
@@ -154,6 +165,7 @@ export async function topic(el, { params, query, go }) {
   const me = api.me();
   const firstIdx = (page - 1) * PS;
   el.innerHTML = `<div class="crumbs"><a href="#/">Forumlar</a><span>›</span><a href="#/f/${esc(t.forum.slug)}">${esc(t.forum.name)}</a></div>
+    ${apkNotice(t.forum.slug)}
     <div class="page-h"><div><h1>${t.locked ? '🔒 ' : ''}${prefixTag(t.prefix)}${esc(t.title)}</h1>
       <p class="sm">${userLink(t.author)} başlattı · ${ago(t.created_at)} · ${num(t.views)} görüntüleme · ${num(t.reply_count)} cevap</p>
       ${shareBar(t.title)}
