@@ -322,7 +322,7 @@ export const DISCLAIMER_HTML = `
 export const RULES_HTML = `
   <p class="hint">Son güncelleme: ${UPDATED}. Siteye üye olan veya siteyi kullanan herkes aşağıdaki şartları okumuş ve kabul etmiş sayılır.</p>
   <h3>1. Taraflar ve kapsam</h3>
-  <p>Bu Kullanım Şartları, miuitrforum.github.io adresinde yayın yapan MIUITR Forum (“Forum”) ile siteyi ziyaret eden veya üye olan kişi (“Üye”)
+  <p>Bu Kullanım Şartları, miuiforum.tr adresinde yayın yapan MIUITR Forum (“Forum”) ile siteyi ziyaret eden veya üye olan kişi (“Üye”)
   arasındaki kullanım koşullarını düzenler. Forum, şartları önceden bildirmeksizin güncelleme hakkını saklı tutar; güncel metin bu sayfadadır.</p>
   <h3>2. Sorumluluk reddi</h3>${DISCLAIMER_HTML}
   <h3>3. Üyelik</h3>

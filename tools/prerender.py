@@ -19,7 +19,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from backup import dump_table  # noqa: E402  (aynı anon anahtar ve sayfalama)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SITE = 'https://miuitrforum.github.io'
+SITE = 'https://miuiforum.tr'
 NAME = 'MIUITR Forum'
 OUT_DIRS = ['konu', 'forum', 'konular']
 MAX_TEXT = 5000  # JSON-LD gövde uzunluğu
