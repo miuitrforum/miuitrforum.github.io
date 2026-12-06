@@ -317,6 +317,53 @@ export const api = {
     return () => sb.removeChannel(ch);
   },
 
+  /** Özel mesajlar: son mesaja göre sohbet listesi */
+  async dmConversations() {
+    if (!me) return [];
+    const U = 'username,avatar_url,role,verified';
+    const rows = await sb.from('direct_messages')
+      .select(`*, sender:profiles!direct_messages_sender_id_fkey(id,${U}), recipient:profiles!direct_messages_recipient_id_fkey(id,${U})`)
+      .or(`sender_id.eq.${me.id},recipient_id.eq.${me.id}`)
+      .order('id', { ascending: false }).limit(500).then(ok);
+    const map = new Map();
+    for (const m of rows) {
+      const other = m.sender_id === me.id ? m.recipient : m.sender;
+      if (!other) continue;
+      const c = map.get(other.id) || { user: other, last: m, unread: 0 };
+      if (m.recipient_id === me.id && !m.read_at) c.unread++;
+      map.set(other.id, c);
+    }
+    return [...map.values()];
+  },
+  async dmThread(otherId) {
+    const rows = await sb.from('direct_messages').select('*')
+      .or(`and(sender_id.eq.${me.id},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${me.id})`)
+      .order('id', { ascending: false }).limit(200).then(ok);
+    return rows.reverse();
+  },
+  async dmSend(recipientId, body) {
+    return sb.from('direct_messages').insert({ sender_id: me.id, recipient_id: recipientId, body }).select().single().then(ok);
+  },
+  async dmMarkRead(otherId) { if (me) await sb.rpc('mark_dm_read', { other: otherId }); },
+  async dmUnread() {
+    if (!me) return 0;
+    const { count } = await sb.from('direct_messages').select('id', { count: 'exact', head: true })
+      .eq('recipient_id', me.id).is('read_at', null);
+    return count || 0;
+  },
+  /** Bana gelen ve benim gönderdiğim yeni mesajlar anlık olarak */
+  dmSubscribe(onMsg) {
+    if (!me) return () => {};
+    const ch = sb.channel(`dm-${me.id}-${Math.random().toString(36).slice(2)}`)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'direct_messages', filter: `recipient_id=eq.${me.id}` }, ({ new: m }) => onMsg(m))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'direct_messages', filter: `sender_id=eq.${me.id}` }, ({ new: m }) => onMsg(m))
+      .subscribe();
+    return () => sb.removeChannel(ch);
+  },
+  async userById(id) {
+    return sb.from('profiles').select('id,username,avatar_url,role,verified').eq('id', id).maybeSingle().then(ok);
+  },
+
   /** Çevrimiçi üyeler (Realtime Presence) */
   presence(onChange) {
     const key = me?.id || `guest-${Math.random().toString(36).slice(2)}`;

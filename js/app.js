@@ -6,6 +6,7 @@ import * as V from './views.js';
 import * as F from './forms.js';
 import { profile } from './profile.js';
 import { account } from './account.js';
+import { messages } from './messages.js';
 import { initHoverCards } from './hovercard.js';
 import { whatsNew, onlinePage, setOnline } from './pages.js';
 import { adSlot, fillAds, onPageView, initAds } from './ads.js';
@@ -24,6 +25,7 @@ const ROUTES = [
   [/^\/account(?:\/(\w+))?$/, account, '', ['sec'], true],
   [/^\/new$/, F.compose, '', [], true],
   [/^\/chat$/, F.chat, 'chat', [], true],
+  [/^\/messages(?:\/([^/]+))?$/, messages, '', ['name'], true],
   [/^\/login$/, F.login, '', [], true],
   [/^\/reset$/, F.resetPassword, '', [], true],
   [/^\/register$/, F.register, '', [], true],
@@ -102,6 +104,7 @@ function header() {
   }
   area.innerHTML = `
     <a class="btn sm pri" href="#/new" title="Yeni konu">＋ Konu</a>
+    <a class="icon-btn" href="#/messages" title="Özel mesajlar" aria-label="Özel mesajlar">✉️<span class="badge" id="dmBadge" hidden></span></a>
     <a class="icon-btn" href="#/whats-new?tab=profil" title="Profil mesajları" aria-label="Profil mesajları">💬</a>
     <div class="dd" id="notifDd"><button class="icon-btn" id="notifBtn" aria-label="Bildirimler">🔔<span class="badge" id="notifBadge" hidden></span></button>
       <div class="dd-menu" id="notifMenu"><div class="empty sm">Yükleniyor…</div></div></div>
@@ -109,6 +112,7 @@ function header() {
       <div class="dd-menu">
         <div style="padding:8px 12px"><b>${esc(me.username)}</b><div class="hint">${num(me.post_count)} mesaj</div></div>
         <a href="#/u/${encodeURIComponent(me.username)}">👤 Profilim</a>
+        <a href="#/messages">✉️ Mesajlarım</a>
         <a href="#/account/detaylar">🪪 Kişisel detaylar</a>
         <a href="#/account/guvenlik">🛡️ Şifre ve güvenlik</a>
         <a href="#/account/tercihler">⚙️ Tercihler</a>
@@ -117,7 +121,31 @@ function header() {
   $('#logoutBtn').addEventListener('click', async () => { await api.signOut(); toast('Çıkış yapıldı'); go('#/'); });
   $('#notifBtn').addEventListener('click', openNotifs);
   refreshNotifs();
+  startDm();
 }
+
+// ---------- Özel mesaj sayacı ve anlık bildirim ----------
+let dmUnsub = null;
+async function refreshDm() {
+  const b = $('#dmBadge');
+  if (!b || !api.me()) return;
+  try { const n = await api.dmUnread(); b.hidden = !n; b.textContent = n > 9 ? '9+' : n; } catch { /* kritik değil */ }
+}
+function startDm() {
+  if (dmUnsub) { dmUnsub(); dmUnsub = null; }
+  if (!api.me()) return;
+  refreshDm();
+  dmUnsub = api.dmSubscribe(async (m) => {
+    if (m.recipient_id !== api.me()?.id) return;
+    const inThread = location.hash.startsWith('#/messages/');
+    if (!inThread) {
+      const u = await api.userById(m.sender_id).catch(() => null);
+      toast(`✉️ ${u?.username || 'Bir üye'}: ${m.body.slice(0, 60)}`);
+    }
+    setTimeout(refreshDm, 400);
+  });
+}
+window.addEventListener('dm:read', refreshDm);
 
 let notifCache = [];
 async function refreshNotifs() {
@@ -271,7 +299,7 @@ async function main() {
   await api.init();
   header();
   startPresence();
-  api.onAuth(() => { header(); startPresence(); sideCache.at = 0; render(); });
+  api.onAuth(() => { if (!api.me() && dmUnsub) { dmUnsub(); dmUnsub = null; } header(); startPresence(); sideCache.at = 0; render(); });
   render();
 }
 

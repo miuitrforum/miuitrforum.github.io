@@ -112,15 +112,14 @@ export function ago(date) {
 
 export const num = (n) => new Intl.NumberFormat('tr-TR', { notation: 'compact', maximumFractionDigits: 1 }).format(n || 0);
 
-const COLORS = ['#ff6900', '#3b82f6', '#10b981', '#a855f7', '#ef4444', '#f59e0b', '#06b6d4', '#ec4899'];
+const DEFAULT_AVATAR = '/img/logo.webp';
 export function avatar(user, size = 40) {
   const name = user?.username || '?';
   const raw = user?.avatar_url || '';
   const url = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(raw) ? raw : safeUrl(raw);
   if (url) return `<img class="av" style="--s:${size}px" src="${esc(url)}" alt="" loading="lazy">`;
-  let h = 0;
-  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return `<span class="av" style="--s:${size}px;background:${COLORS[h % COLORS.length]}">${esc(name[0].toUpperCase())}</span>`;
+  // Profil fotoğrafı olmayan herkes (eski ve yeni üyeler) varsayılan olarak forum logosunu görür
+  return `<img class="av av-def" style="--s:${size}px" src="${DEFAULT_AVATAR}" alt="${esc(name)}" loading="lazy">`;
 }
 
 export const TICK = '<svg class="tick" viewBox="0 0 24 24" role="img" aria-label="Onaylı hesap"><title>Onaylı hesap</title><path fill="#1d9bf0" d="M22.5 12.5c0-1.58-.88-2.95-2.18-3.65.15-.44.23-.91.23-1.4 0-2.21-1.71-4-3.82-4-.47 0-.92.08-1.34.25C14.79 2.38 13.48 1.5 12 1.5s-2.79.88-3.38 2.2a3.6 3.6 0 0 0-1.35-.25c-2.11 0-3.82 1.79-3.82 4 0 .49.08.96.23 1.4C2.38 9.55 1.5 10.92 1.5 12.5c0 1.5.8 2.8 1.98 3.52-.02.16-.03.33-.03.5 0 2.21 1.71 4 3.82 4 .47 0 .92-.09 1.34-.25.59 1.31 1.9 2.23 3.39 2.23s2.8-.92 3.39-2.23c.42.16.87.25 1.34.25 2.11 0 3.82-1.79 3.82-4 0-.17-.01-.34-.03-.5 1.18-.72 1.98-2.02 1.98-3.52z"/><path fill="#fff" d="m10.1 16.3-3.7-3.7 1.4-1.4 2.3 2.3 5.3-5.3 1.4 1.4z"/></svg>';
