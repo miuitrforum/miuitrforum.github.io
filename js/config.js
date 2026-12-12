@@ -30,8 +30,8 @@ export const ADS = {
   client: 'ca-pub-4466305699687991', // AdSense yayıncı kimliği
   autoAds: true,            // AdSense otomatik reklamları (tam ekran "vignette" geçiş reklamları dahil)
   slots: {                  // AdSense panelinde oluşturulan reklam biriminin data-ad-slot numarası
-    top: '', inPost: '', side: '', sideTall: '', sideMid: '', sideBottom: '', // sideMid: profil mesajları üstü dikey 300x600, sideTall: paylaş üstü dikey 300x600, side: küçük yatay, sideBottom: en alt dikey 300x600
-    bottom: '', interstitial: '',
+    top: '', inPost: '8118043914', side: '', sideTall: '7106993385', sideMid: '', sideBottom: '', // sideMid: profil mesajları üstü dikey 300x600, sideTall: paylaş üstü dikey 300x600, side: küçük yatay, sideBottom: en alt dikey 300x600
+    bottom: '6541238364', interstitial: '',
     railLeft: '', railRight: '', // sağ ve sol sabit dikey reklamlar (200px genişlik, ekran boyu; AdSense'te 'dikey/duyarlı' birim seç)
   },
   inPostEvery: 4,           // konularda her N mesajdan sonra bir reklam
@@ -45,6 +45,6 @@ export const ADS = {
   },
   // AdSense yokken popup'ta gösterilecek kendi reklamların (sponsor, Telegram kanalı vb.)
   house: [
-    { title: 'FMKOS Prime', text: "Xiaomi 17 Pro, 17 Pro Max ve 17 Ultra için lisanslı, Türkçe, kararlı global ROM. Forumun 1 numaralı ROM'u.", url: 'https://fmkos.github.io', cta: 'Siteye git', img: 'https://fmkos.github.io/img/promax.webp' },
+    { title: 'FMKOS Prime', text: "Xiaomi 17 Pro, 17 Pro Max, 17 Ultra ve 15 Ultra için lisanslı, Türkçe, kararlı global ROM. Forumun 1 numaralı ROM'u.", url: 'https://fmkos.github.io', cta: 'Siteye git', img: 'https://fmkos.github.io/img/promax.webp' },
   ],
 };

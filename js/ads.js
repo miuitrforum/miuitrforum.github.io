@@ -39,7 +39,7 @@ function topHouseAd() {
       <span class="lb-glow"></span>
       <span class="lb-txt"><span class="lb-badge">🏆 Forumun 1 numaralı ROM'u</span>
         <span class="lb-brand">FMKOS <b>Prime</b></span>
-        <span class="lb-sub">Xiaomi 17 Pro · 17 Pro Max · 17 Ultra — lisanslı, Türkçe, kararlı global ROM</span></span>
+        <span class="lb-sub">Xiaomi 17 Pro · 17 Pro Max · 17 Ultra · 15 Ultra — lisanslı, Türkçe, kararlı global ROM</span></span>
       <span class="lb-devs">${devs}</span>
       <span class="lb-cta">Hemen incele →</span></a></div>`;
 }

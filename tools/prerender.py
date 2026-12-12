@@ -117,7 +117,7 @@ def page(title, desc, path, body, ld=None, keywords=''):
 <meta property="og:type" content="article"><meta property="og:site_name" content="{NAME}"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{url}">
 <meta name="twitter:card" content="summary"><meta name="robots" content="index,follow,max-image-preview:large">
-<style>{CSS}</style>{ld_tag}</head>
+<style>{CSS}</style>{ld_tag}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4466305699687991" crossorigin="anonymous"></script></head>
 <body><header><a href="/"><span>MIUITR</span> <b>Forum</b></a></header><main>{body}</main>
 <footer>© {datetime.date.today().year} {NAME}. Tüm hakları saklıdır. · <a href="/konular/">Tüm konular</a> · <a href="/#/rules">Şartlar ve kurallar</a> · <a href="/#/privacy">Gizlilik</a><br><small>Bağımsız kullanıcı topluluğudur; Xiaomi, Redmi, POCO, MIUI, HyperOS ve mi.com ile resmi bir bağı yoktur. Markalar sahiplerine aittir.</small></footer></body></html>"""
 
