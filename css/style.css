@@ -1008,3 +1008,6 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 .apk-note a { color: var(--acc); font-weight: 600; }
 .apk-note small { color: var(--tx3); }
 @media (max-width: 760px) { .apk-note { padding: 12px; gap: 10px; } .apk-note-ic { font-size: 22px; } }
+/* AdSense birimi doldurulmazsa alanı ve "Reklam" etiketini gizle (boş kutu kalmasın) */
+ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
+.ad:has(ins.adsbygoogle[data-ad-status="unfilled"]){display:none!important}
