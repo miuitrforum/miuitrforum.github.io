@@ -26,7 +26,10 @@ export function adSlot(name, cls = '') {
   if (name === 'top') return topHouseAd(); // üst alan her zaman FMKOS Prime'a ayrılmıştır
   const slot = ADS.slots[name];
   if (hasAdsense() && slot) {
-    return `<div class="ad ${cls}" data-ad="${esc(name)}"><span class="ad-lbl">Reklam</span><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(ADS.client)}" data-ad-slot="${esc(slot)}" data-ad-format="auto" data-full-width-responsive="true"></ins></div>`;
+    // Raylar ve dikey kenar alanları dar/uzun: yatay reklam seçilmesin diye dikey biçim zorunlu.
+    const vertical = /rail-ad|side-tall/.test(cls);
+    const fmt = vertical ? 'data-ad-format="vertical"' : 'data-ad-format="auto" data-full-width-responsive="true"';
+    return `<div class="ad ${cls}" data-ad="${esc(name)}"><span class="ad-lbl">Reklam</span><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(ADS.client)}" data-ad-slot="${esc(slot)}" ${fmt}></ins></div>`;
   }
   return isAdmin() ? `<div class="ad ${cls}"><div class="ad-ph">REKLAM ALANI · ${esc(name)} · config.js &gt; ADS</div></div>` : '';
 }
