@@ -32,7 +32,7 @@ export const ADS = {
   slots: {                  // AdSense panelinde oluşturulan reklam biriminin data-ad-slot numarası
     top: '', inPost: '8118043914', side: '8072590699', sideTall: '7106993385', sideMid: '3321333601', sideBottom: '9172426086', // sideMid: profil mesajları üstü dikey 300x600, sideTall: paylaş üstü dikey 300x600, side: küçük yatay, sideBottom: en alt dikey 300x600
     bottom: '6541238364', interstitial: '',
-    railLeft: '9294173028', railRight: '4634415271', // sağ ve sol sabit dikey reklamlar (200px genişlik, ekran boyu; AdSense'te 'dikey/duyarlı' birim seç)
+    railLeft: '', railRight: '', // bos: yan raylar AdSense otomatik reklamlarindan (Google yan ray bicimi) // sağ ve sol sabit dikey reklamlar (200px genişlik, ekran boyu; AdSense'te 'dikey/duyarlı' birim seç)
   },
   inPostEvery: 4,           // konularda her N mesajdan sonra bir reklam
   interstitial: {           // sitenin kendi tam ekran reklamı (popup)
