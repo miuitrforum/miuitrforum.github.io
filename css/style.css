@@ -998,16 +998,19 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 .btn.dm-btn { background: #fff; color: #ff6900; border: 2px solid #ff6900; font-weight: 700; }
 .btn.dm-btn:hover { background: #fff4ec; color: #e55e00; border-color: #e55e00; }
 
-/* APK Dosyaları güvenlik uyarısı */
-.apk-note { display: flex; gap: 14px; padding: 16px 18px; margin: 0 0 16px; border: 1px solid rgba(245,158,11,.45); border-left: 4px solid #f59e0b; border-radius: 12px; background: rgba(245,158,11,.08); color: var(--tx); }
-.apk-note-ic { font-size: 26px; line-height: 1; }
-.apk-note b { color: var(--tx); }
-.apk-note > div > b:first-child { display: block; font-size: 15.5px; margin-bottom: 4px; color: #d97706; }
-.apk-note p { margin: 0 0 8px; color: var(--tx2); }
-.apk-note ul { margin: 0 0 8px; padding-left: 18px; color: var(--tx2); font-size: 13.5px; line-height: 1.6; }
-.apk-note a { color: var(--acc); font-weight: 600; }
-.apk-note small { color: var(--tx3); }
-@media (max-width: 760px) { .apk-note { padding: 12px; gap: 10px; } .apk-note-ic { font-size: 22px; } }
-/* AdSense birimi doldurulmazsa alanı ve "Reklam" etiketini gizle (boş kutu kalmasın) */
-ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
-.ad:has(ins.adsbygoogle[data-ad-status="unfilled"]){display:none!important}
+/* APK ve Programlar bölümü */
+.apk-hero { display: flex; gap: 16px; align-items: center; padding: 20px 22px; margin: 0 0 14px; border-radius: 16px; color: #fff;
+  background: radial-gradient(120% 140% at 0% 0%, #ff8a2b 0%, #ff6900 45%, #c2410c 100%); box-shadow: 0 10px 30px -12px rgba(255,105,0,.6); }
+.apk-hero-ic { font-size: 40px; line-height: 1; filter: drop-shadow(0 4px 10px rgba(0,0,0,.25)); }
+.apk-hero h2 { margin: 0 0 4px; font-size: 21px; font-weight: 800; letter-spacing: -.3px; color: #fff; }
+.apk-hero p { margin: 0 0 10px; color: rgba(255,255,255,.92); }
+.apk-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.apk-chips span { font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.3); }
+.apk-rules { padding: 16px 18px; margin: 0 0 16px; border: 1px solid rgba(245,158,11,.45); border-left: 4px solid #f59e0b; border-radius: 12px; background: rgba(245,158,11,.07); }
+.apk-rules-h { font-weight: 800; font-size: 15.5px; color: #d97706; margin-bottom: 6px; }
+.apk-rules ul { margin: 0 0 10px; padding-left: 18px; color: var(--tx2); font-size: 13.5px; line-height: 1.65; }
+.apk-rules b { color: var(--tx); }
+.apk-rules a { color: var(--acc); font-weight: 600; }
+.apk-ban { padding: 10px 12px; border-radius: 10px; background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.4); color: #ef4444; font-size: 13.5px; font-weight: 600; }
+.apk-ban b { color: #ef4444; }
+@media (max-width: 760px) { .apk-hero { padding: 16px; gap: 12px; } .apk-hero-ic { font-size: 32px; } .apk-hero h2 { font-size: 18px; } }
