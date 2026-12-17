@@ -10,7 +10,7 @@ export const FMKOS = {
   site: SITE_URL,
   promo: 'https://fmkos.github.io', // reklamların gittiği asıl site
   devices: [
-    { name: 'Xiaomi 17 Pro', code: 'pandora', os: 'HyperOS 4', topic: 16, img: `${SITE_URL}/img/pro.webp` },
+    { name: 'Xiaomi 17 Pro', code: 'pandora', os: 'HyperOS 4', topic: 86, img: `${SITE_URL}/img/pro.webp` },
     { name: 'Xiaomi 17 Pro Max', code: 'popsicle', os: 'HyperOS 4', topic: 79, img: `${SITE_URL}/img/promax.webp` },
     { name: 'Xiaomi 17 Ultra', code: 'nezha', os: 'HyperOS 4', topic: 18, img: `${SITE_URL}/img/ultra_black.webp` },
     { name: 'Xiaomi 15 Ultra', code: 'xuanyuan', os: 'HyperOS 4', topic: 80, img: `${SITE_URL}/img/p15ultra.webp` },
