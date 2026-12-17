@@ -185,6 +185,7 @@ export const api = {
   async authEmail() { return 'yonetici@demo'; },
   async updateAuth() { throw new Error('Demo modda hesap bilgisi değiştirilemez.'); },
   async following() { return []; },
+  async visitReport() { return { gunler: [{ day: '2026-12-17', ziyaretci: 12, sayfa: 40 }], kaynaklar: [{ key: 'google', n: 8 }, { key: 'telegram', n: 4 }], sayfalar: [{ key: 't:1', n: 9, title: 'Örnek konu' }, { key: 'anasayfa', n: 7 }] }; },
   async touchStreak() { return { current_days: 1, best_days: 1 }; },
   async streakBoard() { return wait(db.users.slice(0, 3).map((u, i) => ({ ...pub(u), current_days: 5 - i, best_days: 9 - i }))); },
   async wave() { return true; },

@@ -369,7 +369,8 @@ export const PRIVACY_HTML = `
   <p>Site, Google AdSense reklamları gösterebilir. Google ve iş ortakları ilgili reklamları sunmak için çerez kullanabilir. Kişiselleştirilmiş
   reklamları <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Reklam Ayarları</a> üzerinden kapatabilirsin
   (<a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Google reklam politikası</a>). Oturum ve tema gibi ayarlar
-  tarayıcında saklanır.</p>
+  tarayıcında saklanır. Ziyaretçi sayısı için yalnızca günlük toplamlar (gelinen site türü ve açılan sayfa) tutulur; IP adresi veya kimlik
+  bilgisi kaydedilmez.</p>
   <h3>Görseller</h3>
   <p>Yüklediğin fotoğraflar küçültülür, site filigranı eklenir ve herkese açık olarak saklanır.</p>
   <h3>Hakların</h3>

@@ -105,7 +105,7 @@ def page(title, desc, path, body, ld=None, keywords='', image=''):
 <meta property="og:image" content="{html.escape(image or DEFAULT_IMAGE)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="icon" type="image/png" href="/img/favicon.png?v=2"><link rel="apple-touch-icon" href="/img/logo-180.png?v=2"><meta name="theme-color" content="#12304a">
-<style>{CSS}</style>{ld_tag}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4466305699687991" crossorigin="anonymous"></script></head>
+<style>{CSS}</style>{ld_tag}<script type="module" src="/js/sayac.js"></script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4466305699687991" crossorigin="anonymous"></script></head>
 <body><header><a href="/"><img src="/img/logo-96.webp?v=2" width="34" height="34" alt="" style="border-radius:8px;vertical-align:middle;margin-right:9px"><span>MIUITR</span> <b>Forum</b></a></header><main>{body}</main>
 <footer>© {datetime.date.today().year} {NAME}. Tüm hakları saklıdır. · <a href="/konular/">Tüm konular</a> · <a href="/#/rules">Şartlar ve kurallar</a> · <a href="/#/privacy">Gizlilik</a><br><small>Bağımsız kullanıcı topluluğudur; Xiaomi, Redmi, POCO, MIUI, HyperOS ve mi.com ile resmi bir bağı yoktur. Markalar sahiplerine aittir.</small></footer></body></html>"""
 

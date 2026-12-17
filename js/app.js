@@ -12,6 +12,8 @@ import { messages } from './messages.js';
 import { initHoverCards } from './hovercard.js';
 import { whatsNew, onlinePage, setOnline } from './pages.js';
 import * as C from './catalog.js';
+import { countVisit } from './sayac.js';
+import { visits } from './ziyaret.js';
 import { adSlot, fillAds, onPageView, initAds } from './ads.js';
 
 const ROUTES = [
@@ -39,6 +41,7 @@ const ROUTES = [
   [/^\/login$/, F.login, '', [], true],
   [/^\/reset$/, F.resetPassword, '', [], true],
   [/^\/register$/, F.register, '', [], true],
+  [/^\/ziyaret$/, visits, ''],
   [/^\/rules$/, V.rules, ''],
   [/^\/privacy$/, V.privacy, ''],
   [/^\/contact$/, V.contact, ''],
@@ -109,7 +112,7 @@ async function render() {
   const bot = $('#adBottom'); if (bot) bot.innerHTML = adSlot('bottom');
   for (const id of ['railLeft', 'railRight']) { const r = $(`#${id}`); if (r && !r.dataset.done) { r.innerHTML = adSlot(id, 'rail-ad'); r.dataset.done = r.innerHTML ? '1' : ''; } }
   fillAds();
-  if (path !== lastPath) { lastPath = path; onPageView(); } // yeniden çizim sayfa görüntülemesi sayılmaz
+  if (path !== lastPath) { lastPath = path; onPageView(); countVisit(path, api.me()?.role === 'admin'); } // yeniden çizim sayfa görüntülemesi sayılmaz
   api.setPage({ path: location.hash || '#/', title: (document.title.startsWith(SITE.name) ? 'Forumlar' : document.title.replace(` — ${SITE.name}`, '')).slice(0, 80) });
 }
 
@@ -131,6 +134,7 @@ function header() {
       <div class="dd-menu">
         <div style="padding:8px 12px"><b>${esc(me.username)}</b><div class="hint">${num(me.post_count)} mesaj</div></div>
         <a href="#/u/${encodeURIComponent(me.username)}">Profilim</a>
+        ${me.role === 'admin' ? '<a href="#/ziyaret">Ziyaretçiler</a>' : ''}
         <a href="#/messages">Mesajlarım</a>
         <a href="#/account/detaylar">Kişisel detaylar</a>
         <a href="#/account/guvenlik">Şifre ve güvenlik</a>

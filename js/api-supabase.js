@@ -296,6 +296,8 @@ export const api = {
     return rows.map((r) => r.username);
   },
   async stats() { return sb.rpc('forum_stats').then(ok); },
+  /** Yalnızca yönetici: ziyaretçi toplamları */
+  async visitReport(days) { return sb.rpc('visit_report', { days }).then(ok); },
   /** Profil mesajları: profileId verilirse o profilin duvarı, yoksa sitedeki en yenileri */
   async profilePosts({ profileId, limit = 30 } = {}) {
     let q = sb.from('profile_posts')
