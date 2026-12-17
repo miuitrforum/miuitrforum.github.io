@@ -11,15 +11,22 @@ import { account } from './account.js';
 import { messages } from './messages.js';
 import { initHoverCards } from './hovercard.js';
 import { whatsNew, onlinePage, setOnline } from './pages.js';
+import * as C from './catalog.js';
 import { adSlot, fillAds, onPageView, initAds } from './ads.js';
 
 const ROUTES = [
   [/^\/?$/, L.home, 'home'],
-  [/^\/c\/(\d+)$/, L.category, 'home', ['id']],
-  [/^\/f\/([\w-]+)$/, L.forum, 'home', ['slug']],
-  [/^\/t\/(\d+)$/, V.topic, 'home', ['id']],
+  [/^\/forums$/, L.forums, 'forums'],
+  [/^\/c\/(\d+)$/, L.category, 'forums', ['id']],
+  [/^\/f\/([\w-]+)$/, L.forum, 'forums', ['slug']],
+  [/^\/t\/(\d+)$/, V.topic, 'forums', ['id']],
   [/^\/roms$/, V.roms, 'roms'],
-  [/^\/new-posts$/, V.newPosts, 'new-posts'],
+  [/^\/phones$/, C.phones, 'phones'],
+  [/^\/chips$/, C.chips, 'chips'],
+  [/^\/tools$/, C.tools, 'tools'],
+  [/^\/streaks$/, C.streaks, 'streaks'],
+  [/^\/waves$/, C.waves, 'waves'],
+  [/^\/new-posts$/, V.newPosts, 'forums'],
   [/^\/whats-new$/, whatsNew, 'whats-new'],
   [/^\/online$/, onlinePage, 'members'],
   [/^\/search$/, V.search, ''],
@@ -27,7 +34,7 @@ const ROUTES = [
   [/^\/u\/([^/]+)$/, profile, 'members', ['name'], true],
   [/^\/account(?:\/(\w+))?$/, account, '', ['sec'], true],
   [/^\/new$/, F.compose, '', [], true],
-  [/^\/chat$/, F.chat, 'chat', [], true],
+  [/^\/chat$/, F.chat, 'members', [], true],
   [/^\/messages(?:\/([^/]+))?$/, messages, '', ['name'], true],
   [/^\/login$/, F.login, '', [], true],
   [/^\/reset$/, F.resetPassword, '', [], true],
@@ -57,6 +64,11 @@ function go(hash, force = false) {
   else location.hash = hash;
 }
 
+/** Açık alt menüleri kapatır (keep verilirse o açık kalır) */
+function closeNavMenus(keep) {
+  $$('#nav .nv.open').forEach((n) => { if (n === keep) return; n.classList.remove('open'); $('.nv-t', n).setAttribute('aria-expanded', 'false'); });
+}
+
 async function render() {
   const id = ++renderId;
   if (typeof cleanup === 'function') cleanup();
@@ -73,7 +85,9 @@ async function render() {
   if (query.p !== undefined) query.p = String(Math.max(1, Math.floor(+query.p) || 1));
   // Menüde kendi bağlantısı olan bölümler (FMKOS Prime, APK) doğrudan işaretlenir
   const direct = $$('#nav a').find((a) => a.getAttribute('href') === `#${path}`);
-  $$('#nav a').forEach((a) => a.classList.toggle('on', direct ? a === direct : a.dataset.nav === nav));
+  const current = direct && (direct.closest('.nv')?.querySelector('a') || direct); // alt menüdeyse üst başlığı işaretle
+  $$('#nav a[data-nav]').forEach((a) => a.classList.toggle('on', current ? a === current : a.dataset.nav === nav));
+  closeNavMenus();
   $('.layout').classList.toggle('full', full);
   view.style.animation = 'none'; void view.offsetWidth; view.style.animation = '';
   if (!query.post) window.scrollTo(0, 0);
@@ -127,6 +141,14 @@ function header() {
   $('#notifBtn').addEventListener('click', openNotifs);
   refreshNotifs();
   startDm();
+  countStreak(me);
+}
+
+/** Günlük seri: üye günde bir kez sayılır */
+function countStreak(me) {
+  const mark = `${me.id}:${new Date().toLocaleDateString('sv', { timeZone: 'Europe/Istanbul' })}`;
+  try { if (localStorage.getItem('seriGunu') === mark) return; } catch { /* gizli mod: her açılışta sorulur */ }
+  api.touchStreak().then(() => { try { localStorage.setItem('seriGunu', mark); } catch { /* yok say */ } }).catch(() => { /* kritik değil */ });
 }
 
 // ---------- Özel mesaj sayacı ve anlık bildirim ----------
@@ -264,6 +286,16 @@ function bindChrome() {
     try { localStorage.setItem('theme', t); } catch { /* yok say */ }
   });
   $('#menuBtn').addEventListener('click', () => { $('#nav').classList.toggle('open'); $('#searchForm').classList.toggle('open'); });
+  $$('#nav .nv-t').forEach((b) => {
+    b.innerHTML = icon('chevron', 13);
+    b.addEventListener('click', () => {
+      const box = b.closest('.nv');
+      closeNavMenus(box);
+      b.setAttribute('aria-expanded', String(box.classList.toggle('open')));
+    });
+  });
+  document.addEventListener('click', (e) => { if (!e.target.closest('#nav .nv')) closeNavMenus(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeNavMenus(); });
   $('#searchForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const q = $('#searchInput').value.trim();

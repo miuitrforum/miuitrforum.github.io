@@ -90,13 +90,25 @@ export async function home(el) {
       <div class="l-list">${'<div class="skel"></div>'.repeat(4)}</div></section>
     <div id="cats">${skeleton(8)}</div>`;
   const latest = bindLatest($('.latest', el));
+  await drawCategories(el);
+  await latest;
+}
+
+/** Forumlar sayfası: yalnızca bölüm listesi */
+export async function forums(el) {
+  document.title = `Forumlar — ${SITE.name}`;
+  el.innerHTML = `<div class="page-h"><div><h1>Forumlar</h1><p>Tüm bölümler ve alt bölümler</p></div><a class="btn pri" href="#/new">${icon('edit', 14)} Konu aç</a></div>
+    <div id="cats">${skeleton(8)}</div>`;
+  await drawCategories(el);
+}
+
+async function drawCategories(el) {
   const cats = await api.categories();
   const fmkos = cats.flatMap((c) => c.forums).find((f) => f.slug === FMKOS_SLUG);
   const rest = cats.map((c) => ({ ...c, forums: c.forums.filter((f) => f.slug !== FMKOS_SLUG) })).filter((c) => c.forums.length);
   const closed = collapsedSet();
   $('#cats', el).innerHTML = (fmkos ? fmkosZone(fmkos) : '') + rest.map((c) => categoryBox(c, closed.has(String(c.id)))).join('');
   bindCollapse(el);
-  await latest;
 }
 
 // ---------- Kategori ----------

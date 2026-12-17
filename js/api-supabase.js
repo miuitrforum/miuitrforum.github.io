@@ -236,6 +236,12 @@ export const api = {
     const { data } = await sb.from('follows').select('follower_id').eq('follower_id', me.id).eq('following_id', userId).maybeSingle();
     return Boolean(data);
   },
+  /** Bugünkü girişi seriye işler, üyenin serisini döndürür */
+  async touchStreak() { return (await sb.rpc('touch_streak').then(ok))[0]; },
+  async streakBoard() { return sb.rpc('streak_board').then(ok); },
+  /** Üyeye el sallar; bugün ilk kezse true */
+  async wave(userId) { return sb.rpc('wave_to', { target: userId }).then(ok); },
+  async waveBoard() { return sb.rpc('wave_board').then(ok); },
   async follow(userId, on) {
     const r = on
       ? await sb.from('follows').insert({ follower_id: me.id, following_id: userId })

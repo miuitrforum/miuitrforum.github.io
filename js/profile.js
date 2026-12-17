@@ -4,6 +4,7 @@ import { SITE, FOUNDER_ID } from './config.js';
 import { esc, format, avatar, toast, errMsg, safeUrl, compressImage, $, $$ } from './util.js';
 import { userCard, badgesOf, badgeIcon } from './profilecard.js';
 import { topicRow } from './views.js';
+import { bindWave } from './catalog.js';
 import { profilePostRow, bindProfilePostDelete } from './pages.js';
 
 
@@ -24,6 +25,7 @@ export async function profile(el, { params, query, go }) {
   el.innerHTML = `<div class="prof">
     <aside class="prof-side card">${userCard(u)}
       ${me && !mine ? `<button class="btn ${following ? '' : 'pri'}" id="followBtn" style="width:100%;margin-top:12px">${following ? '✓ Takip ediliyor' : '＋ Takip et'}</button>
+        <button class="btn" id="waveBtn" style="width:100%;margin-top:6px">👋 El salla</button>
         <a class="btn dm-btn" href="#/messages/${encodeURIComponent(u.username)}" style="width:100%;margin-top:6px;justify-content:center">✉️ Mesaj gönder</a>
         <button class="btn sm ghost" id="ignBtn" style="width:100%;margin-top:6px">${ignoring ? '✓ Yok sayılıyor — kaldır' : '🚫 Yok say'}</button>` : ''}
       ${mine || u.show_follows !== false ? `<div class="prof-follow"><span><b>${u.follower_count || 0}</b> takipçi</span><span><b>${u.following_count || 0}</b> takip</span></div>` : ''}
@@ -38,6 +40,8 @@ export async function profile(el, { params, query, go }) {
     e.target.disabled = true;
     try { await api.follow(u.id, !following); go(location.hash, true); } catch (err) { toast(errMsg(err), 'err'); e.target.disabled = false; }
   });
+
+  bindWave($('#waveBtn', el), u);
 
   $('#ignBtn', el)?.addEventListener('click', async (e) => {
     e.target.disabled = true;

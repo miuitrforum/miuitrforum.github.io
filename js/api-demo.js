@@ -185,6 +185,10 @@ export const api = {
   async authEmail() { return 'yonetici@demo'; },
   async updateAuth() { throw new Error('Demo modda hesap bilgisi değiştirilemez.'); },
   async following() { return []; },
+  async touchStreak() { return { current_days: 1, best_days: 1 }; },
+  async streakBoard() { return wait(db.users.slice(0, 3).map((u, i) => ({ ...pub(u), current_days: 5 - i, best_days: 9 - i }))); },
+  async wave() { return true; },
+  async waveBoard() { return wait(db.users.slice(0, 2).map((u, i) => ({ ...pub(u), waves: 4 - i, people: 2 }))); },
   async follow() { throw new Error('Demo modda takip yok.'); },
   async uploadAvatar(raw) {
     const blob = raw;
