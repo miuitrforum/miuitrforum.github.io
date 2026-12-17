@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Magisk ile root: boot / init_boot imajı yamalama yöntemi | MIUITR Forum</title>
-<meta name="description" content="Bootloader&#x27;ı açık bir cihazda en güvenli root yöntemi, Magisk uygulamasıyla stok imajı yamalamaktır. TWRP gerektirmez. Gerekenler - Bootloader kilidi açık …"><meta name="keywords" content="magisk, root, boot-img, magisk nedir, root nedir, boot-img nedir">
+<meta name="description" content="Bootloader&#x27;ı açık bir cihazda en güvenli root yöntemi, Magisk uygulamasıyla stok imajı yamalamaktır. TWRP gerektirmez."><meta name="keywords" content="magisk, root, boot-img">
 <link rel="canonical" href="https://miuiforum.tr/konu/5-magisk-ile-root-boot-init-boot-imaji-yamalama-yontemi/">
 <meta property="og:type" content="article"><meta property="og:site_name" content="MIUITR Forum"><meta property="og:locale" content="tr_TR">
-<meta property="og:title" content="Magisk ile root: boot / init_boot imajı yamalama yöntemi | MIUITR Forum"><meta property="og:description" content="Bootloader&#x27;ı açık bir cihazda en güvenli root yöntemi, Magisk uygulamasıyla stok imajı yamalamaktır. TWRP gerektirmez. Gerekenler - Bootloader kilidi açık …"><meta property="og:url" content="https://miuiforum.tr/konu/5-magisk-ile-root-boot-init-boot-imaji-yamalama-yontemi/">
+<meta property="og:title" content="Magisk ile root: boot / init_boot imajı yamalama yöntemi | MIUITR Forum"><meta property="og:description" content="Bootloader&#x27;ı açık bir cihazda en güvenli root yöntemi, Magisk uygulamasıyla stok imajı yamalamaktır. TWRP gerektirmez."><meta property="og:url" content="https://miuiforum.tr/konu/5-magisk-ile-root-boot-init-boot-imaji-yamalama-yontemi/">
+<meta property="og:image" content="https://miuiforum.tr/img/logo-180.png">
 <meta name="twitter:card" content="summary"><meta name="robots" content="index,follow,max-image-preview:large">
 <style>:root{color-scheme:dark}body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1115;color:#e7e9ee}
 a{color:#ff8a3d}header{background:#151820;border-bottom:1px solid #262b36;padding:12px 16px}header a{color:#fff;text-decoration:none;font-weight:800}
@@ -13,39 +14,23 @@ h1{font-size:26px;line-height:1.3;margin:10px 0}.pfx{display:inline-block;backgr
 .meta{color:#9aa3b2;font-size:14px}.post{background:#151820;border:1px solid #262b36;border-radius:12px;padding:16px;margin:14px 0;overflow-wrap:anywhere}
 .post .who{font-weight:700;margin-bottom:8px}.post img{max-width:100%;height:auto;border-radius:8px}.cta{display:inline-block;background:#ff6900;color:#fff;border-radius:10px;padding:12px 20px;font-weight:700;text-decoration:none;margin:10px 0}
 .chips a,.chips span{display:inline-block;border:1px solid #262b36;border-radius:999px;padding:2px 10px;margin:3px;font-size:13px;color:#c9ced8;text-decoration:none}
-ul.list{padding-left:18px}ul.list li{margin:6px 0}footer{color:#9aa3b2;font-size:13px;text-align:center;padding:30px 16px}</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "DiscussionForumPosting", "headline": "Magisk ile root: boot / init_boot imajı yamalama yöntemi", "text": "Bootloader'ı açık bir cihazda en güvenli root yöntemi, Magisk uygulamasıyla stok imajı yamalamaktır. TWRP gerektirmez. Gerekenler - Bootloader kilidi açık cihaz - Cihazda yüklü ROM ile birebir aynı sürümdeki fastboot ROM paketi - Bilgisayarda ADB/Fastboot (platform-tools) - Magisk uygulaması: https://github.com/topjohnwu/Magisk/releases Hangi imajı yamalamalıyım? - Android 13 ve sonrası ile çıkan cihazların çoğunda init_boot.img - Daha eski cihazlarda boot.img Fastboot ROM paketini açın, images klasöründen ilgili dosyayı telefona kopyalayın. Adımlar - Magisk'i açın, Yükle → Bir dosya seç ve yamala deyin ve imajı seçin. - Oluşan magisk_patched-xxxx.img dosyasını bilgisayara alın. - Cihazı Fastboot moduna alıp şu komutları çalıştırın: fastboot flash init_boot magisk_patched.img fastboot reboot (Eski cihazlarda init_boot yerine boot yazın.) Güncelleme alırken OTA root'u kaldırır. Yeni sürüm için aynı işlemi o sürümün imajıyla tekrarlayın; farklı sürümün imajını yüklemek bootloop'a yol açabilir.", "url": "https://miuiforum.tr/konu/5-magisk-ile-root-boot-init-boot-imaji-yamalama-yontemi/", "datePublished": "2026-12-04T08:23:32.397661+00:00", "dateModified": "2026-12-04T08:23:32.397661+00:00", "author": {"@type": "Person", "name": "QaFaDaR", "url": "https://miuiforum.tr/#/u/QaFaDaR"}, "isPartOf": {"@type": "WebPage", "name": "Kök (Root)", "url": "https://miuiforum.tr/forum/root/"}, "keywords": "magisk, root, boot-img", "interactionStatistic": [{"@type": "InteractionCounter", "interactionType": "https://schema.org/CommentAction", "userInteractionCount": 0}, {"@type": "InteractionCounter", "interactionType": "https://schema.org/LikeAction", "userInteractionCount": 0}], "comment": []}</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4466305699687991" crossorigin="anonymous"></script></head>
+h2{font-size:20px;line-height:1.35;margin:22px 0 8px}code{background:#262b36;border-radius:4px;padding:1px 5px}.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid #262b36;padding:7px 10px;text-align:left}blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #ff6900}hr{border:0;border-top:1px solid #262b36}ul.list{padding-left:18px}ul.list li{margin:6px 0}footer{color:#9aa3b2;font-size:13px;text-align:center;padding:30px 16px}</style><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "DiscussionForumPosting", "headline": "Magisk ile root: boot / init_boot imajı yamalama yöntemi", "text": "Bootloader'ı açık bir cihazda en güvenli root yöntemi, Magisk uygulamasıyla stok imajı yamalamaktır. TWRP gerektirmez. Gerekenler - Bootloader kilidi açık cihaz - Cihazda yüklü ROM ile birebir aynı sürümdeki fastboot ROM paketi - Bilgisayarda ADB/Fastboot (platform-tools) - Magisk uygulaması: https://github.com/topjohnwu/Magisk/releases Hangi imajı yamalamalıyım? - Android 13 ve sonrası ile çıkan cihazların çoğunda init_boot.img - Daha eski cihazlarda boot.img Fastboot ROM paketini açın, images klasöründen ilgili dosyayı telefona kopyalayın. Adımlar - Magisk'i açın, Yükle → Bir dosya seç ve yamala deyin ve imajı seçin. - Oluşan magisk_patched-xxxx.img dosyasını bilgisayara alın. - Cihazı Fastboot moduna alıp şu komutları çalıştırın: fastboot flash init_boot magisk_patched.img fastboot reboot (Eski cihazlarda init_boot yerine boot yazın.) Güncelleme alırken OTA root'u kaldırır. Yeni sürüm için aynı işlemi o sürümün imajıyla tekrarlayın; farklı sürümün imajını yüklemek bootloop'a yol açabilir.", "url": "https://miuiforum.tr/konu/5-magisk-ile-root-boot-init-boot-imaji-yamalama-yontemi/", "datePublished": "2026-12-04T08:23:32.397661+00:00", "dateModified": "2026-12-04T08:23:32.397661+00:00", "author": {"@type": "Person", "name": "QaFaDaR", "url": "https://miuiforum.tr/#/u/QaFaDaR"}, "isPartOf": {"@type": "WebPage", "name": "Kök (Root)", "url": "https://miuiforum.tr/forum/root/"}, "keywords": "magisk, root, boot-img", "interactionStatistic": [{"@type": "InteractionCounter", "interactionType": "https://schema.org/CommentAction", "userInteractionCount": 0}, {"@type": "InteractionCounter", "interactionType": "https://schema.org/LikeAction", "userInteractionCount": 0}], "comment": []}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Forum", "item": "https://miuiforum.tr/"}, {"@type": "ListItem", "position": 2, "name": "Kök (Root)", "item": "https://miuiforum.tr/forum/root/"}, {"@type": "ListItem", "position": 3, "name": "Magisk ile root: boot / init_boot imajı yamalama yöntemi", "item": "https://miuiforum.tr/konu/5-magisk-ile-root-boot-init-boot-imaji-yamalama-yontemi/"}]}]}</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4466305699687991" crossorigin="anonymous"></script></head>
 <body><header><a href="/"><span>MIUITR</span> <b>Forum</b></a></header><main><nav class="crumb"><a href="/">Forum</a> › <a href="/forum/root/">Kök (Root)</a></nav>
 <h1><span class="pfx">Rehber</span>Magisk ile root: boot / init_boot imajı yamalama yöntemi</h1>
 <div class="meta">QaFaDaR · 2026-12-04 · 0 cevap · 10 görüntülenme</div>
 <a class="cta" href="/#/t/5">💬 Konuyu forumda aç ve cevap yaz</a>
-<article class="post" id="m4"><div class="who">QaFaDaR <span class="meta">· <time datetime="2026-12-04T08:23:32.492758+00:00">2026-12-04</time></span></div>Bootloader&#x27;ı açık bir cihazda en güvenli root yöntemi, Magisk uygulamasıyla stok imajı yamalamaktır. TWRP gerektirmez.<br>
-<br>
-<h3>Gerekenler</h3><br>
-- Bootloader kilidi açık cihaz<br>
-- Cihazda yüklü <strong>ROM ile birebir aynı sürümdeki</strong> fastboot ROM paketi<br>
-- Bilgisayarda ADB/Fastboot (platform-tools)<br>
-- Magisk uygulaması: https://github.com/topjohnwu/Magisk/releases<br>
-<br>
-<h3>Hangi imajı yamalamalıyım?</h3><br>
-- Android 13 ve sonrası ile çıkan cihazların çoğunda <strong>init_boot.img</strong><br>
-- Daha eski cihazlarda <strong>boot.img</strong><br>
-<br>
-Fastboot ROM paketini açın, `images` klasöründen ilgili dosyayı telefona kopyalayın.<br>
-<br>
-<h3>Adımlar</h3><br>
-- Magisk&#x27;i açın, <strong>Yükle → Bir dosya seç ve yamala</strong> deyin ve imajı seçin.<br>
-- Oluşan <strong>magisk_patched-xxxx.img</strong> dosyasını bilgisayara alın.<br>
-- Cihazı Fastboot moduna alıp şu komutları çalıştırın:<br>
-<br>
-```<br>
-fastboot flash init_boot magisk_patched.img<br>
-fastboot reboot<br>
-```<br>
-<br>
-(Eski cihazlarda `init_boot` yerine `boot` yazın.)<br>
-<br>
-&gt; Güncelleme alırken OTA root&#x27;u kaldırır. Yeni sürüm için aynı işlemi o sürümün imajıyla tekrarlayın; farklı sürümün imajını yüklemek bootloop&#x27;a yol açabilir.</article>
+<article class="post" id="m4"><div class="who">QaFaDaR <span class="meta">· <time datetime="2026-12-04T08:23:32.492758+00:00">2026-12-04</time></span></div><p>Bootloader&#x27;ı açık bir cihazda en güvenli root yöntemi, Magisk uygulamasıyla stok imajı yamalamaktır. TWRP gerektirmez.</p>
+<h2>Gerekenler</h2>
+<ul><li>Bootloader kilidi açık cihaz</li><li>Cihazda yüklü <strong>ROM ile birebir aynı sürümdeki</strong> fastboot ROM paketi</li><li>Bilgisayarda ADB/Fastboot (platform-tools)</li><li>Magisk uygulaması: https://github.com/topjohnwu/Magisk/releases</li></ul>
+<h2>Hangi imajı yamalamalıyım?</h2>
+<ul><li>Android 13 ve sonrası ile çıkan cihazların çoğunda <strong>init_boot.img</strong></li><li>Daha eski cihazlarda <strong>boot.img</strong></li></ul>
+<p>Fastboot ROM paketini açın, <code>images</code> klasöründen ilgili dosyayı telefona kopyalayın.</p>
+<h2>Adımlar</h2>
+<ul><li>Magisk&#x27;i açın, <strong>Yükle → Bir dosya seç ve yamala</strong> deyin ve imajı seçin.</li><li>Oluşan <strong>magisk_patched-xxxx.img</strong> dosyasını bilgisayara alın.</li><li>Cihazı Fastboot moduna alıp şu komutları çalıştırın:</li></ul>
+<p>```<br>fastboot flash init_boot magisk_patched.img<br>fastboot reboot<br>```</p>
+<p>(Eski cihazlarda <code>init_boot</code> yerine <code>boot</code> yazın.)</p>
+<blockquote>Güncelleme alırken OTA root&#x27;u kaldırır. Yeni sürüm için aynı işlemi o sürümün imajıyla tekrarlayın; farklı sürümün imajını yüklemek bootloop&#x27;a yol açabilir.</blockquote></article>
 <div class="chips"><span>#magisk</span><span>#root</span><span>#boot-img</span></div>
-<h2 style="font-size:17px;margin-top:26px">İlgili aramalar</h2><div class="chips"><a href="/#/search?q=magisk nedir">magisk nedir</a><a href="/#/search?q=root nedir">root nedir</a><a href="/#/search?q=boot-img nedir">boot-img nedir</a></div>
+<h2>İlgili konular</h2><ul class="list"><li><a href="/konu/6-magisk-kernelsu-ve-apatch-karsilastirmasi-hangisini-secmeli/">Magisk, KernelSU ve APatch karşılaştırması: hangisini seçmeli?</a></li></ul>
 <a class="cta" href="/#/t/5">Tartışmaya katıl →</a></main>
 <footer>© 2026 MIUITR Forum. Tüm hakları saklıdır. · <a href="/konular/">Tüm konular</a> · <a href="/#/rules">Şartlar ve kurallar</a> · <a href="/#/privacy">Gizlilik</a><br><small>Bağımsız kullanıcı topluluğudur; Xiaomi, Redmi, POCO, MIUI, HyperOS ve mi.com ile resmi bir bağı yoktur. Markalar sahiplerine aittir.</small></footer></body></html>
