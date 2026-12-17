@@ -17,6 +17,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from backup import dump_table  # noqa: E402  (aynı anon anahtar ve sayfalama)
+from seo_govde import RICH_TAG_RE, body_html, description, first_image  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = 'https://miuiforum.tr'
@@ -24,7 +25,8 @@ NAME = 'MIUITR Forum'
 OUT_DIRS = ['konu', 'forum', 'konular']
 MAX_TEXT = 5000  # JSON-LD gövde uzunluğu
 MAX_DEVICES = 6  # bir konuda öne çıkarılan cihaz sayısı
-MAX_RELATED = 30
+MAX_RELATED = 10  # sayfa altında bağlanan gerçek konu sayısı
+DEFAULT_IMAGE = f'{SITE}/img/logo-180.png'
 
 TR_MAP = str.maketrans('çğıöşüÇĞİÖŞÜ', 'cgiosuCGIOSU')
 
@@ -32,15 +34,6 @@ TR_MAP = str.maketrans('çğıöşüÇĞİÖŞÜ', 'cgiosuCGIOSU')
 DEVICE_RE = re.compile(
     r'\b((?:Xiaomi Pad|Redmi Pad|POCO Pad|Redmi Note|Xiaomi|Redmi|POCO|Poco)\s?'
     r'(?:[A-Z]\d{1,2}|\d{1,2})[A-Za-z]?(?:\s(?:Pro\+?|Pro Max|Max|Ultra|Lite|Plus|S|T|Turbo|5G|C|X|GT)\b)*)')
-
-# Konu türüne göre insanların gerçekte aradığı ifadeler (sayfada görünür "İlgili aramalar")
-SEARCH_PATTERNS = {
-    'rom': ['{d} Türkçe ROM', '{d} global ROM indir', '{d} stock ROM', '{d} fastboot ROM', '{d} recovery ROM',
-            '{d} HyperOS güncelleme', '{d} EEA ROM', '{d} Xiaomi.eu ROM', '{d} ROM yükleme', '{d} yazılım atma'],
-    'genel': ['{d} sorun çözümü', '{d} bootloader kilidi açma', '{d} root', '{d} WhatsApp ban sorunu',
-              '{d} TWRP', '{d} OrangeFox', '{d} Türkçe dil', '{d} pil sorunu', '{d} format atma', '{d} kullanıcı yorumları'],
-}
-RICH_TAG_RE = r'\[/?(?:u|color|size|font|left|center|right|justify|spoiler)(?:=[^\]]*)?\]'
 
 
 def slugify(text):
@@ -62,18 +55,6 @@ def strip_markup(body):
     return re.sub(r'\s+', ' ', s).strip()
 
 
-def body_html(body):
-    """Güvenli, sade HTML: kaçış + görsel + bağlantı + satır sonu"""
-    s = html.escape(body or '')
-    s = re.sub(RICH_TAG_RE, '', s)
-    s = re.sub(r'!\[[^\]]*\]\((https://[^\s)"]+)\)(\{tam\})?', r'<img src="\1" alt="" loading="lazy">', s)
-    s = re.sub(r'\[([^\]\n]+)\]\((https?://[^\s)"]+)\)(\{\w+\})?', r'<a href="\2" rel="nofollow ugc noopener" target="_blank">\1</a>', s)
-    s = re.sub(r'\*\*([^*\n]+)\*\*', r'<strong>\1</strong>', s)
-    s = re.sub(r'^#{1,3} (.+)$', r'<h3>\1</h3>', s, flags=re.M)
-    s = re.sub(r'^---$', '<hr>', s, flags=re.M)
-    return s.replace('\n', '<br>\n')
-
-
 def devices_of(t, text=''):
     found = [m.group(1).strip() for m in DEVICE_RE.finditer(f"{t['title']} {text}")]
     found += [d for d in [(t.get('rom') or {}).get('device', '')] if d]
@@ -86,12 +67,17 @@ def devices_of(t, text=''):
     return out[:MAX_DEVICES]
 
 
-def related_searches(t, forum, devs):
-    rom_like = 'rom' in t['title'].lower() or any('rom' in g for g in t.get('tags') or [])
-    kind = 'rom' if (forum or {}).get('is_rom') or t.get('rom') or rom_like else 'genel'
-    phrases = [p.format(d=d) for d in devs for p in SEARCH_PATTERNS[kind]]
-    phrases += [f'{tag} nedir' for tag in (t.get('tags') or [])[:3]]
-    return phrases[:MAX_RELATED]
+def related_topics(t, visible):
+    """Ortak etiketi veya bölümü olan gerçek konular (en çok ortak etiket önce)"""
+    tags = set(t.get('tags') or [])
+    score = lambda o: 2 * len(tags & set(o.get('tags') or [])) + (o['forum_id'] == t['forum_id'])  # noqa: E731
+    near = [o for o in visible if o['id'] != t['id'] and score(o)]
+    return sorted(near, key=lambda o: (-score(o), -o['id']))[:MAX_RELATED]
+
+
+def breadcrumb_ld(items):
+    return {'@type': 'BreadcrumbList', 'itemListElement': [
+        {'@type': 'ListItem', 'position': i, 'name': n, 'item': SITE + path} for i, (n, path) in enumerate(items, 1)]}
 
 
 CSS = """:root{color-scheme:dark}body{margin:0;font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1115;color:#e7e9ee}
@@ -101,10 +87,10 @@ h1{font-size:26px;line-height:1.3;margin:10px 0}.pfx{display:inline-block;backgr
 .meta{color:#9aa3b2;font-size:14px}.post{background:#151820;border:1px solid #262b36;border-radius:12px;padding:16px;margin:14px 0;overflow-wrap:anywhere}
 .post .who{font-weight:700;margin-bottom:8px}.post img{max-width:100%;height:auto;border-radius:8px}.cta{display:inline-block;background:#ff6900;color:#fff;border-radius:10px;padding:12px 20px;font-weight:700;text-decoration:none;margin:10px 0}
 .chips a,.chips span{display:inline-block;border:1px solid #262b36;border-radius:999px;padding:2px 10px;margin:3px;font-size:13px;color:#c9ced8;text-decoration:none}
-ul.list{padding-left:18px}ul.list li{margin:6px 0}footer{color:#9aa3b2;font-size:13px;text-align:center;padding:30px 16px}"""
+h2{font-size:20px;line-height:1.35;margin:22px 0 8px}code{background:#262b36;border-radius:4px;padding:1px 5px}.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid #262b36;padding:7px 10px;text-align:left}blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #ff6900}hr{border:0;border-top:1px solid #262b36}ul.list{padding-left:18px}ul.list li{margin:6px 0}footer{color:#9aa3b2;font-size:13px;text-align:center;padding:30px 16px}"""
 
 
-def page(title, desc, path, body, ld=None, keywords=''):
+def page(title, desc, path, body, ld=None, keywords='', image=''):
     url = SITE + path
     ld_json = json.dumps(ld, ensure_ascii=False).replace('</', '<\\/') if ld else ''
     ld_tag = f'<script type="application/ld+json">{ld_json}</script>' if ld else ''
@@ -116,7 +102,8 @@ def page(title, desc, path, body, ld=None, keywords=''):
 <link rel="canonical" href="{url}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="{NAME}"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{url}">
-<meta name="twitter:card" content="summary"><meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:image" content="{html.escape(image or DEFAULT_IMAGE)}">
+<meta name="twitter:card" content="{'summary_large_image' if image else 'summary'}"><meta name="robots" content="index,follow,max-image-preview:large">
 <style>{CSS}</style>{ld_tag}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4466305699687991" crossorigin="anonymous"></script></head>
 <body><header><a href="/"><span>MIUITR</span> <b>Forum</b></a></header><main>{body}</main>
 <footer>© {datetime.date.today().year} {NAME}. Tüm hakları saklıdır. · <a href="/konular/">Tüm konular</a> · <a href="/#/rules">Şartlar ve kurallar</a> · <a href="/#/privacy">Gizlilik</a><br><small>Bağımsız kullanıcı topluluğudur; Xiaomi, Redmi, POCO, MIUI, HyperOS ve mi.com ile resmi bir bağı yoktur. Markalar sahiplerine aittir.</small></footer></body></html>"""
@@ -128,10 +115,10 @@ def write(path, content):
     f.write_text(content, encoding='utf8', newline='\n')
 
 
-def topic_ld(t, forum, posts, plain, devs, path, name):
+def topic_ld(t, forum, posts, plain, devs, path, name, image):
     author = name(t['author_id'])
-    return {
-        '@context': 'https://schema.org', '@type': 'DiscussionForumPosting',
+    posting = {
+        '@type': 'DiscussionForumPosting',
         'headline': t['title'][:110], 'text': plain[:MAX_TEXT], 'url': SITE + path,
         'datePublished': t['created_at'], 'dateModified': t.get('last_post_at') or t['created_at'],
         'author': {'@type': 'Person', 'name': author, 'url': f'{SITE}/#/u/{author}'},
@@ -144,22 +131,27 @@ def topic_ld(t, forum, posts, plain, devs, path, name):
         'comment': [{'@type': 'Comment', 'text': strip_markup(p['body'])[:1000], 'datePublished': p['created_at'],
                      'author': {'@type': 'Person', 'name': name(p['author_id'])}} for p in posts[1:20]],
     }
+    if image:
+        posting = {**posting, 'image': image}
+    trail = breadcrumb_ld([('Forum', '/'), (forum['name'], f'/forum/{forum["slug"]}/'), (t['title'], path)])
+    return {'@context': 'https://schema.org', '@graph': [posting, trail]}
 
 
-def render_topic(t, forum, posts, users):
-    plain = strip_markup(posts[0]['body'] if posts else '')
+def render_topic(t, forum, posts, users, visible, paths):
+    first = posts[0]['body'] if posts else ''
+    plain = strip_markup(first)
+    image = first_image(first)
     devs = devices_of(t, plain)
-    rel = related_searches(t, forum, devs)
-    desc = (plain[:155] + '…') if len(plain) > 155 else (plain or t['title'])
+    desc = description(first, strip_markup, t['title'])
     name = lambda uid: (users.get(uid) or {}).get('username') or 'Üye'  # noqa: E731
     path = topic_path(t)
     spa = f'/#/t/{t["id"]}'
     posts_html = ''.join(
         f'<article class="post" id="m{p["id"]}"><div class="who">{html.escape(name(p["author_id"]))} '
-        f'<span class="meta">· <time datetime="{p["created_at"]}">{p["created_at"][:10]}</time></span></div>{body_html(p["body"])}</article>'
+        f'<span class="meta">· <time datetime="{p["created_at"]}">{p["created_at"][:10]}</time></span></div>{body_html(p["body"], paths, t["title"])}</article>'
         for p in posts)
     tags = ''.join(f'<span>#{html.escape(g)}</span>' for g in t.get('tags') or [])
-    rel_html = ''.join(f'<a href="/#/search?q={html.escape(q)}">{html.escape(q)}</a>' for q in rel)
+    rel_html = ''.join(f'<li><a href="{paths[o["id"]]}">{html.escape(o["title"])}</a></li>' for o in related_topics(t, visible))
     pfx = f'<span class="pfx">{html.escape(t["prefix"])}</span>' if t.get('prefix') else ''
     body = f"""<nav class="crumb"><a href="/">Forum</a> › <a href="/forum/{forum['slug']}/">{html.escape(forum['name'])}</a></nav>
 <h1>{pfx}{html.escape(t['title'])}</h1>
@@ -167,10 +159,10 @@ def render_topic(t, forum, posts, users):
 <a class="cta" href="{spa}">💬 Konuyu forumda aç ve cevap yaz</a>
 {posts_html}
 {f'<div class="chips">{tags}</div>' if tags else ''}
-{f'<h2 style="font-size:17px;margin-top:26px">İlgili aramalar</h2><div class="chips">{rel_html}</div>' if rel_html else ''}
+{f'<h2>İlgili konular</h2><ul class="list">{rel_html}</ul>' if rel_html else ''}
 <a class="cta" href="{spa}">Tartışmaya katıl →</a>"""
-    keywords = ', '.join(dict.fromkeys((t.get('tags') or []) + devs + rel[:8]))
-    write(path, page(f'{t["title"]} | {NAME}', desc, path, body, topic_ld(t, forum, posts, plain, devs, path, name), keywords))
+    keywords = ', '.join(dict.fromkeys((t.get('tags') or []) + devs))
+    write(path, page(f'{t["title"]} | {NAME}', desc, path, body, topic_ld(t, forum, posts, plain, devs, path, name, image), keywords, image))
 
 
 def render_lists(forums, visible):
@@ -190,7 +182,12 @@ def render_lists(forums, visible):
 def write_sitemap(forums, visible):
     today = datetime.date.today().isoformat()
     urls = [(f'{SITE}/', today, '1.0'), (f'{SITE}/konular/', today, '0.8')]
-    urls += [(f'{SITE}/forum/{f["slug"]}/', today, '0.7') for f in forums.values()]
+    latest = {}  # bölüm tarihi = bölümdeki son hareket (her gün "bugün" yazmak yanıltıcıdır)
+    for t in visible:
+        day = (t.get('last_post_at') or t['created_at'])[:10]
+        latest = {**latest, t['forum_id']: max(day, latest.get(t['forum_id'], ''))}
+    # Konusu olmayan bölümler boş sayfadır, haritaya girmez
+    urls += [(f'{SITE}/forum/{f["slug"]}/', latest[f['id']], '0.7') for f in forums.values() if f['id'] in latest]
     urls += [(SITE + topic_path(t), (t.get('last_post_at') or t['created_at'])[:10], '0.9' if t.get('pinned') else '0.6') for t in visible]
     xml = ''.join(f'<url><loc>{html.escape(u)}</loc><lastmod>{m}</lastmod><priority>{p}</priority></url>\n' for u, m, p in urls)
     (ROOT / 'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{xml}</urlset>\n',
@@ -225,8 +222,9 @@ def main():
     for d in OUT_DIRS:
         shutil.rmtree(ROOT / d, ignore_errors=True)  # silinen konular da düşsün
     visible = [t for t in topics if t['forum_id'] in forums]
+    paths = {t['id']: topic_path(t) for t in visible}
     for t in visible:
-        render_topic(t, forums[t['forum_id']], by_topic.get(t['id'], []), users)
+        render_topic(t, forums[t['forum_id']], by_topic.get(t['id'], []), users, visible, paths)
     render_lists(forums, visible)
     n = write_sitemap(forums, visible)
     write_rss(visible, users)

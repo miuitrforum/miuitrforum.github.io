@@ -39,7 +39,7 @@ export function adSlot(name, cls = '') {
 
 /** AdSense yokken üst alanda gösterilen sitenin kendi reklamı: FMKOS Prime (728x90 / esnek leaderboard) */
 function topHouseAd() {
-  const devs = FMKOS.devices.map((d) => `<img src="${esc(d.img)}" alt="${esc(d.name)}" loading="lazy">`).join('');
+  const devs = FMKOS.devices.slice(0, 3).map((d) => `<img src="${esc(d.img)}" alt="${esc(d.name)}" loading="lazy">`).join('');
   return `<div class="ad ad-house"><span class="ad-lbl">Reklam</span>
     <a class="lb" href="${esc(FMKOS.promo)}" target="_blank" rel="noopener sponsored" aria-label="FMKOS Prime">
       <span class="lb-glow"></span>

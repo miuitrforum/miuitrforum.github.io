@@ -1,5 +1,5 @@
 // Okuma sayfaları: ana sayfa, forum, konu, ROM'lar, yeni mesajlar, arama, üyeler, sabit sayfalar
-import { canShareRom } from './featured.js';
+import { canShareRom, FMKOS } from './featured.js';
 import { api } from './api.js';
 import { SITE, ADS } from './config.js';
 import { adSlot } from './ads.js';
@@ -85,13 +85,14 @@ export const apkNotice = (slug, full = false) => (slug === APK_SLUG ? (full ? ap
 // ---------- Konu ----------
 function romCard(rom) {
   const url = safeUrl(rom.url); const mirror = safeUrl(rom.mirror || '');
+  const isPanel = String(url || '').startsWith(FMKOS.site); // FMKOS dosyaları yalnızca panelden verilir
   return `<div class="rom-card"><div>
       <div class="rom-dev">📦 ${esc(rom.device)}</div>
       <div class="rom-spec">${rom.version ? `<span>Sürüm: <b>${esc(rom.version)}</b></span>` : ''}${rom.android ? `<span>Android: <b>${esc(rom.android)}</b></span>` : ''}${rom.size ? `<span>Boyut: <b>${esc(rom.size)}</b></span>` : ''}</div>
-      <div class="hint" style="margin-top:8px">⚠️ Yüklemeden önce yedek alın. Dosyalar üçüncü taraf bağlantılardadır; sorumluluk paylaşana aittir.</div>
+      <div class="hint" style="margin-top:8px">⚠️ ${isPanel ? 'Kurulum verileri siler, önce yedek alın. ROM ve lisans yalnızca resmî panelden verilir.' : 'Yüklemeden önce yedek alın. Dosyalar üçüncü taraf bağlantılardadır; sorumluluk paylaşana aittir.'}</div>
     </div><div class="rom-actions">
-      ${url ? `<a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener nofollow">⬇ İndir</a>` : ''}
-      ${mirror ? `<a class="btn" href="${esc(mirror)}" target="_blank" rel="noopener nofollow">Yedek link</a>` : ''}
+      ${url ? `<a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener nofollow">${isPanel ? 'Panele git' : '⬇ İndir'}</a>` : ''}
+      ${mirror ? `<a class="btn" href="${esc(mirror)}" target="_blank" rel="noopener nofollow">${isPanel ? 'Telegram' : 'Yedek link'}</a>` : ''}
     </div></div>`;
 }
 

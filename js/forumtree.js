@@ -52,7 +52,9 @@ const link = (href, label) => `<li><a href="${href}">${esc(label)}</a></li>`;
 export function crumbs(tree, slug, { withForum = false, bottom = false } = {}) {
   const { cat, parent, forum } = pathOf(tree, slug);
   const items = [link('#/', 'Ana sayfa')];
-  if (cat) items.push(link(`#/c/${cat.id}`, cat.name));
+  // Kategoriyle aynı adlı bölümde (FMKOS Prime) ad iki kez yazılmaz
+  const sameName = cat && cat.name === (parent || forum)?.name && (parent || withForum);
+  if (cat && !sameName) items.push(link(`#/c/${cat.id}`, cat.name));
   if (parent) items.push(link(`#/f/${parent.slug}`, parent.name));
   if (withForum && forum) items.push(link(`#/f/${forum.slug}`, forum.name));
   return `<nav class="bc${bottom ? ' bc-b' : ''}" aria-label="Gezinme izi"><ol>${items.join('')}</ol></nav>`;
