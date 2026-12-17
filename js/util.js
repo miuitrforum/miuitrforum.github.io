@@ -112,7 +112,7 @@ export function ago(date) {
 
 export const num = (n) => new Intl.NumberFormat('tr-TR', { notation: 'compact', maximumFractionDigits: 1 }).format(n || 0);
 
-const DEFAULT_AVATAR = '/img/logo.webp';
+const DEFAULT_AVATAR = '/img/logo.webp?v=2';
 export function avatar(user, size = 40) {
   const name = user?.username || '?';
   const raw = user?.avatar_url || '';
