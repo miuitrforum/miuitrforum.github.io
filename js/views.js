@@ -295,7 +295,7 @@ export async function members(el, { query }) {
 }
 
 // ---------- Sabit sayfalar ----------
-const UPDATED = '4 Aralık 2026';
+const UPDATED = '17 Aralık 2026';
 
 export const DISCLAIMER_HTML = `
   <p><b>MIUITR Forum bağımsız bir kullanıcı topluluğudur.</b> Xiaomi Corporation, Xiaomi Communications Co., Ltd., Redmi, POCO, MIUI, HyperOS markaları ve
@@ -360,7 +360,7 @@ export const RULES_HTML = `
 export const PRIVACY_HTML = `
   <p class="hint">Son güncelleme: ${UPDATED}. Bu metin 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında aydınlatma amacı taşır.</p>
   <h3>Toplanan veriler</h3>
-  <p>Kayıt için yalnızca <b>e-posta adresin</b> ve seçtiğin <b>kullanıcı adı</b> saklanır. E-posta adresin diğer üyelere hiçbir zaman gösterilmez.
+  <p>Kayıt için <b>adın ve soyadın</b>, <b>e-posta adresin</b> ve seçtiğin <b>kullanıcı adı</b> saklanır. Ad soyad ve e-posta bilgilerini yalnızca sen ve site yönetimi görebilir, diğer üyelere gösterilmez.
   Şifren şifrelenmiş (hash) olarak saklanır; biz dahil kimse göremez.</p>
   <h3>Herkese açık bilgiler</h3>
   <p>Mesajların, konuların, profil bilgilerin, profil resmin, rozetlerin ve sohbet mesajların herkese açıktır. Giriş yaptığında kullanıcı adın

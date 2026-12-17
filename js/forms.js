@@ -152,8 +152,9 @@ export function login(el, { go }) {
 export function register(el, { go }) {
   if (api.me()) return go('#/');
   el.innerHTML = `<form class="card auth-box" id="rf"><div class="card-h"><h2>Topluluğa katıl</h2></div><div class="card-b">
+    <div class="field"><label for="rName">Ad soyad</label><input id="rName" required minlength="2" maxlength="80" pattern=".*\\S.*\\S.*" title="Adını ve soyadını yaz" autocomplete="name"><span class="hint">Diğer üyelere gösterilmez</span></div>
     <div class="field"><label>Kullanıcı adı</label><input id="rUser" required pattern="[A-Za-z0-9_.\\-]{3,24}" title="3-24 karakter: harf, rakam, _ . -" autocomplete="username"><span class="hint">3-24 karakter; harf, rakam, _ . -</span></div>
-    <div class="field"><label>E-posta</label><input id="rEmail" type="email" required autocomplete="email"></div>
+    <div class="field"><label>E-posta</label><input id="rEmail" type="email" required autocomplete="email"><span class="hint">Doğrulama gerekmez. Şifreni unutursan bağlantı bu adrese gelir, doğru yaz</span></div>
     <div class="field"><label>Şifre</label><input id="rPass" type="password" required minlength="8" autocomplete="new-password"><span class="hint">En az 8 karakter</span></div>
     <label class="row sm consent"><input type="checkbox" required> <span><button type="button" class="linkish" data-doc="rules">Kullanım Şartları ve Kuralları</button> (sorumluluk reddi dahil) ve <button type="button" class="linkish" data-doc="privacy">Gizlilik Politikası</button>'nı okudum, kabul ediyorum. MIUITR Forum'un Xiaomi ile resmi bir bağı olmadığını biliyorum.</span></label>
     <button class="btn pri" style="width:100%" type="submit">Kayıt ol</button>
@@ -168,7 +169,7 @@ export function register(el, { go }) {
     e.preventDefault();
     busy(e.submitter, async () => {
       try {
-        const r = await api.signUp({ username: $('#rUser', el).value.trim(), email: $('#rEmail', el).value.trim(), password: $('#rPass', el).value });
+        const r = await api.signUp({ fullName: $('#rName', el).value.trim(), username: $('#rUser', el).value.trim(), email: $('#rEmail', el).value.trim(), password: $('#rPass', el).value });
         if (r.needsConfirm) {
           el.innerHTML = '<div class="card auth-box"><div class="card-b empty">📧 Onay e-postası gönderildi. Gelen kutundaki bağlantıya tıkla, sonra giriş yap.</div></div>';
         } else { toast('Kaydın tamamlandı, hoş geldin!'); go('#/'); }

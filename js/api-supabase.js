@@ -108,12 +108,12 @@ export const api = {
       }, 0);
     });
   },
-  async signUp({ email, password, username }) {
+  async signUp({ email, password, username, fullName }) {
     const { data: taken } = await sb.from('profiles').select('id').ilike('username', ilikeExact(username)).maybeSingle();
     if (taken) throw new Error('Bu kullanıcı adı alınmış.');
     const { data, error } = await sb.auth.signUp({
       email, password,
-      options: { data: { username }, emailRedirectTo: location.origin + location.pathname },
+      options: { data: { username, full_name: fullName }, emailRedirectTo: location.origin + location.pathname },
     });
     if (error) throw error;
     return { needsConfirm: !data.session };
