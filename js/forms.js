@@ -1,9 +1,10 @@
 // Etkileşim sayfaları: konu açma, giriş/kayıt, profil, canlı sohbet
 import { canShareRom, romNotice } from './featured.js';
 import { api } from './api.js';
+import { forumTree, forumGroups, crumbs, fmkosMemberForum, isFmkos, FMKOS_SLUG } from './forumtree.js';
 import { SITE } from './config.js';
 import { esc, format, ago, num, avatar, userLink, ROLE_LABEL, toast, errMsg, safeUrl, modal, compressImage, $, $$ } from './util.js';
-import { editorHtml, bindEditor, isUploading, editorValue, topicRow, prefixTag, RULES_HTML, PRIVACY_HTML } from './views.js';
+import { editorHtml, bindEditor, isUploading, editorValue, prefixTag, RULES_HTML, PRIVACY_HTML } from './views.js';
 
 const needLogin = (el) => {
   el.innerHTML = `<div class="card auth-box"><div class="card-b empty">Bu sayfa için giriş yapmalısın.<br><br>
@@ -14,13 +15,16 @@ const busy = async (btn, fn) => { btn.disabled = true; try { await fn(); } final
 // ---------- Yeni konu ----------
 export async function compose(el, { query, go }) {
   if (!api.me()) return needLogin(el);
-  const forums = (await api.forumList()).filter((f) => !f.staff_only || canShareRom());
-  const sel = forums.find((f) => f.slug === query.f) || (query.f === 'fmkos-prime' ? forums.find((f) => f.slug === 'hyperos-4') : null) || forums.find((f) => f.slug === 'sohbet') || forums[0];
-  el.innerHTML = `<div class="page-h"><div><h1>✍️ Yeni konu</h1><p>Bilgini paylaş, soru sor, deneyimini anlat.</p></div></div>
+  const tree = await forumTree();
+  const groups = forumGroups(tree).map((g) => ({ ...g, forums: g.forums.filter((f) => !f.staff_only || canShareRom()) })).filter((g) => g.forums.length);
+  const forums = groups.flatMap((g) => g.forums);
+  const bySlug = (slug) => forums.find((f) => f.slug === slug);
+  const sel = bySlug(query.f) || (query.f === FMKOS_SLUG ? fmkosMemberForum(tree) : null) || bySlug('sohbet') || forums[0];
+  if (!sel) { el.innerHTML = '<div class="card"><div class="empty">Konu açabileceğin bir bölüm bulunamadı.</div></div>'; return; }
+  el.innerHTML = `<div id="cfCrumbs">${crumbs(tree, sel.slug, { withForum: true })}</div><div class="page-h"><h1>Konu aç</h1></div>
   <form class="card" id="cf"><div class="card-b">
-    <div class="grid2">
-      <div class="field"><label>Bölüm</label><select id="cfForum">${forums.filter((f) => !f.parent_id).flatMap((p) => [p, ...forums.filter((x) => x.parent_id === p.id)]).map((f) => `<option value="${f.id}" data-rom="${f.is_rom}" ${f.id === sel.id ? 'selected' : ''}>${f.parent_id ? '   └ ' : ''}${esc(f.icon)} ${esc(f.name)}</option>`).join('')}</select></div>
-    </div>
+    <div class="field"><label for="cfForum">Bölüm</label><select id="cfForum">${groups.map(({ cat, forums: list }) => `<optgroup label="${esc(cat.name)}">${list.map((f) => `<option value="${f.id}" data-slug="${esc(f.slug)}" data-rom="${f.is_rom}" ${f.id === sel.id ? 'selected' : ''}>${f.parent_id ? '&nbsp;&nbsp;&nbsp;└ ' : ''}${esc(f.name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+    <p class="fk-rule" id="fkRule" hidden>Bu bölümde yalnızca FMKOS Prime ile ilgili konu açabilirsin. Cihazını ve kurulu sürümü yazarsan daha hızlı cevap alırsın.</p>
     <div id="romNotice" hidden>${romNotice()}</div>
     <input type="hidden" id="cfPrefix" value="">
     <div class="cf-title"><div class="dd pfx-dd"><button type="button" class="icon-btn pfx-btn" id="cfPfxBtn" aria-label="Önek seç">(Önek yok) ▾</button>
@@ -41,7 +45,7 @@ export async function compose(el, { query, go }) {
     ${editorHtml('cfBody', '', 'Detayları yaz: özellikler, kurulum adımları, değişiklik listesi…', { rows: 12 })}
     <div class="cf-row"><label for="cfTags">Etiketler:</label><div><input id="cfTags" class="input" maxlength="120" placeholder="ör. poco-f6, hyperos3"><p class="hint">Birden fazla etiket virgülle ayrılmalıdır.</p></div></div>
     <div id="cfBodyPrev" class="cf-full-prev" hidden></div>
-    <div class="cf-actions"><button class="btn pri" type="submit">✎ Paylaş</button><button type="button" class="btn" id="cfPrevBtn">👁 Önizleme yap</button></div>
+    <div class="cf-actions"><button class="btn pri" type="submit">Konuyu paylaş</button><button type="button" class="btn" id="cfPrevBtn">Önizleme</button></div>
   </div></form>`;
   bindEditor(el);
   const romBox = $('#romFields', el); const isRom = $('#cfIsRom', el);
@@ -49,6 +53,9 @@ export async function compose(el, { query, go }) {
   const syncRom = () => {
     if (!admin) isRom.checked = false;
     romBox.hidden = !isRom.checked;
+    const slug = $('#cfForum', el).selectedOptions[0]?.dataset.slug;
+    $('#cfCrumbs', el).innerHTML = crumbs(tree, slug, { withForum: true });
+    $('#fkRule', el).hidden = !isFmkos(tree, slug);
     $('#romNotice', el).hidden = admin || $('#cfForum', el).selectedOptions[0]?.dataset.rom !== 'true';
   };
   const prev = () => { const p = $('#cfPrefix', el).value; $('#cfPfxBtn', el).innerHTML = `${p ? prefixTag(p) : '(Önek yok)'} ▾`; };
@@ -87,7 +94,7 @@ export async function compose(el, { query, go }) {
     busy(e.submitter, async () => {
       try {
         const id = await api.createTopic({ forumId: +$('#cfForum', el).value, title, prefix: $('#cfPrefix', el).value, tags, rom, body });
-        toast('Konun yayınlandı 🎉'); go(`#/t/${id}`);
+        toast('Konun yayınlandı'); go(`#/t/${id}`);
       } catch (err) { toast(errMsg(err), 'err'); }
     });
   });

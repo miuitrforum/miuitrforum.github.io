@@ -6,7 +6,7 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY, SITE } from './config.js';
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true } });
 const PS = SITE.pageSize;
 const AUTHOR = 'author:profiles!topics_author_id_fkey(id,username,avatar_url,role,verified)';
-const LAST = 'last:profiles!topics_last_poster_id_fkey(username,role,verified)';
+const LAST = 'last:profiles!topics_last_poster_id_fkey(username,role,verified,avatar_url)';
 const TOPIC_SEL = `*, ${AUTHOR}, ${LAST}, forum:forums(slug,name,icon)`;
 const BADGES = 'user_badges(granted_at, badge:badges(*))';
 let ignoredCache = null;
@@ -67,6 +67,15 @@ export function groupForums(cats, forums) {
   })).filter((c) => c.forums.length);
 }
 
+/** Bölümlere son konularını ekler */
+async function withLast(forums) {
+  const ids = forums.map((f) => f.last_topic_id).filter(Boolean);
+  if (!ids.length) return forums.map((f) => ({ ...f, last: null }));
+  const lasts = await sb.from('topics').select(`id,title,prefix,last_post_at,${LAST}`).in('id', ids).then(ok);
+  const byId = new Map(lasts.map((t) => [t.id, t]));
+  return forums.map((f) => ({ ...f, last: byId.get(f.last_topic_id) || null }));
+}
+
 let pageInfo = {};
 let trackPage = () => {};
 
@@ -124,18 +133,15 @@ export const api = {
       sb.from('categories').select('*').order('sort').then(ok),
       sb.from('forums').select('*').order('sort').then(ok),
     ]);
-    const ids = forums.map((f) => f.last_topic_id).filter(Boolean);
-    const lasts = ids.length
-      ? await sb.from('topics').select(`id,title,prefix,last_post_at,${LAST}`).in('id', ids).then(ok)
-      : [];
-    const byId = Object.fromEntries(lasts.map((t) => [t.id, t]));
-    return groupForums(cats, forums.map((f) => ({ ...f, last: byId[f.last_topic_id] || null })));
+    return groupForums(cats, await withLast(forums));
   },
+  /** Yalnızca kategori adları (gezinme izi için) */
+  async categoryList() { return sb.from('categories').select('id,name,sort').order('sort').then(ok); },
   async forum(slug) {
     const f = await sb.from('forums').select('*').eq('slug', slug).maybeSingle().then(ok);
     if (!f) return null;
     const [subs, parent] = await Promise.all([
-      sb.from('forums').select('*').eq('parent_id', f.id).order('sort').then(ok),
+      sb.from('forums').select('*').eq('parent_id', f.id).order('sort').then(ok).then(withLast),
       f.parent_id ? sb.from('forums').select('slug,name,icon').eq('id', f.parent_id).maybeSingle().then(ok) : null,
     ]);
     return { ...f, subs, parent };

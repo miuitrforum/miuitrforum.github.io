@@ -3,7 +3,7 @@ import { api } from './api.js';
 import { SITE, FOUNDER_ID } from './config.js';
 import { esc, format, avatar, toast, errMsg, safeUrl, compressImage, $, $$ } from './util.js';
 import { userCard, badgesOf, badgeIcon } from './profilecard.js';
-import { topicRow, topicHead } from './views.js';
+import { topicRow } from './views.js';
 import { profilePostRow, bindProfilePostDelete } from './pages.js';
 
 
@@ -50,7 +50,7 @@ export async function profile(el, { params, query, go }) {
   if (tab === 'yonetim' && isFounder) return adminPanel(box, u, go);
   if (tab === 'mesajlar') return profileWall(box, u);
   const { items } = await api.topics({ authorId: u.id, sort: 'new' });
-  box.innerHTML = items.length ? topicHead() + items.map((t) => topicRow(t)).join('') : '<div class="empty">Henüz konu açmamış.</div>';
+  box.innerHTML = items.length ? items.map((t) => topicRow(t)).join('') : '<div class="empty">Henüz konu açmamış.</div>';
 }
 
 // ---------- Profil mesajları (duvar) ----------

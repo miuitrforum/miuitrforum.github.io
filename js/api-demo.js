@@ -110,6 +110,7 @@ export const api = {
     })));
   },
   async forum(slug) { return wait(FORUMS.find((f) => f.slug === slug) || null); },
+  async categoryList() { return wait(CATS); },
   async forumList() { return wait(FORUMS); },
 
   async topics(o = {}) {

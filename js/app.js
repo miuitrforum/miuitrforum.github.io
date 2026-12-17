@@ -4,6 +4,8 @@ import { SITE } from './config.js';
 import { esc, ago, num, avatar, userLink, toast, errMsg, $, $$ } from './util.js';
 import * as V from './views.js';
 import * as F from './forms.js';
+import * as L from './forumlist.js';
+import { icon } from './icons.js';
 import { profile } from './profile.js';
 import { account } from './account.js';
 import { messages } from './messages.js';
@@ -12,8 +14,9 @@ import { whatsNew, onlinePage, setOnline } from './pages.js';
 import { adSlot, fillAds, onPageView, initAds } from './ads.js';
 
 const ROUTES = [
-  [/^\/?$/, V.home, 'home'],
-  [/^\/f\/([\w-]+)$/, V.forum, 'home', ['slug']],
+  [/^\/?$/, L.home, 'home'],
+  [/^\/c\/(\d+)$/, L.category, 'home', ['id']],
+  [/^\/f\/([\w-]+)$/, L.forum, 'home', ['slug']],
   [/^\/t\/(\d+)$/, V.topic, 'home', ['id']],
   [/^\/roms$/, V.roms, 'roms'],
   [/^\/new-posts$/, V.newPosts, 'new-posts'],
@@ -68,7 +71,9 @@ async function render() {
   const dec = (s) => { try { return decodeURIComponent(s); } catch { return s; } };
   const params = Object.fromEntries(keys.map((k, i) => [k, m[i + 1] === undefined ? undefined : dec(m[i + 1])]));
   if (query.p !== undefined) query.p = String(Math.max(1, Math.floor(+query.p) || 1));
-  $$('#nav a').forEach((a) => a.classList.toggle('on', a.dataset.nav === nav));
+  // Menüde kendi bağlantısı olan bölümler (FMKOS Prime, APK) doğrudan işaretlenir
+  const direct = $$('#nav a').find((a) => a.getAttribute('href') === `#${path}`);
+  $$('#nav a').forEach((a) => a.classList.toggle('on', direct ? a === direct : a.dataset.nav === nav));
   $('.layout').classList.toggle('full', full);
   view.style.animation = 'none'; void view.offsetWidth; view.style.animation = '';
   if (!query.post) window.scrollTo(0, 0);
@@ -103,20 +108,20 @@ function header() {
     return;
   }
   area.innerHTML = `
-    <a class="btn sm pri" href="#/new" title="Yeni konu">＋ Konu</a>
-    <a class="icon-btn" href="#/messages" title="Özel mesajlar" aria-label="Özel mesajlar">✉️<span class="badge" id="dmBadge" hidden></span></a>
-    <a class="icon-btn" href="#/whats-new?tab=profil" title="Profil mesajları" aria-label="Profil mesajları">💬</a>
-    <div class="dd" id="notifDd"><button class="icon-btn" id="notifBtn" aria-label="Bildirimler">🔔<span class="badge" id="notifBadge" hidden></span></button>
+    <a class="btn sm pri" href="#/new" title="Konu aç">${icon('edit', 14)}<span>Konu aç</span></a>
+    <a class="icon-btn" href="#/messages" title="Özel mesajlar" aria-label="Özel mesajlar">${icon('mail', 17)}<span class="badge" id="dmBadge" hidden></span></a>
+    <a class="icon-btn" href="#/whats-new?tab=profil" title="Profil mesajları" aria-label="Profil mesajları">${icon('chat', 17)}</a>
+    <div class="dd" id="notifDd"><button class="icon-btn" id="notifBtn" aria-label="Bildirimler">${icon('bell', 17)}<span class="badge" id="notifBadge" hidden></span></button>
       <div class="dd-menu" id="notifMenu"><div class="empty sm">Yükleniyor…</div></div></div>
     <div class="dd" id="userDd"><button class="icon-btn" style="padding:0;overflow:hidden" aria-label="Hesabım">${avatar(me, 36)}</button>
       <div class="dd-menu">
         <div style="padding:8px 12px"><b>${esc(me.username)}</b><div class="hint">${num(me.post_count)} mesaj</div></div>
-        <a href="#/u/${encodeURIComponent(me.username)}">👤 Profilim</a>
-        <a href="#/messages">✉️ Mesajlarım</a>
-        <a href="#/account/detaylar">🪪 Kişisel detaylar</a>
-        <a href="#/account/guvenlik">🛡️ Şifre ve güvenlik</a>
-        <a href="#/account/tercihler">⚙️ Tercihler</a>
-        <button id="logoutBtn">🚪 Çıkış yap</button>
+        <a href="#/u/${encodeURIComponent(me.username)}">Profilim</a>
+        <a href="#/messages">Mesajlarım</a>
+        <a href="#/account/detaylar">Kişisel detaylar</a>
+        <a href="#/account/guvenlik">Şifre ve güvenlik</a>
+        <a href="#/account/tercihler">Tercihler</a>
+        <button id="logoutBtn">Çıkış yap</button>
       </div></div>`;
   $('#logoutBtn').addEventListener('click', async () => { await api.signOut(); toast('Çıkış yapıldı'); go('#/'); });
   $('#notifBtn').addEventListener('click', openNotifs);
@@ -244,9 +249,18 @@ function startPresence() {
 // ---------- Başlatma ----------
 function bindChrome() {
   $('#year').textContent = new Date().getFullYear();
+  const paintTheme = () => {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    $('#themeBtn').innerHTML = icon(dark ? 'sun' : 'moon', 17);
+    $('#themeBtn').title = dark ? 'Açık temaya geç' : 'Koyu temaya geç';
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#12304a' : '#185886';
+  };
+  paintTheme();
+  $('#menuBtn').innerHTML = icon('menu', 18);
   $('#themeBtn').addEventListener('click', () => {
     const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = t;
+    paintTheme();
     try { localStorage.setItem('theme', t); } catch { /* yok say */ }
   });
   $('#menuBtn').addEventListener('click', () => { $('#nav').classList.toggle('open'); $('#searchForm').classList.toggle('open'); });

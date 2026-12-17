@@ -2,7 +2,7 @@
 <html lang="tr" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="build" content="c0b1613187">
+  <meta name="build" content="d1e8dfb83a">
   <meta name="google-adsense-account" content="ca-pub-4466305699687991">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4466305699687991" crossorigin="anonymous"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -24,10 +24,12 @@
   <link rel="icon" type="image/png" href="/img/favicon.png">
   <link rel="apple-touch-icon" href="/img/logo-180.png">
   <link rel="preconnect" href="https://esm.sh">
-  <script type="importmap">{"imports": {"./js/account-extra.js": "./js/account-extra.js?v=10a8f491b0", "./js/account.js": "./js/account.js?v=a9701be7f5", "./js/ads.js": "./js/ads.js?v=2714b0cf80", "./js/api-demo.js": "./js/api-demo.js?v=e2c458c1c4", "./js/api-supabase.js": "./js/api-supabase.js?v=5111e40a48", "./js/api.js": "./js/api.js?v=3fe3122de9", "./js/app.js": "./js/app.js?v=cee30597e7", "./js/config.js": "./js/config.js?v=0ed5b7a184", "./js/devices.js": "./js/devices.js?v=a854cf93e5", "./js/editor-serialize.js": "./js/editor-serialize.js?v=9c78a01895", "./js/editor.js": "./js/editor.js?v=d299612f0e", "./js/featured.js": "./js/featured.js?v=4b967e87f1", "./js/forms.js": "./js/forms.js?v=034585edd1", "./js/hovercard.js": "./js/hovercard.js?v=0418db465b", "./js/icons.js": "./js/icons.js?v=5b57cc1af5", "./js/messages.js": "./js/messages.js?v=5d60e247cc", "./js/pages.js": "./js/pages.js?v=7bddac624d", "./js/profile.js": "./js/profile.js?v=ac0e31d003", "./js/profilecard.js": "./js/profilecard.js?v=f4055d1ebd", "./js/util.js": "./js/util.js?v=e88399abb9", "./js/views.js": "./js/views.js?v=f0f35a21b9", "./js/watermark.js": "./js/watermark.js?v=cc30ae422e"}}</script>
+  <script type="importmap">{"imports": {"./js/account-extra.js": "./js/account-extra.js?v=10a8f491b0", "./js/account.js": "./js/account.js?v=a9701be7f5", "./js/ads.js": "./js/ads.js?v=2714b0cf80", "./js/api-demo.js": "./js/api-demo.js?v=060aac6fd5", "./js/api-supabase.js": "./js/api-supabase.js?v=9df8351d19", "./js/api.js": "./js/api.js?v=3fe3122de9", "./js/app.js": "./js/app.js?v=5802312d31", "./js/config.js": "./js/config.js?v=0ed5b7a184", "./js/devices.js": "./js/devices.js?v=a854cf93e5", "./js/editor-serialize.js": "./js/editor-serialize.js?v=9c78a01895", "./js/editor.js": "./js/editor.js?v=d299612f0e", "./js/featured.js": "./js/featured.js?v=4b967e87f1", "./js/forms.js": "./js/forms.js?v=c3ac7d489f", "./js/forumlist.js": "./js/forumlist.js?v=f58dd38031", "./js/forumtree.js": "./js/forumtree.js?v=a0fab333de", "./js/hovercard.js": "./js/hovercard.js?v=0418db465b", "./js/icons.js": "./js/icons.js?v=50b06b7e90", "./js/messages.js": "./js/messages.js?v=5d60e247cc", "./js/pages.js": "./js/pages.js?v=1516319d33", "./js/profile.js": "./js/profile.js?v=83f083806e", "./js/profilecard.js": "./js/profilecard.js?v=f4055d1ebd", "./js/util.js": "./js/util.js?v=e88399abb9", "./js/views.js": "./js/views.js?v=6f028a6282", "./js/watermark.js": "./js/watermark.js?v=cc30ae422e"}}</script>
   <link rel="stylesheet" href="css/style.css?v=9014b6aad1">
+  <link rel="stylesheet" href="css/klasik.css?v=b52a35303a">
+  <link rel="preload" href="/img/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script>
-    try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    try { const t = localStorage.getItem('theme'); document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); } catch {}
   </script>
 </head>
 <body>
@@ -36,6 +38,7 @@
       <a class="logo" href="#/"><img class="logo-mark" src="/img/logo-96.webp" width="38" height="38" alt="MIUITR Forum logosu"><span class="logo-txt glow"><span class="lt-a">MIUITR</span><b>Forum</b></span></a>
       <nav class="nav" id="nav">
         <a href="#/" data-nav="home">Forumlar</a>
+        <a class="nav-fk" href="#/f/fmkos-prime" data-nav="fmkos">FMKOS Prime</a>
         <a href="#/roms" data-nav="roms">ROM'lar</a>
         <a href="#/f/apk-dosyalari" data-nav="apk">APK</a>
         <a href="#/whats-new" data-nav="whats-new">Neler yeni</a>
@@ -47,9 +50,9 @@
         <input id="searchInput" type="search" placeholder="Konu, cihaz, ROM ara…" aria-label="Ara" autocomplete="off">
       </form>
       <div class="top-actions">
-        <button class="icon-btn" id="themeBtn" title="Tema değiştir" aria-label="Tema değiştir">◐</button>
+        <button class="icon-btn" id="themeBtn" title="Tema değiştir" aria-label="Tema değiştir"></button>
         <div id="userArea" class="user-area"></div>
-        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menü">☰</button>
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menü"></button>
       </div>
     </div>
   </header>
@@ -77,6 +80,6 @@
   </footer>
 
   <div id="toasts" class="toasts" aria-live="assertive"></div>
-  <script type="module" src="./js/app.js?v=cee30597e7"></script>
+  <script type="module" src="./js/app.js?v=5802312d31"></script>
 </body>
 </html>

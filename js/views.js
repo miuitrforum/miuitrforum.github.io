@@ -6,11 +6,12 @@ import { adSlot } from './ads.js';
 import { icon } from './icons.js';
 import { shareBar, bindShare } from './pages.js';
 import { userCard } from './profilecard.js';
+import { forumTree, crumbs, pathOf, isFmkos, fmkosMemberForum } from './forumtree.js';
 import { bindEditor as bindEditorRaw, editorHtml, isUploading, editorValue, editorAppend } from './editor.js';
 import { esc, format, ago, num, avatar, userLink, ROLE_LABEL, toast, errMsg, pager, safeUrl, $, $$ } from './util.js';
 
 const PS = SITE.pageSize;
-const skeleton = (n = 5) => `<div class="card">${'<div class="skel"></div>'.repeat(n)}</div>`;
+export const skeleton = (n = 5) => `<div class="card">${'<div class="skel"></div>'.repeat(n)}</div>`;
 const isMod = () => ['mod', 'admin'].includes(api.me()?.role);
 const PFX = new Map(SITE.prefixes.map(([n, c, i]) => [n, { c, i }]));
 /** Konu öneki: renkli mini kart, solda yuvarlak kesik ikon yuvası */
@@ -19,27 +20,32 @@ export const prefixTag = (p) => {
   const x = PFX.get(p) || { c: '#5d6167', i: 'flag' };
   return `<span class="prefix" style="--c:${x.c}"><i>${icon(x.i, 11)}</i>${esc(p)}</span>`;
 };
-const notFound = (el, what = 'Sayfa') => { el.innerHTML = `<div class="card"><div class="empty"><h2>${what} bulunamadı</h2><a class="btn" href="#/">Ana sayfaya dön</a></div></div>`; };
+export const notFound = (el, what = 'Sayfa') => { el.innerHTML = `<div class="card"><div class="empty"><h2>${what} bulunamadı</h2><a class="btn" href="#/">Ana sayfaya dön</a></div></div>`; };
 
 // ---------- Ortak parçalar ----------
-export function topicRow(t, showForum = true) {
+const MAX_PAGE_LINKS = 3;
+/** Konu listesinde son sayfalara kısa yol: 2 3 4 */
+function pageLinks(t) {
   const pages = Math.ceil((t.reply_count + 1) / PS);
-  const dev = t.rom?.device ? `<span class="t-dev">${esc(t.rom.device)}</span>` : '';
-  return `<div class="trow ${t.pinned ? 'pinned' : ''}">
-    ${t.pinned ? `<span class="t-pin">${icon('pin', 11)} Sabit İçerik</span>` : ''}
-    <a class="t-av" href="#/u/${encodeURIComponent(t.author?.username || '')}">${avatar(t.author, 34)}</a>
-    <div class="t-main">
-      <a class="t-title" href="#/t/${t.id}">${t.locked ? '🔒 ' : ''}${prefixTag(t.prefix)}<span class="t-tx">${esc(t.title)}</span></a>${dev}
-      <div class="t-sub">${userLink(t.author)} · ${ago(t.created_at)}${pages > 1 ? ` · <a href="#/t/${t.id}?p=${pages}">${pages}. sayfa</a>` : ''}</div>
+  if (pages < 2) return '';
+  const first = Math.max(2, pages - MAX_PAGE_LINKS + 1);
+  return `<span class="ti-pg">${Array.from({ length: pages - first + 1 }, (_, i) => `<a href="#/t/${t.id}?p=${first + i}">${first + i}</a>`).join('')}</span>`;
+}
+
+export function topicRow(t, showForum = true) {
+  const dev = t.rom?.device ? ` · <span class="t-dev">${esc(t.rom.device)}</span>` : '';
+  const userHref = (u) => `#/u/${encodeURIComponent(u?.username || '')}`;
+  return `<div class="titem${t.pinned ? ' pinned' : ''}">
+    <a class="ti-av" href="${userHref(t.author)}" tabindex="-1" aria-hidden="true">${avatar(t.author, 36)}</a>
+    <div class="ti-main">
+      <div class="ti-t">${prefixTag(t.prefix)}<a href="#/t/${t.id}">${esc(t.title)}</a>${t.pinned ? `<span class="ti-st" title="Sabit konu">${icon('pin', 13)}</span>` : ''}${t.locked ? `<span class="ti-st" title="Kilitli konu">${icon('lock', 13)}</span>` : ''}</div>
+      <div class="ti-s">${userLink(t.author)} · ${ago(t.created_at)}${showForum && t.forum ? ` · <a href="#/f/${esc(t.forum.slug)}">${esc(t.forum.name)}</a>` : ''}${dev}${pageLinks(t)}</div>
     </div>
-    <div class="t-forum">${showForum && t.forum ? `<a href="#/f/${esc(t.forum.slug)}">${esc(t.forum.name)}</a>` : ''}</div>
-    <div class="t-n">${num(t.reply_count)}</div>
-    <div class="t-n">${num(t.views)}</div>
-    <div class="t-date">${ago(t.last_post_at)}</div>
-    <div class="t-lastu">${userLink(t.last)}</div>
+    <dl class="ti-n"><div><dt>Cevaplar:</dt><dd>${num(t.reply_count)}</dd></div><div class="v"><dt>Görüntüleme:</dt><dd>${num(t.views)}</dd></div></dl>
+    <div class="ti-l"><a class="d" href="#/t/${t.id}?p=${Math.max(1, Math.ceil((t.reply_count + 1) / PS))}">${ago(t.last_post_at)}</a><span>${userLink(t.last)}</span></div>
+    <a class="ti-lav" href="${userHref(t.last)}" tabindex="-1" aria-hidden="true">${avatar(t.last, 24)}</a>
   </div>`;
 }
-export const topicHead = (showForum = true) => `<div class="trow thead"><span></span><span>Konu</span><span>${showForum ? 'Bölüm' : ''}</span><span>Cevap</span><span>Görüntüleme</span><span>Son mesaj</span><span></span></div>`;
 
 const SORTS = [['latest', 'Son aktivite'], ['new', 'Yeni konular'], ['replies', 'En çok cevap'], ['likes', 'En çok beğeni'], ['views', 'En çok görüntülenen']];
 function sortTabs(base, cur) {
@@ -47,12 +53,12 @@ function sortTabs(base, cur) {
   return `<div class="tabs">${SORTS.map(([k, l]) => `<a class="${k === cur ? 'on' : ''}" href="${base}${sep}sort=${k}">${l}</a>`).join('')}</div>`;
 }
 
-async function topicList(el, opts, base) {
+export async function topicList(el, opts, base) {
   const sort = opts.sort || 'latest';
   const page = opts.page || 1;
   const { items, total } = await api.topics({ ...opts, sort, page });
   el.innerHTML = `<div class="card">${sortTabs(base, sort)}
-    ${items.length ? topicHead(!opts.forumId) + items.map((t) => topicRow(t, !opts.forumId)).join('') : '<div class="empty">Henüz konu yok. İlk konuyu sen aç! ✨</div>'}
+    ${items.length ? items.map((t) => topicRow(t, !opts.forumId)).join('') : '<div class="empty">Henüz konu yok. İlk konuyu sen aç!</div>'}
   </div>${pager(page, total, PS, `${base}${base.includes('?') ? '&' : '?'}sort=${sort}`)}`;
 }
 
@@ -74,53 +80,7 @@ const apkHero = () => `<div class="apk-hero">
       <p>Faydalı Android uygulamaları ve bilgisayar programlarını toplulukla paylaşın, en iyilerini keşfedin.</p>
       <div class="apk-chips"><span>✅ Sürüm ve kaynak bilgili paylaşım</span><span>🔍 VirusTotal ile kontrol</span><span>🚫 Zararlı dosyaya sıfır tolerans</span></div></div>
   </div>`;
-const apkNotice = (slug, full = false) => (slug === APK_SLUG ? (full ? apkHero() : '') + APK_RULES : '');
-
-// ---------- Ana sayfa ----------
-const subLinks = (subs) => (subs?.length
-  ? `<div class="f-subs">${subs.map((x) => `<a href="#/f/${esc(x.slug)}"><i>${esc(x.icon)}</i>${esc(x.name)}</a>`).join('')}</div>` : '');
-const forumRow = (f) => `<div class="forum-row${f.slug === 'fmkos-prime' ? ' fk-row' : ''}">
-    <div class="f-ico">${esc(f.icon)}</div>
-    <div style="min-width:0"><a class="f-name" href="#/f/${esc(f.slug)}">${esc(f.name)}</a>${f.is_rom ? '<span class="tag-rom">ROM</span>' : ''}
-      <div class="f-desc">${esc(f.description || '')}</div></div>
-    <div class="f-stats"><b>${num(f.topic_count)}</b> konu<br><b>${num(f.post_count)}</b> mesaj</div>
-    <div class="f-last"><span class="muted">${f.topic_count ? `${num(f.topic_count)} konu` : 'Henüz konu yok'}</span></div>
-  </div>`;
-
-export async function home(el) {
-  el.innerHTML = `<section class="hero">
-      <h1>Xiaomi, HyperOS ve Custom ROM topluluğu</h1>
-      <p>FMKOS Prime başta olmak üzere doğrulanmış ROM'lar, adım adım rehberler, sorun çözümleri ve sıcak bir sohbet ortamı. Bilgini paylaş, birlikte öğrenelim.</p>
-      <div class="row"><a class="btn pri" href="#/new">✍️ Konu aç</a><a class="btn" href="#/roms">📦 ROM arşivi</a><a class="btn" href="#/chat">💬 Canlı sohbet</a></div>
-    </section><section class="card" id="homeLatest"><div class="card-h"><h2>🆕 Son konular</h2><a class="hint" href="#/whats-new?tab=konular">Tümü →</a></div><div>${skeleton(4)}</div></section><div id="cats">${skeleton(8)}</div>`;
-  const [cats, latest] = await Promise.all([api.categories(), api.topics({ sort: 'latest', page: 1 }).catch(() => ({ items: [] }))]);
-  const lb = $('#homeLatest > div:last-child', el);
-  if (latest.items.length) lb.innerHTML = topicHead() + latest.items.slice(0, 8).map((t) => topicRow(t)).join('');
-  else $('#homeLatest', el).remove();
-  $('#cats', el).innerHTML = cats.map((c) => `<section class="card">
-      <div class="card-h"><h2>${esc(c.name)}</h2></div>
-      ${c.forums.map((f) => `<div class="forum-row${f.slug === 'fmkos-prime' ? ' fk-row' : ''}">
-        <div class="f-ico">${esc(f.icon)}</div>
-        <div style="min-width:0"><a class="f-name" href="#/f/${esc(f.slug)}">${esc(f.name)}</a>${f.is_rom ? '<span class="tag-rom">ROM</span>' : ''}
-          <div class="f-desc">${esc(f.description || '')}</div>${subLinks(f.subs)}</div>
-        <div class="f-stats"><b>${num(f.topic_count)}</b> konu<br><b>${num(f.post_count)}</b> mesaj</div>
-        <div class="f-last">${f.last ? `<a class="t" href="#/t/${f.last.id}">${prefixTag(f.last.prefix)}<span class="t-tx">${esc(f.last.title)}</span></a><span class="muted">${ago(f.last.last_post_at)} · </span>${userLink(f.last.last)}` : '<span class="muted">Henüz konu yok</span>'}</div>
-      </div>`).join('')}
-    </section>`).join('');
-}
-
-// ---------- Forum ----------
-export async function forum(el, { params, query }) {
-  el.innerHTML = skeleton();
-  const f = await api.forum(params.slug);
-  if (!f) return notFound(el, 'Bölüm');
-  document.title = `${f.name} — ${SITE.name}`;
-  el.innerHTML = `<div class="crumbs"><a href="#/">Forumlar</a><span>›</span>${f.parent ? `<a href="#/f/${esc(f.parent.slug)}">${esc(f.parent.name)}</a><span>›</span>` : ''}${esc(f.name)}</div>
-    <div class="page-h"><div><h1>${esc(f.icon)} ${esc(f.name)}</h1><p>${esc(f.description || '')}</p></div>
-      ${f.staff_only && !canShareRom() ? '<span class="pill-lock">🔒 Yalnızca yönetim konu açabilir</span>' : `<a class="btn pri" href="#/new?f=${esc(f.slug)}">✍️ Yeni konu</a>`}</div>${apkNotice(f.slug, true)}
-    ${f.subs?.length ? `<section class="card"><div class="card-h"><h2>📂 Alt forumlar</h2></div>${f.subs.map(forumRow).join('')}</section>` : ''}<div id="list">${skeleton()}</div>`;
-  await topicList($('#list', el), { forumId: f.id, sort: query.sort, page: +query.p || 1 }, `#/f/${f.slug}`);
-}
+export const apkNotice = (slug, full = false) => (slug === APK_SLUG ? (full ? apkHero() : '') + APK_RULES : '');
 
 // ---------- Konu ----------
 function romCard(rom) {
@@ -135,7 +95,7 @@ function romCard(rom) {
     </div></div>`;
 }
 
-function postHtml(p, t, idx, me, ignored = new Set()) {
+function postHtml(p, t, idx, me, ignored, canReply) {
   const mine = me && p.author?.id === me.id;
   const hide = !mine && ignored.has(p.author?.id);
   const canEdit = mine || isMod();
@@ -148,8 +108,8 @@ function postHtml(p, t, idx, me, ignored = new Set()) {
       ${p.author?.signature ? `<div class="p-sig">${format(p.author.signature)}</div>` : ''}
       <div class="p-foot">
         <div class="row" style="gap:6px">
-          <button class="btn sm like-btn ${p.liked ? 'on' : ''}" data-act="like" ${me && !mine ? '' : 'disabled'}>👍 <span>${p.like_count}</span></button>
-          ${me && (!t.locked || isMod()) ? '<button class="btn sm ghost" data-act="quote">💬 Alıntıla</button>' : ''}
+          <button class="btn sm like-btn ${p.liked ? 'on' : ''}" data-act="like" ${me && !mine ? '' : 'disabled'} aria-label="Beğen">${icon('like', 14)} <span>${p.like_count}</span></button>
+          ${canReply ? `<button class="btn sm ghost" data-act="quote">${icon('reply', 14)} Alıntıla</button>` : ''}
         </div>
         <div class="row" style="gap:6px">
           ${canEdit ? '<button class="btn sm ghost" data-act="edit">Düzenle</button>' : ''}
@@ -164,7 +124,7 @@ export async function topic(el, { params, query, go }) {
   el.innerHTML = skeleton(3);
   const id = +params.id;
   const page = +query.p || 1;
-  const [t, posts, ignored, marked] = await Promise.all([api.topic(id), api.posts(id, page), api.ignoredIds(), api.isBookmarked(id)]);
+  const [t, posts, ignored, marked, tree] = await Promise.all([api.topic(id), api.posts(id, page), api.ignoredIds(), api.isBookmarked(id), forumTree()]);
   if (!t) return notFound(el, 'Konu');
   // Son sayfadan sonrası istendiyse (ör. son mesaj silindi) son sayfaya git
   const lastPage = Math.max(1, Math.ceil(((t.reply_count || 0) + 1) / PS));
@@ -172,23 +132,27 @@ export async function topic(el, { params, query, go }) {
   if (page === 1 && lastViewed !== id) { lastViewed = id; api.addView(id); } // yeniden çizimler görüntülenme sayılmaz
   document.title = `${t.title} — ${SITE.name}`;
   const me = api.me();
+  const staffOnly = Boolean(pathOf(tree, t.forum.slug).forum?.staff_only);
+  const canReply = isMod() || Boolean(me && !t.locked && !staffOnly); // sunucudaki guard_post ile aynı kural
   const firstIdx = (page - 1) * PS;
-  el.innerHTML = `<div class="crumbs"><a href="#/">Forumlar</a><span>›</span><a href="#/f/${esc(t.forum.slug)}">${esc(t.forum.name)}</a></div>
+  const pages = pager(page, posts.total, PS, `#/t/${id}`);
+  const mark = (on) => `${icon('bookmark', 13)} ${on ? 'Yer işaretlendi' : 'Yer işareti'}`;
+  el.innerHTML = `${crumbs(tree, t.forum.slug, { withForum: true })}
+    <div class="page-h topic-h"><div><h1>${prefixTag(t.prefix)}${esc(t.title)}</h1>
+      <ul class="tmeta"><li>${icon('user', 13)} ${userLink(t.author)}</li><li>${icon('clock', 13)} ${ago(t.created_at)}</li><li title="Cevap">${icon('reply', 13)} ${num(t.reply_count)}</li><li title="Görüntüleme">${icon('eye', 13)} ${num(t.views)}</li>${t.locked ? `<li>${icon('lock', 13)} Kilitli</li>` : ''}</ul></div></div>
     ${apkNotice(t.forum.slug)}
-    <div class="page-h"><div><h1>${t.locked ? '🔒 ' : ''}${prefixTag(t.prefix)}${esc(t.title)}</h1>
-      <p class="sm">${userLink(t.author)} başlattı · ${ago(t.created_at)} · ${num(t.views)} görüntüleme · ${num(t.reply_count)} cevap</p>
-      ${shareBar(t.title)}
-      ${me ? `<button class="btn sm ${marked ? 'pri' : ''}" id="bmBtn" style="margin-top:6px">${marked ? '🔖 Yer işaretlendi' : '🔖 Yer işareti'}</button>` : ''}
-      <div class="row" style="gap:6px;margin-top:6px">${t.tags.map((g) => `<a class="chip" href="#/search?tag=${encodeURIComponent(g)}">#${esc(g)}</a>`).join('')}</div></div>
-      ${isMod() ? `<div class="row" style="gap:6px">
-        <button class="btn sm" data-mod="pin">${t.pinned ? 'Sabitlemeyi kaldır' : '📌 Sabitle'}</button>
-        <button class="btn sm" data-mod="lock">${t.locked ? 'Kilidi aç' : '🔒 Kilitle'}</button>
-        <button class="btn sm danger" data-mod="delete">Konuyu sil</button></div>` : ''}
-    </div>
+    <div class="tbar">${pages || '<span></span>'}<div class="row">
+      ${me ? `<button class="btn sm ${marked ? 'pri' : ''}" id="bmBtn">${mark(marked)}</button>` : ''}
+      ${isMod() ? `<button class="btn sm" data-mod="pin">${icon('pin', 13)} ${t.pinned ? 'Sabitlemeyi kaldır' : 'Sabitle'}</button>
+        <button class="btn sm" data-mod="lock">${icon('lock', 13)} ${t.locked ? 'Kilidi aç' : 'Kilitle'}</button>
+        <button class="btn sm danger" data-mod="delete">${icon('trash', 13)} Konuyu sil</button>` : ''}</div></div>
     ${t.rom && page === 1 ? romCard(t.rom) : ''}
-    <div id="posts">${posts.items.map((p, i) => postHtml(p, t, firstIdx + i + 1, me, ignored) + ((i + 1) % ADS.inPostEvery === 1 && i < posts.items.length - 1 ? adSlot('inPost', 'post-ad') : '')).join('')}</div>
-    ${pager(page, posts.total, PS, `#/t/${id}`)}
-    <div class="card" id="replyBox"><div class="card-b">${replyForm(t, me)}</div></div>`;
+    <div id="posts">${posts.items.map((p, i) => postHtml(p, t, firstIdx + i + 1, me, ignored, canReply) + ((i + 1) % ADS.inPostEvery === 1 && i < posts.items.length - 1 ? adSlot('inPost', 'post-ad') : '')).join('')}</div>
+    ${pages}
+    <div class="card" id="replyBox"><div class="card-b">${replyForm(t, me, tree)}</div></div>
+    ${t.tags.length ? `<div class="ttags">${t.tags.map((g) => `<a class="chip" href="#/search?tag=${encodeURIComponent(g)}">#${esc(g)}</a>`).join('')}</div>` : ''}
+    ${shareBar(t.title)}
+    ${crumbs(tree, t.forum.slug, { withForum: true, bottom: true })}`;
   bindShare(el);
   $$('[data-show]', el).forEach((b) => b.addEventListener('click', () => { $(`#p${b.dataset.show}`, el).hidden = false; b.parentElement.remove(); }));
   let isMarked = marked;
@@ -196,7 +160,7 @@ export async function topic(el, { params, query, go }) {
     const b = e.currentTarget; b.disabled = true;
     try {
       await api.setBookmark(id, !isMarked); isMarked = !isMarked;
-      b.textContent = isMarked ? '🔖 Yer işaretlendi' : '🔖 Yer işareti'; b.classList.toggle('pri', isMarked);
+      b.innerHTML = mark(isMarked); b.classList.toggle('pri', isMarked);
       toast(isMarked ? 'Yer işaretlerine eklendi' : 'Yer işareti kaldırıldı');
     } catch (err) { toast(errMsg(err), 'err'); }
     b.disabled = false;
@@ -207,9 +171,16 @@ export async function topic(el, { params, query, go }) {
   bindTopic(el, t, posts.items, go);
 }
 
-function replyForm(t, me) {
+/** Yalnızca yönetimin yazabildiği bölümde üyeye gösterilen yönlendirme */
+function staffOnlyNote(slug, tree) {
+  const open = isFmkos(tree, slug) ? fmkosMemberForum(tree) : null;
+  return `<div class="empty" style="padding:16px">${icon('lock', 14)} Bu bölüme yalnızca yönetim yazabilir.${open ? ` <a class="btn sm pri" href="#/new?f=${esc(open.slug)}">Bu ROM hakkında konu aç</a>` : ''}</div>`;
+}
+
+function replyForm(t, me, tree) {
+  if (pathOf(tree, t.forum.slug).forum?.staff_only && !isMod()) return staffOnlyNote(t.forum.slug, tree);
   if (!me) return '<div class="empty" style="padding:16px">Cevap yazmak için <a class="btn sm pri" href="#/login">giriş yap</a> veya <a class="btn sm" href="#/register">kayıt ol</a></div>';
-  if (t.locked && !isMod()) return '<div class="empty" style="padding:16px">🔒 Bu konu cevaplara kapatıldı.</div>';
+  if (t.locked && !isMod()) return '<div class="empty" style="padding:16px">Bu konu cevaplara kapatıldı.</div>';
   return `<form id="replyForm">${editorHtml('replyBody', '', 'Cevabını yaz…', { rows: 6 })}
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" type="submit">Cevap gönder</button></div></form>`;
 }
