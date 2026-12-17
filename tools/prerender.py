@@ -179,6 +179,24 @@ def render_lists(forums, visible):
           '/konular/', f'<h1>Tüm konular</h1><a class="cta" href="/">Foruma git</a><ul class="list">{lis}</ul>'))
 
 
+# Başlığı değişen konuların arama motorlarında kayıtlı eski adresleri
+OLD_PATHS = {
+    16: '/konu/16-fmkos-prime-xiaomi-17-pro-pandora-global-kararli-rom/',
+    17: '/konu/17-fmkos-prime-xiaomi-17-pro-max-popsicle-global-kararli-rom/',
+    18: '/konu/18-fmkos-prime-xiaomi-17-ultra-nezha-global-kararli-rom/',
+}
+
+
+def write_redirects(paths):
+    for topic_id, old in OLD_PATHS.items():
+        new = paths.get(topic_id)
+        if not new or new == old:
+            continue
+        write(old, f'<!DOCTYPE html>\n<html lang="tr"><head><meta charset="utf-8"><title>Konu taşındı | {NAME}</title>'
+                   f'<link rel="canonical" href="{SITE}{new}"><meta http-equiv="refresh" content="0; url={new}"></head>'
+                   f'<body><a href="{new}">Konunun yeni adresi</a></body></html>\n')
+
+
 def write_sitemap(forums, visible):
     today = datetime.date.today().isoformat()
     urls = [(f'{SITE}/', today, '1.0'), (f'{SITE}/konular/', today, '0.8')]
@@ -225,8 +243,9 @@ def main():
     paths = {t['id']: topic_path(t) for t in visible}
     for t in visible:
         render_topic(t, forums[t['forum_id']], by_topic.get(t['id'], []), users, visible, paths)
+    write_redirects(paths)
     render_lists(forums, visible)
-    n = write_sitemap(forums, visible)
+    n =write_sitemap(forums, visible)
     write_rss(visible, users)
     print(f'{len(visible)} konu, {len(forums)} bölüm sayfası, sitemap {n} adres')
 
