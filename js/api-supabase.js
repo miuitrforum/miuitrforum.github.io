@@ -286,7 +286,7 @@ export const api = {
   /** Çevrimiçi listesinde "şu an nerede" bilgisi */
   setPage(info) { pageInfo = info; trackPage(); },
   async members(page = 1, sort = 'posts') {
-    const { data, count } = ok(await sb.from('profiles').select('*, profile_age', { count: 'exact' })
+    const { data, count } = ok(await sb.from('profiles').select('*, profile_age', { count: 'exact' }).eq('is_editor', false)
       .order(sort === 'new' ? 'created_at' : 'post_count', { ascending: false }).range(...range(page)));
     return { items: data, total: count || 0 };
   },

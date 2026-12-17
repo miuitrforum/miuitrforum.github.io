@@ -144,7 +144,7 @@ def render_topic(t, forum, posts, users, visible, paths):
     image = first_image(first)
     devs = devices_of(t, plain)
     desc = description(first, strip_markup, t['title'])
-    name = lambda uid: (users.get(uid) or {}).get('username') or 'Üye'  # noqa: E731
+    name = lambda uid: ((users.get(uid) or {}).get('username') or 'Üye') + (' (yapay zekâ destekli editör)' if (users.get(uid) or {}).get('is_editor') else '')  # noqa: E731
     path = topic_path(t)
     spa = f'/#/t/{t["id"]}'
     posts_html = ''.join(
