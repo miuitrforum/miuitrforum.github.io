@@ -201,7 +201,15 @@ h1, h2, h3, h4 { letter-spacing: -.01em; }
 .lb-brand { font-family: var(--font); font-weight: 800; font-size: 26px; } .lb-badge { font-weight: 600; } .lb-cta { font-weight: 600; border-radius: var(--r-sm); box-shadow: none; } .lb-devs { height: 78px; }
 .apk-hero { border-radius: var(--r); box-shadow: none; } .apk-rules { border-radius: var(--r); border-left-width: 1px; }
 .cf-title .pfx-btn { width: auto; display: flex; } .cf-title #cfTitle { font-size: 18px; }
-.foot { margin-top: 8px; background: var(--bg2); }
+/* Alt bilgi üst barla aynı renkte (--top), iki temada da */
+.foot { margin-top: 8px; border-top: 0; background: var(--top); color: var(--top-tx); }
+.foot .foot-legal { opacity: 1; }
+.foot .foot-links a, .foot .foot-legal p { color: var(--top-tx); }
+.foot .foot-links a { font-weight: 500; }
+.foot .foot-legal b, .foot .foot-legal a { color: #fff; }
+.foot a:hover { color: #fff; text-decoration: underline; }
+.foot .foot-links a:hover { color: #fff; }
+.foot a:focus-visible { outline-color: #fff; }
 
 /* ---------- Küçük ekranlar ---------- */
 @media (max-width: 1020px) { .layout { grid-template-columns: minmax(0, 1fr); } }
