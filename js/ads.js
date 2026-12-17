@@ -37,17 +37,19 @@ export function adSlot(name, cls = '') {
   return isAdmin() ? `<div class="ad ${cls}"><div class="ad-ph">REKLAM ALANI · ${esc(name)} · config.js &gt; ADS</div></div>` : '';
 }
 
-/** AdSense yokken üst alanda gösterilen sitenin kendi reklamı: FMKOS Prime (728x90 / esnek leaderboard) */
+/** Üst alanda gösterilen sitenin kendi reklamı: FMKOS Prime ve desteklediği telefonlar */
 function topHouseAd() {
-  const devs = FMKOS.devices.slice(0, 3).map((d) => `<img src="${esc(d.img)}" alt="${esc(d.name)}" loading="lazy">`).join('');
+  const phones = FMKOS.devices.map((d) => `<a class="lb-ph" href="#/t/${d.topic}" title="${esc(`${d.name} FMKOS Prime`)}">
+      <span class="lb-pic"><img src="${esc(d.banner)}" alt="" width="200" height="300">${d.soon ? '<i>Yakında</i>' : ''}</span>
+      <span class="lb-name">${esc(d.name.replace('Xiaomi ', ''))}</span></a>`).join('');
   return `<div class="ad ad-house"><span class="ad-lbl">Reklam</span>
-    <a class="lb" href="${esc(FMKOS.promo)}" target="_blank" rel="noopener sponsored" aria-label="FMKOS Prime">
-      <span class="lb-glow"></span>
-      <span class="lb-txt"><span class="lb-badge">🏆 Forumun 1 numaralı ROM'u</span>
+    <div class="lb"><span class="lb-glow"></span>
+      <a class="lb-txt" href="${esc(FMKOS.promo)}" target="_blank" rel="noopener sponsored">
+        <span class="lb-badge">🏆 Forumun 1 numaralı ROM'u</span>
         <span class="lb-brand">FMKOS <b>Prime</b></span>
-        <span class="lb-sub">Xiaomi 17 Pro · 17 Pro Max · 17 Ultra · 15 Ultra — lisanslı, Türkçe, kararlı global ROM</span></span>
-      <span class="lb-devs">${devs}</span>
-      <span class="lb-cta">Hemen incele →</span></a></div>`;
+        <span class="lb-sub">HyperOS 4 tabanlı, lisanslı, Türkçe, kararlı global ROM</span>
+        <span class="lb-cta">Hemen incele →</span></a>
+      <div class="lb-devs">${phones}</div></div></div>`;
 }
 
 /** Sayfaya yeni eklenen AdSense birimlerini doldurur */

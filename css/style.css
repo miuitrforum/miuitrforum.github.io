@@ -795,27 +795,33 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 .ad-house { position: relative; padding: 0; border: 0; background: none; }
 .ad-house .ad-lbl { position: absolute; top: 6px; right: 10px; z-index: 2; font-size: 10px; letter-spacing: .6px; text-transform: uppercase;
   color: rgba(255,255,255,.55); background: rgba(0,0,0,.35); padding: 1px 6px; border-radius: 4px; }
-.lb { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 18px;
-  min-height: 112px; padding: 14px 22px; border-radius: 16px; overflow: hidden; text-decoration: none !important; color: #fff;
-  border: 1px solid rgba(255,105,0,.5);
-  background: radial-gradient(500px 160px at 85% 50%, rgba(255,105,0,.35), transparent 70%), linear-gradient(120deg, #120d0a 0%, #0c0c11 55%, #1d0f08 100%);
-  box-shadow: 0 10px 30px rgba(0,0,0,.35); transition: transform .2s, box-shadow .2s; }
-.lb:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(255,105,0,.25); }
+.lb { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px; overflow: hidden; color: #fff;
+  padding: 0 24px; border-radius: var(--r); border: 1px solid rgba(255,105,0,.5);
+  background: radial-gradient(620px 240px at 76% 60%, rgba(255,105,0,.34), transparent 70%), linear-gradient(120deg, #120d0a 0%, #0c0c11 55%, #1d0f08 100%); }
 .lb-glow { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.08) 48%, transparent 60%);
   background-size: 260% 100%; animation: fkShine 5s linear infinite; }
-.lb-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; z-index: 1; }
-.lb-badge { align-self: flex-start; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 800; color: #1a0f00; background: linear-gradient(135deg, #ffb300, #ff6900); }
-.lb-brand { font: 900 30px/1.05 'Segoe UI', system-ui, sans-serif; letter-spacing: -.5px; }
+.lb a, .lb a:hover { color: #fff; text-decoration: none; }
+.lb-txt { align-self: center; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; padding: 16px 0; z-index: 1; }
+.lb-badge { padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 600; color: #1a0f00; background: linear-gradient(135deg, #ffb300, #ff6900); }
+.lb-brand { font-weight: 800; font-size: 28px; line-height: 1.1; letter-spacing: -.5px; }
 .lb-brand b { background: linear-gradient(90deg, #ff3d00, #ff8a00, #ffc04d); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.lb-sub { font-size: 13px; color: #d4d4da; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lb-devs { display: flex; align-items: flex-end; gap: 4px; height: 96px; z-index: 1; }
-.lb-devs img { height: 100%; width: auto; filter: drop-shadow(0 6px 12px rgba(0,0,0,.6)); transition: transform .25s; }
-.lb-devs img:nth-child(2) { height: 108%; margin-bottom: -4px; }
-.lb:hover .lb-devs img { transform: translateY(-3px) rotate(-2deg); }
-.lb-cta { z-index: 1; padding: 11px 18px; border-radius: 12px; font-weight: 900; font-size: 14px; white-space: nowrap; color: #fff;
-  background: linear-gradient(135deg, #ff8a00, #ff3d00); box-shadow: 0 6px 18px rgba(255,61,0,.45); }
-@media (max-width: 900px) { .lb { grid-template-columns: minmax(0, 1fr) auto; } .lb-cta { display: none; } .lb-sub { white-space: normal; } }
-@media (max-width: 560px) { .lb { gap: 10px; padding: 12px 14px; min-height: 96px; } .lb-brand { font-size: 23px; } .lb-devs { height: 70px; } .lb-sub { font-size: 11.5px; } .lb-badge { font-size: 10px; } }
+.lb-sub { font-size: 13.5px; line-height: 1.4; color: #d4d4da; }
+.lb-cta { margin-top: 5px; padding: 8px 16px; border-radius: var(--r-sm); font-weight: 600; font-size: 14px; white-space: nowrap; background: #d63c00; }
+.lb-txt:hover .lb-cta { background: #ba3400; }
+.lb-devs { display: flex; gap: 12px; padding-top: 24px; z-index: 1; }
+.lb-ph { display: flex; flex-direction: column; width: 92px; text-align: center; }
+.lb-pic { position: relative; height: 122px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.lb-pic img { display: block; width: 100%; height: auto; transform: translateY(6px); transition: transform .2s; }
+.lb-ph:hover img { transform: translateY(0); }
+.lb-pic i { position: absolute; left: 50%; top: 72px; transform: translateX(-50%); padding: 2px 8px; border-radius: 99px; font-size: 11px; font-style: normal; font-weight: 600; color: #1a0f00; background: #ffb84d; }
+.lb-name { padding: 2px 0 10px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.lb-ph:hover .lb-name { color: #ffb84d; }
+@media (max-width: 1080px) { .lb-devs { gap: 8px; } .lb-ph { width: 78px; } .lb-pic { height: 104px; } .lb-pic i { top: 62px; } }
+@media (max-width: 860px) {
+  .lb { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 14px; } .lb-txt { padding: 14px 0 4px; } .lb-brand { font-size: 24px; } .lb-sub { font-size: 13px; }
+  .lb-devs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding-top: 10px; } .lb-ph { width: auto; } .lb-pic { height: auto; aspect-ratio: 3 / 4; } .lb-pic i { top: 56%; }
+}
+@media (max-width: 520px) { .lb-name { font-size: 12px; line-height: 1.25; white-space: normal; } .lb-pic i { font-size: 10px; padding: 1px 5px; } }
 
 /* ---- Konu görselleri: küçük resim + tıklayınca büyük görünüm (klasik forum) ---- */
 .p-body .p-img { display: inline-block; vertical-align: top; max-width: min(100%, 420px); max-height: 300px; width: auto; height: auto;

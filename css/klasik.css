@@ -207,8 +207,6 @@ h1, h2, h3, h4 { letter-spacing: -.01em; }
 [data-theme="light"] .ucard .glow::after { background-image: linear-gradient(90deg, transparent 40%, var(--brand) 50%, transparent 60%), linear-gradient(transparent 40%, var(--brand) 50%, transparent 60%),
   linear-gradient(270deg, transparent 40%, var(--brand) 50%, transparent 60%), linear-gradient(0deg, transparent 40%, var(--brand) 50%, transparent 60%); }
 #adTop .ad { margin: 12px 0 0; text-align: left; }
-.lb { min-height: 96px; padding: 10px 20px; border-radius: var(--r); box-shadow: none; } .lb:hover { transform: none; }
-.lb-brand { font-family: var(--font); font-weight: 800; font-size: 26px; } .lb-badge { font-weight: 600; } .lb-cta { font-weight: 600; border-radius: var(--r-sm); box-shadow: none; } .lb-devs { height: 78px; }
 .apk-hero { border-radius: var(--r); box-shadow: none; } .apk-rules { border-radius: var(--r); border-left-width: 1px; }
 .cf-title .pfx-btn { width: auto; display: flex; } .cf-title #cfTitle { font-size: 18px; }
 /* Alt bilgi üst barla aynı renkte (--top), iki temada da */
