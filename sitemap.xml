@@ -4,7 +4,7 @@
 <url><loc>https://miuiforum.tr/konular/</loc><lastmod>2026-12-18</lastmod><priority>0.8</priority></url>
 <url><loc>https://miuiforum.tr/forum/duyurular/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/haberler/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
-<url><loc>https://miuiforum.tr/forum/rehberler/</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
+<url><loc>https://miuiforum.tr/forum/rehberler/</loc><lastmod>2026-12-18</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/yardim/</loc><lastmod>2026-12-18</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/sohbet/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/xiaomi-eu/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
@@ -34,10 +34,10 @@
 <url><loc>https://miuiforum.tr/forum/vodafone/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/orangefox/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/xposed/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
-<url><loc>https://miuiforum.tr/forum/xiaomi-giyilebilir/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
+<url><loc>https://miuiforum.tr/forum/xiaomi-giyilebilir/</loc><lastmod>2026-12-18</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/china-beta/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/turkcell/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
-<url><loc>https://miuiforum.tr/forum/poco-x/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
+<url><loc>https://miuiforum.tr/forum/poco-x/</loc><lastmod>2026-12-18</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/redmi-pad/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/xiaomi-15/</loc><lastmod>2026-12-18</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/xiaomi-12/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
@@ -58,7 +58,7 @@
 <url><loc>https://miuiforum.tr/forum/diger-ozel/</loc><lastmod>2026-12-18</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/xiaomi-17/</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/konu/2-miuitr-forum-a-hos-geldiniz-kurallar-bolumler-ve-ilk-adimlar/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-<url><loc>https://miuiforum.tr/konu/3-xiaomi-bootloader-kilidi-nasil-acilir-hyperos-icin-adim-adim-rehber/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
+<url><loc>https://miuiforum.tr/konu/3-xiaomi-bootloader-kilidi-nasil-acilir-hyperos-icin-adim-adim-rehber/</loc><lastmod>2026-12-18</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/4-hyperos-surum-kodlari-nasil-okunur-os2-0-x-x-vnpmixm-ornegi/</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/5-magisk-ile-root-boot-init-boot-imaji-yamalama-yontemi/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/6-magisk-kernelsu-ve-apatch-karsilastirmasi-hangisini-secmeli/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
@@ -67,7 +67,7 @@
 <url><loc>https://miuiforum.tr/konu/9-adb-ve-fastboot-platform-tools-kurulumu-ve-en-cok-kullanilan-komutlar/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/10-lineageos-resmi-destekli-xiaomi-cihazlar-ve-kurulum-oncesi-notlar/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/11-google-kamera-gcam-port-secimi-hangi-surum-ve-config-nasil-yuklenir/</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
-<url><loc>https://miuiforum.tr/konu/12-bootloop-ta-kalan-cihazi-kurtarma-adim-adim-kontrol-listesi/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
+<url><loc>https://miuiforum.tr/konu/12-bootloop-ta-kalan-cihazi-kurtarma-adim-adim-kontrol-listesi/</loc><lastmod>2026-12-18</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/13-xiaomi-eu-rom-nedir-kurulum-oncesi-bilmeniz-gerekenler/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/14-hyperos-ta-pil-omrunu-uzatan-10-ayar/</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/15-hangi-xiaomi-redmi-veya-poco-cihazini-kullaniyorsunuz/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
@@ -118,7 +118,7 @@
 <url><loc>https://miuiforum.tr/konu/60-redmi-pad-serisi-stok-rom-lar-global-eea-turkiye-cin-ve-xiaomi-eu-fast/</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
 <url><loc>https://miuiforum.tr/konu/61-poco-f5-ve-f6-serisi-stok-rom-lar-global-eea-turkiye-cin-ve-xiaomi-eu/</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
 <url><loc>https://miuiforum.tr/konu/62-poco-f7-ve-f8-serisi-stok-rom-lar-global-eea-turkiye-cin-ve-xiaomi-eu/</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
-<url><loc>https://miuiforum.tr/konu/63-poco-x-serisi-stok-rom-lar-global-eea-turkiye-cin-ve-xiaomi-eu-fastboo/</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
+<url><loc>https://miuiforum.tr/konu/63-poco-x-serisi-stok-rom-lar-global-eea-turkiye-cin-ve-xiaomi-eu-fastboo/</loc><lastmod>2026-12-18</lastmod><priority>0.9</priority></url>
 <url><loc>https://miuiforum.tr/konu/64-poco-m-ve-c-serisi-stok-rom-lar-global-eea-turkiye-cin-ve-xiaomi-eu-fa/</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
 <url><loc>https://miuiforum.tr/konu/65-poco-pad-serisi-stok-rom-lar-global-eea-turkiye-cin-ve-xiaomi-eu-fastb/</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
 <url><loc>https://miuiforum.tr/konu/66-hyperos-modlu-rom-lar-kurmadan-once-bilmeniz-gerekenler/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
@@ -126,7 +126,7 @@
 <url><loc>https://miuiforum.tr/konu/68-port-rom-nedir-riskleri-ve-dikkat-edilmesi-gerekenler/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/69-coloros-ve-flyme-port-rom-lari-xiaomi-cihazlarda-durum/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/70-diger-markalar-resm-yazilim-ve-fabrika-imaji-kaynaklari/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-<url><loc>https://miuiforum.tr/konu/71-xiaomi-akilli-saat-ve-bileklikler-telefonla-eslestirme-ve-uygulama-sec/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
+<url><loc>https://miuiforum.tr/konu/71-xiaomi-akilli-saat-ve-bileklikler-telefonla-eslestirme-ve-uygulama-sec/</loc><lastmod>2026-12-18</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/72-populer-magisk-ve-zygisk-modulleri-guvenilir-kaynaklar/</loc><lastmod>2026-12-18</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/73-orangefox-recovery-resm-indirme-ve-kurulum/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/74-twrp-ve-orangefox-disindaki-recovery-secenekleri/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
