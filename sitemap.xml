@@ -11,7 +11,7 @@
 <url><loc>https://miuiforum.tr/forum/aosp/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/global-rom/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/china-rom/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
-<url><loc>https://miuiforum.tr/forum/xiaomi/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
+<url><loc>https://miuiforum.tr/forum/xiaomi/</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/diger-markalar/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/kernel/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/recovery/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
@@ -22,13 +22,13 @@
 <url><loc>https://miuiforum.tr/forum/xiaomi-14/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/hypertn-elite/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/xiaomi-13/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
-<url><loc>https://miuiforum.tr/forum/pc-araclari/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
+<url><loc>https://miuiforum.tr/forum/pc-araclari/</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/china-stabil/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/poco-f/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/poco-pad/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/xiaomi-11/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/xiaomi-uygulama/</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
-<url><loc>https://miuiforum.tr/forum/global-recovery/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
+<url><loc>https://miuiforum.tr/forum/global-recovery/</loc><lastmod>2026-12-19</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/redmi-k-turbo/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/poco-m-c/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/vodafone/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
@@ -64,7 +64,7 @@
 <url><loc>https://miuiforum.tr/konu/6-magisk-kernelsu-ve-apatch-karsilastirmasi-hangisini-secmeli/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/7-twrp-ve-orangefox-farklari-cihaz-destegi-ve-kurulum-notlari/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/8-fastboot-rom-kurulumu-mi-flash-tool-ve-clean-all-and-lock-farki/</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
-<url><loc>https://miuiforum.tr/konu/9-adb-ve-fastboot-platform-tools-kurulumu-ve-en-cok-kullanilan-komutlar/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
+<url><loc>https://miuiforum.tr/konu/9-adb-ve-fastboot-platform-tools-kurulumu-ve-en-cok-kullanilan-komutlar/</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/10-lineageos-resmi-destekli-xiaomi-cihazlar-ve-kurulum-oncesi-notlar/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/11-google-kamera-gcam-port-secimi-hangi-surum-ve-config-nasil-yuklenir/</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/12-bootloop-ta-kalan-cihazi-kurtarma-adim-adim-kontrol-listesi/</loc><lastmod>2026-12-18</lastmod><priority>0.6</priority></url>
@@ -76,7 +76,7 @@
 <url><loc>https://miuiforum.tr/konu/18-fmkos-prime-xiaomi-17-ultra-nezha-hyperos-4-turkce-global-rom/</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
 <url><loc>https://miuiforum.tr/konu/19-xiaomi-global-rom-indirme-rehberi-resm-ve-guvenilir-kaynaklar/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/20-fastboot-rom-nereden-indirilir-tgz-paketleri-ve-dogrulama/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
-<url><loc>https://miuiforum.tr/konu/21-recovery-ota-rom-ile-guncelleme-yerel-dosyadan-yukleme/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
+<url><loc>https://miuiforum.tr/konu/21-recovery-ota-rom-ile-guncelleme-yerel-dosyadan-yukleme/</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/22-cin-rom-nedir-global-rom-ile-farklari/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/23-cin-stabil-rom-surumlerini-takip-etmek/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/24-cin-beta-dev-surumleri-kimler-kullanmali/</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority></url>
@@ -102,7 +102,7 @@
 <url><loc>https://miuiforum.tr/konu/44-xiaomi-13-serisi-stok-rom-lar-global-eea-turkiye-cin-ve-xiaomi-eu-fast/</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
 <url><loc>https://miuiforum.tr/konu/45-xiaomi-14-serisi-stok-rom-lar-global-eea-turkiye-cin-ve-xiaomi-eu-fast/</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
 <url><loc>https://miuiforum.tr/konu/46-xiaomi-15-serisi-stok-rom-lar-global-eea-turkiye-cin-ve-xiaomi-eu-fast/</loc><lastmod>2026-12-18</lastmod><priority>0.9</priority></url>
-<url><loc>https://miuiforum.tr/konu/47-xiaomi-17-serisi-stok-rom-lar-global-eea-turkiye-cin-ve-xiaomi-eu-fast/</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
+<url><loc>https://miuiforum.tr/konu/47-xiaomi-17-serisi-stok-rom-lar-global-eea-turkiye-cin-ve-xiaomi-eu-fast/</loc><lastmod>2026-12-19</lastmod><priority>0.9</priority></url>
 <url><loc>https://miuiforum.tr/konu/48-xiaomi-18-serisi-stok-rom-lar-global-eea-turkiye-cin-ve-xiaomi-eu-fast/</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
 <url><loc>https://miuiforum.tr/konu/49-xiaomi-t-serisi-stok-rom-lar-global-eea-turkiye-cin-ve-xiaomi-eu-fastb/</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
 <url><loc>https://miuiforum.tr/konu/50-xiaomi-12-serisi-stok-rom-lar-global-eea-turkiye-cin-ve-xiaomi-eu-fast/</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
