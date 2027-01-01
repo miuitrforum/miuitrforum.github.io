@@ -210,9 +210,11 @@ Amacımız; HyperOS güncellemeleri, resmî ROM sürümleri, bootloader, recover
 <li>Telefon ve işlemci karşılaştırma araçları, ADB/Fastboot komut rehberleri.</li>
 </ul>
 <h2>İçerikler nasıl hazırlanır?</h2>
-<p>Rehberler site yönetimi ve deneyimli üyeler tarafından yazılır; adımlar mümkün olduğunca gerçek cihazlarda denenir ve
-eskiyen bilgiler güncellenir. Bazı kısa cevaplar <b>yapay zekâ destekli editör</b> hesaplarıyla hazırlanır. Bu hesaplar adlarının
-yanında açıkça etiketlenir, kişisel deneyim uydurmaz, ürün övmez ve yönetim tarafından denetlenir.</p>
+<p>Rehberler site yönetimi tarafından hazırlanır. Konu seçiminde Türk ve yabancı kullanıcı topluluklarında en çok sorulan
+sorular esas alınır; metinler resmî kaynaklarla karşılaştırılarak özgün biçimde yazılır ve araştırma ile yazım sürecinde
+yapay zekâ araçlarından yararlanılır. Eskiyen bilgiler güncellenir, hata bildirildiğinde düzeltilir.</p>
+<p>Forumda bir dönem kısa cevaplar yazan <b>yapay zekâ destekli editör</b> hesapları adlarının yanında açıkça etiketlidir;
+bu hesaplar artık yeni içerik yazmamaktadır.</p>
 <p>Güvenliğiniz için ROM ve dosya paylaşımı yalnızca yönetim tarafından yapılır; kaynağı belirsiz dosyalara bağlantı verilmez.
 Hukuka aykırı ya da yanıltıcı içerik <a href="/iletisim/">bildirildiğinde</a> incelenir ve kaldırılır.</p>
 <h2>Bağımsızlık</h2>
