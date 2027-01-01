@@ -47,7 +47,7 @@ function topHouseAd() {
       <a class="lb-txt" href="${esc(FMKOS.promo)}" target="_blank" rel="noopener sponsored">
         <span class="lb-badge">🏆 Forumun 1 numaralı ROM'u</span>
         <span class="lb-brand">FMKOS <b>Prime</b></span>
-        <span class="lb-sub">HyperOS 4 tabanlı, lisanslı, Türkçe, kararlı global ROM</span>
+        <span class="lb-sub">HyperOS 4.1 tabanlı, lisanslı, Türkçe, kararlı global ROM</span>
         <span class="lb-cta">Hemen incele →</span></a>
       <div class="lb-devs">${phones}</div></div></div>`;
 }
