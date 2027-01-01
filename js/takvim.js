@@ -69,7 +69,7 @@ export const OLAYLAR = [
   { id: 'ramazan', tema: 'kandil', ikon: '🌙', fx: ['kandil'], test: (d) => hAralik(d, 9, 1, 30),
     baslik: () => 'Hayırlı Ramazanlar', yazi: () => 'Orucunuz ve ibadetleriniz kabul olsun.' },
 
-  { id: 'yilbasi', tema: 'yilbasi', ikon: '🎄', fx: ['kar', 'havaifisek'], renk: ['#ff6b6b', '#ffd166', '#7ad7ff', '#c3a6ff', '#8ef0b0', '#ffffff'],
+  { id: 'yilbasi', tema: 'yilbasi', ikon: '🎄', fx: ['kar', 'kristal', 'havaifisek'], renk: ['#ff6b6b', '#ffd166', '#7ad7ff', '#c3a6ff', '#8ef0b0', '#ffffff'],
     test: (d) => (d.getMonth() === 11 && d.getDate() >= 25) || (d.getMonth() === 0 && d.getDate() <= 2),
     baslik: (y, d) => `Mutlu yıllar · ${d.getMonth() === 11 ? y + 1 : y}`, yazi: () => 'Yeni yıl herkese sağlık, huzur ve sorunsuz güncellemeler getirsin.' },
   { id: 'cadilar', tema: 'cadilar', ikon: '🎃', fx: ['yarasa', 'kor'], test: (d) => ayGun(d, 10, 30) || ayGun(d, 10, 31),
@@ -88,7 +88,7 @@ export const OLAYLAR = [
 
 // Kış: Aralık-Şubat, İlkbahar: Mart-Mayıs, Yaz: Haziran-Ağustos, Sonbahar: Eylül-Kasım
 export const MEVSIMLER = {
-  kis: { ad: 'Kış', fx: ['kar'] },
+  kis: { ad: 'Kış', fx: ['kar', 'kristal'] },
   ilkbahar: { ad: 'İlkbahar', fx: ['cicek'] },
   yaz: { ad: 'Yaz', fx: ['atesbocegi'] },
   sonbahar: { ad: 'Sonbahar', fx: ['yaprak'] },

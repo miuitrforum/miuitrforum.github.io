@@ -9,12 +9,18 @@ const OLCEK_MOBIL = 0.55;
 const TAM_TUR = Math.PI * 2;
 
 // Efekt başına tane sayısı (masaüstü). Az ve seçkin: içerik her zaman önde.
-const SAYI = { kar: 60, cicek: 18, yaprak: 14, atesbocegi: 22, gelincik: 16, konfeti: 46, balon: 9, kalp: 12, kandil: 22, yarasa: 5, kor: 18 };
+const SAYI = { kar: 95, kristal: 12, cicek: 18, yaprak: 14, atesbocegi: 22, gelincik: 16, konfeti: 46, balon: 9, kalp: 12, kandil: 22, yarasa: 5, kor: 18 };
 const MEVSIM_TARIH = { kis: '01-15', ilkbahar: '04-10', yaz: '07-05', sonbahar: '10-15' };
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const sec = (arr) => arr[(Math.random() * arr.length) | 0];
 const karanlik = () => document.documentElement.dataset.theme !== 'light';
+
+// Rüzgâr: yavaşça yön değiştirir, arada kısa sert esintiler gelir (kar ve kristaller savrulur)
+let ruzgar = 0;
+const ruzgarHesapla = (t) => { ruzgar = Math.sin(t * 0.00023) * 0.55 + Math.max(0, Math.sin(t * 0.0009)) ** 8 * 1.8; };
+// Yana savrulan tane ekranın öbür kenarından geri girer
+const yanSar = (p) => { if (p.x > p.w + 12) p.x = -12; else if (p.x < -12) p.x = p.w + 12; };
 
 function efektAcik() {
   try { return localStorage.getItem(KAPALI_ANAHTAR) !== 'kapali'; } catch { return true; }
@@ -89,12 +95,33 @@ function parilti(c, x, y, r, renk, a) {
 const TURLER = {
   kar: {
     // z derinlik: uzaktakiler küçük, soluk ve yavaş; yakındakiler büyük ve yumuşak kenarlı
-    dogur: (p, w, h, ilk) => { const z = Math.random() ** 1.6; return Object.assign(p, { x: rnd(0, w), y: ilk ? rnd(0, h) : -10, z, r: 0.8 + z * 3.2, vy: 0.3 + z * 0.9, ph: rnd(0, 7), a: 0.35 + z * 0.55 }); },
-    ilerle: (p, dt) => { p.ph += 0.01 * dt; p.y += p.vy * dt; p.x += Math.sin(p.ph) * (0.2 + p.z * 0.4) * dt; },
+    dogur: (p, w, h, ilk) => { const z = Math.random() ** 1.6; return Object.assign(p, { x: rnd(0, w), y: ilk ? rnd(0, h) : -10, w, z, r: 0.8 + z * 3.2, vy: 0.3 + z * 0.9, ph: rnd(0, 7), a: 0.35 + z * 0.55 }); },
+    ilerle: (p, dt) => { p.ph += 0.01 * dt; p.y += p.vy * dt; p.x += (Math.sin(p.ph) * (0.2 + p.z * 0.4) + ruzgar * (0.3 + p.z)) * dt; yanSar(p); },
     ciz: (c, p) => {
-      const renk = karanlik() ? '255,255,255' : '150,175,205';
+      const renk = karanlik() ? '255,255,255' : '118,150,192';
       if (p.r > 2.4) parilti(c, p.x, p.y, p.r * 1.6, renk, p.a);
       else { c.globalAlpha = p.a; c.fillStyle = `rgb(${renk})`; c.beginPath(); c.arc(p.x, p.y, p.r, 0, TAM_TUR); c.fill(); }
+    },
+  },
+  // Yakından geçen, yavaşça dönen altı kollu kar kristali
+  kristal: {
+    dogur: (p, w, h, ilk) => Object.assign(p, { x: rnd(0, w), y: ilk ? rnd(0, h) : -16, w, s: rnd(4.5, 8.5), vy: rnd(0.55, 1.05), rot: rnd(0, 7), vr: rnd(-0.012, 0.012), ph: rnd(0, 7), a: rnd(0.55, 0.85) }),
+    ilerle: (p, dt) => { p.ph += 0.012 * dt; p.y += p.vy * dt; p.x += (Math.sin(p.ph) * 0.5 + ruzgar * 1.2) * dt; p.rot += p.vr * dt; yanSar(p); },
+    ciz: (c, p) => {
+      c.translate(p.x, p.y); c.rotate(p.rot); c.globalAlpha = p.a;
+      c.strokeStyle = karanlik() ? '#ffffff' : '#7a9dc8'; c.lineWidth = 1.1; c.lineCap = 'round';
+      const s = p.s;
+      c.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3, ca = Math.cos(a), sa = Math.sin(a);
+        c.moveTo(0, 0); c.lineTo(ca * s, sa * s);
+        for (const k of [0.45, 0.72]) {
+          const bx = ca * s * k, by = sa * s * k, l = s * (k === 0.45 ? 0.32 : 0.22);
+          c.moveTo(bx, by); c.lineTo(bx + Math.cos(a + 0.7) * l, by + Math.sin(a + 0.7) * l);
+          c.moveTo(bx, by); c.lineTo(bx + Math.cos(a - 0.7) * l, by + Math.sin(a - 0.7) * l);
+        }
+      }
+      c.stroke();
     },
   },
   cicek: {
@@ -233,13 +260,14 @@ function sahne(fx, renk) {
   const olcek = w < 700 ? OLCEK_MOBIL : 1;
   const katman = fx.filter((t) => TURLER[t]).map((tur) => {
     const T = TURLER[tur];
-    const n = Math.max(2, Math.round(SAYI[tur] * olcek / (fx.length > 1 ? 1.4 : 1)));
+    const n = Math.max(2, Math.round(SAYI[tur] * olcek / (fx.length > 2 ? 1.3 : 1)));
     return { T, ler: Array.from({ length: n }, () => T.dogur({}, w, h, true, renk)) };
   });
   const fisek = fx.includes('havaifisek') ? havaiFisek(renk) : null;
 
   const dongu = (t) => {
     const dt = Math.min(MAX_DT, son ? (t - son) / 16.67 : 1); son = t;
+    ruzgarHesapla(t);
     c.setTransform(oran, 0, 0, oran, 0, 0);
     c.clearRect(0, 0, w, h);
     for (const { T, ler } of katman) {
@@ -301,6 +329,32 @@ function rozetKur(durum) {
   logo.append(r);
 }
 
+// Kışın başlığın alt kenarında çatıdaki gibi birikmiş kar ve küçük buz sarkıtları (sabit, hareketsiz)
+function karCatisi(durum) {
+  const bas = document.querySelector('header.top');
+  if (!bas || durum.mevsim !== 'kis' || durum.tema === 'anma') return;
+  const G = 1000;
+  let yol = `M0 0 H${G} V6`;
+  for (let x = G; x > 0;) {
+    const adim = rnd(18, 42), y = rnd(5, 10);
+    yol += ` Q${(x - adim / 2).toFixed(1)} ${(y + rnd(2, 5)).toFixed(1)} ${Math.max(0, x - adim).toFixed(1)} ${rnd(4, 7).toFixed(1)}`;
+    x -= adim;
+  }
+  yol += ' Z';
+  let sarkit = '';
+  for (let i = 0; i < 18; i++) {
+    const x = rnd(10, G - 10), u = rnd(6, 15), g = rnd(2.2, 3.6);
+    sarkit += `<path d="M${(x - g).toFixed(1)} 6 L${x.toFixed(1)} ${(6 + u).toFixed(1)} L${(x + g).toFixed(1)} 6 Z"/>`;
+  }
+  const el = document.createElement('div');
+  el.className = 'atm-kar-cati'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<svg viewBox="0 0 ${G} 22" preserveAspectRatio="none"><defs>
+    <linearGradient id="atmKar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4eef9"/></linearGradient>
+    <linearGradient id="atmBuz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4faff" stop-opacity=".95"/><stop offset="1" stop-color="#bfe0ff" stop-opacity=".35"/></linearGradient></defs>
+    <g fill="url(#atmBuz)">${sarkit}</g><path fill="url(#atmKar)" d="${yol}"/></svg>`;
+  bas.append(el);
+}
+
 // Alt bilgiye efekt aç/kapat bağlantısı
 function anahtarKur(yenile) {
   const yer = document.querySelector('.foot-links');
@@ -326,6 +380,7 @@ export function initAtmosfer() {
   document.documentElement.dataset.atm = durum.tema;
   document.documentElement.dataset.mevsim = durum.mevsim;
   rozetKur(durum);
+  karCatisi(durum);
   kartKur(durum, gunAnahtar, !hareketAz);
 
   let aktif = null;
