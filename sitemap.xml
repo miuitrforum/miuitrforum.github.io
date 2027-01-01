@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://miuiforum.tr/</loc><lastmod>2027-01-01</lastmod><priority>1.0</priority></url>
 <url><loc>https://miuiforum.tr/konular/</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
-<url><loc>https://miuiforum.tr/forum/duyurular/</loc><lastmod>2026-12-04</lastmod><priority>0.7</priority></url>
+<url><loc>https://miuiforum.tr/forum/duyurular/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/haberler/</loc><lastmod>2026-12-27</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/rehberler/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/yardim/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
@@ -77,9 +77,7 @@
 <url><loc>https://miuiforum.tr/konu/13-xiaomi-eu-rom-nedir-kurulum-oncesi-bilmeniz-gerekenler/</loc><lastmod>2026-12-21</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/14-hyperos-ta-pil-omrunu-uzatan-10-ayar/</loc><lastmod>2026-12-28</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/15-hangi-xiaomi-redmi-veya-poco-cihazini-kullaniyorsunuz/</loc><lastmod>2026-12-30</lastmod><priority>0.6</priority></url>
-<url><loc>https://miuiforum.tr/konu/16-fmkos-prime-xiaomi-17-pro-pandora-hyperos-3-turkce-global-rom/</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
-<url><loc>https://miuiforum.tr/konu/17-fmkos-prime-xiaomi-17-pro-max-popsicle-hyperos-3-turkce-global-rom/</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
-<url><loc>https://miuiforum.tr/konu/18-fmkos-prime-xiaomi-17-ultra-nezha-hyperos-4-turkce-global-rom/</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
+<url><loc>https://miuiforum.tr/konu/18-fmkos-prime-xiaomi-17-ultra-nezha-hyperos-4-1-turkce-global-rom/</loc><lastmod>2026-12-04</lastmod><priority>0.9</priority></url>
 <url><loc>https://miuiforum.tr/konu/19-xiaomi-global-rom-indirme-rehberi-resm-ve-guvenilir-kaynaklar/</loc><lastmod>2026-12-23</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/20-fastboot-rom-nereden-indirilir-tgz-paketleri-ve-dogrulama/</loc><lastmod>2026-12-21</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/21-recovery-ota-rom-ile-guncelleme-yerel-dosyadan-yukleme/</loc><lastmod>2026-12-19</lastmod><priority>0.6</priority></url>
@@ -140,14 +138,14 @@
 <url><loc>https://miuiforum.tr/konu/76-acilis-animasyonu-bootanimation-nasil-degistirilir/</loc><lastmod>2026-12-04</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/77-mi-15-ultra-lugid-glass-gorunum/</loc><lastmod>2026-12-24</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/78-mi-15-ultra-lugid-glass-gorunum/</loc><lastmod>2026-12-06</lastmod><priority>0.6</priority></url>
-<url><loc>https://miuiforum.tr/konu/79-fmkos-prime-xiaomi-17-pro-max-popsicle-hyperos-4-turkce-global-rom/</loc><lastmod>2026-12-17</lastmod><priority>0.9</priority></url>
-<url><loc>https://miuiforum.tr/konu/80-fmkos-prime-xiaomi-15-ultra-xuanyuan-hyperos-4-turkce-global-rom/</loc><lastmod>2026-12-17</lastmod><priority>0.9</priority></url>
-<url><loc>https://miuiforum.tr/konu/81-fmkos-prime-xiaomi-18-pro-hongkong-hyperos-4-turkce-global-rom/</loc><lastmod>2026-12-17</lastmod><priority>0.9</priority></url>
-<url><loc>https://miuiforum.tr/konu/82-fmkos-prime-xiaomi-18-pro-max-madrid-hyperos-4-turkce-global-rom/</loc><lastmod>2026-12-17</lastmod><priority>0.9</priority></url>
+<url><loc>https://miuiforum.tr/konu/79-fmkos-prime-xiaomi-17-pro-max-popsicle-hyperos-4-1-turkce-global-rom/</loc><lastmod>2026-12-17</lastmod><priority>0.9</priority></url>
+<url><loc>https://miuiforum.tr/konu/80-fmkos-prime-xiaomi-15-ultra-xuanyuan-hyperos-4-1-turkce-global-rom/</loc><lastmod>2026-12-17</lastmod><priority>0.9</priority></url>
+<url><loc>https://miuiforum.tr/konu/81-fmkos-prime-xiaomi-18-pro-hongkong-hyperos-4-1-turkce-global-rom/</loc><lastmod>2026-12-17</lastmod><priority>0.9</priority></url>
+<url><loc>https://miuiforum.tr/konu/82-fmkos-prime-xiaomi-18-pro-max-madrid-hyperos-4-1-turkce-global-rom/</loc><lastmod>2026-12-17</lastmod><priority>0.9</priority></url>
 <url><loc>https://miuiforum.tr/konu/83-xiaomi-17-pro-max-sebeke-sorunu-cekmiyor-mobil-veri-kopuyor-cozum-adim/</loc><lastmod>2026-12-21</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/84-xiaomi-17-pro-max-alinir-mi-pisman-olur-muyum-almadan-once-bilmeniz-ge/</loc><lastmod>2026-12-28</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/85-xiaomi-imei-kaydi-nasil-yapilir-120-gun-kayit-harci-ve-imei-degistirme/</loc><lastmod>2026-12-22</lastmod><priority>0.6</priority></url>
-<url><loc>https://miuiforum.tr/konu/86-fmkos-prime-xiaomi-17-pro-pandora-hyperos-4-turkce-global-rom/</loc><lastmod>2026-12-17</lastmod><priority>0.9</priority></url>
+<url><loc>https://miuiforum.tr/konu/86-fmkos-prime-xiaomi-17-pro-pandora-hyperos-4-1-turkce-global-rom/</loc><lastmod>2026-12-17</lastmod><priority>0.9</priority></url>
 <url><loc>https://miuiforum.tr/konu/87-server-kaydi-nedir-acik-mi-server-kayitli-xiaomi-telefon-alinir-mi-kap/</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/88-imei-atma-nedir-cezasi-var-mi-xiaomi-17-pro-max-ve-17-ultra-ya-imei-at/</loc><lastmod>2026-12-17</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/89-imei-numaraniz-klonlandi-mesaji-geldi-ne-yapmaliyim-telefon-kapanir-mi/</loc><lastmod>2026-12-23</lastmod><priority>0.6</priority></url>
@@ -185,6 +183,7 @@
 <url><loc>https://miuiforum.tr/konu/122-xiaomi-telefonu-bilgisayara-baglama-dosya-aktarimi-usb-suruculeri-ve-m/</loc><lastmod>2027-01-01</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/123-redmi-note-ve-poco-x-serisinde-sik-gorulen-sorunlar-ve-yazilimla-cozum/</loc><lastmod>2027-01-01</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/124-hyperos-ta-cift-uygulama-ve-ikinci-alan-iki-whatsapp-kullanma-is-ve-oz/</loc><lastmod>2027-01-01</lastmod><priority>0.6</priority></url>
+<url><loc>https://miuiforum.tr/konu/125-fmkos-prime-artik-hyperos-4-1-alti-cihaz-tek-surum-ve-tum-yenilikler/</loc><lastmod>2027-01-01</lastmod><priority>0.9</priority></url>
 <url><loc>https://miuiforum.tr/hakkinda/</loc><lastmod>2027-01-01</lastmod><priority>0.3</priority></url>
 <url><loc>https://miuiforum.tr/kurallar/</loc><lastmod>2027-01-01</lastmod><priority>0.3</priority></url>
 <url><loc>https://miuiforum.tr/gizlilik/</loc><lastmod>2027-01-01</lastmod><priority>0.3</priority></url>
