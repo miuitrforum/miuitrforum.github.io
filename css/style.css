@@ -1020,3 +1020,44 @@ fieldset.rom-fields legend { font-weight: 700; color: var(--acc); padding: 0 6px
 .apk-ban { padding: 10px 12px; border-radius: 10px; background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.4); color: #ef4444; font-size: 13.5px; font-weight: 600; }
 .apk-ban b { color: #ef4444; }
 @media (max-width: 760px) { .apk-hero { padding: 16px; gap: 12px; } .apk-hero-ic { font-size: 32px; } .apk-hero h2 { font-size: 18px; } }
+
+/* ---- Mevsim ve özel gün atmosferi ---- */
+.atm-cv { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 45; }
+.top { --atm-serit: transparent; }
+.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--atm-serit); pointer-events: none; }
+html[data-atm="kis"] .top { --atm-serit: linear-gradient(90deg, transparent, #8fd3ff 30%, #fff 50%, #8fd3ff 70%, transparent); }
+html[data-atm="ilkbahar"] .top { --atm-serit: linear-gradient(90deg, transparent, #ff9fb9 25%, #9be37a 50%, #ff9fb9 75%, transparent); }
+html[data-atm="yaz"] .top { --atm-serit: linear-gradient(90deg, transparent, #ffb020 25%, #ffe066 50%, #ff7a1a 75%, transparent); }
+html[data-atm="sonbahar"] .top { --atm-serit: linear-gradient(90deg, transparent, #c2410c 25%, #f59e0b 50%, #a3361a 75%, transparent); }
+html[data-atm="bayrak"] .top, html[data-atm="anma"] .top { --atm-serit: linear-gradient(90deg, #e30a17 0 35%, #fff 35% 65%, #e30a17 65%); }
+html[data-atm="anma"] .top { --atm-serit: linear-gradient(90deg, #111 0 40%, #e30a17 40% 60%, #111 60%); }
+html[data-atm="cocuk"] .top { --atm-serit: linear-gradient(90deg, #e30a17, #ff8a00, #ffd400, #22c55e, #3b82f6, #a855f7, #e30a17); }
+html[data-atm="bayram"] .top, html[data-atm="kandil"] .top { --atm-serit: linear-gradient(90deg, transparent, #f5c542 25%, #2fbf71 50%, #f5c542 75%, transparent); }
+html[data-atm="yilbasi"] .top { --atm-serit: repeating-linear-gradient(90deg, #e63946 0 18px, #fff 18px 30px, #2a9d8f 30px 48px, #fff 48px 60px); }
+html[data-atm="cadilar"] .top { --atm-serit: repeating-linear-gradient(90deg, #ff7a00 0 20px, #6b21a8 20px 40px); }
+html[data-atm="kalp"] .top { --atm-serit: linear-gradient(90deg, transparent, #ff4d6d 30%, #ff8fab 50%, #ff4d6d 70%, transparent); }
+html[data-atm="anma"] .logo-mark { filter: grayscale(1); }
+
+.top .logo { position: relative; }
+.atm-rozet { position: absolute; left: 24px; top: -7px; font-size: 17px; line-height: 1; transform: rotate(14deg); pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); animation: atmSalla 3.5s ease-in-out infinite; }
+@keyframes atmSalla { 0%, 100% { transform: rotate(14deg); } 50% { transform: rotate(-6deg) translateY(-1px); } }
+
+.atm-bar { position: relative; z-index: 46; font-size: 14px; color: var(--tx); border-bottom: 1px solid var(--line);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--acc) 14%, var(--bg2)), var(--bg2) 60%); animation: atmGel .5s ease-out; }
+.atm-bar[data-tema="bayrak"] { background: linear-gradient(90deg, #c40812, #e30a17 40%, #b3070f); color: #fff; }
+.atm-bar[data-tema="anma"] { background: linear-gradient(90deg, #0c0c0e, #1c1d22); color: #e8e8ea; }
+.atm-bar[data-tema="bayram"], .atm-bar[data-tema="kandil"] { background: linear-gradient(90deg, #0f3d2e, #14543f 50%, #0f3d2e); color: #ffe9a8; }
+.atm-bar[data-tema="yilbasi"] { background: linear-gradient(90deg, #14213d, #1d3557 50%, #14213d); color: #fff; }
+.atm-bar[data-tema="cadilar"] { background: linear-gradient(90deg, #2e1065, #4c1d95 50%, #2e1065); color: #ffb866; }
+.atm-bar[data-tema="cocuk"] { background: linear-gradient(90deg, #ff4d4d, #ff9f1c 25%, #2ec4b6 50%, #3a86ff 75%, #8338ec); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+.atm-bar[data-tema="kalp"] { background: linear-gradient(90deg, #7a1232, #b5174b 50%, #7a1232); color: #fff; }
+.atm-in { display: flex; align-items: center; gap: 12px; min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
+.atm-yazi { flex: 1; display: flex; flex-direction: column; gap: 2px; text-align: center; font-weight: 600; letter-spacing: .1px; }
+.atm-em { margin-right: 8px; }
+.atm-x { flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; cursor: pointer; background: rgba(255,255,255,.14); color: inherit; font-size: 13px; }
+.atm-x:hover { background: rgba(255,255,255,.28); }
+@keyframes atmGel { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 640px) { .atm-bar { font-size: 13px; } .atm-rozet { font-size: 14px; left: 20px; } }
+@media (prefers-reduced-motion: reduce) { .atm-rozet, .atm-bar { animation: none; } }
+.atm-bayrak { width: 1.45em; height: auto; vertical-align: -0.2em; border-radius: 2px; box-shadow: 0 0 0 1px rgba(255,255,255,.5); }
+.atm-rozet .atm-bayrak { width: 20px; }

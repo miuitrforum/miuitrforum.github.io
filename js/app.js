@@ -15,6 +15,7 @@ import * as C from './catalog.js';
 import { countVisit } from './sayac.js';
 import { visits } from './ziyaret.js';
 import { adSlot, fillAds, onPageView, initAds } from './ads.js';
+import { initAtmosfer } from './atmosfer.js';
 
 const ROUTES = [
   [/^\/?$/, L.home, 'home'],
@@ -345,6 +346,7 @@ async function main() {
   bindChrome();
   initHoverCards();
   initAds();
+  try { initAtmosfer(); } catch (e) { console.warn('atmosfer', e); }
   $('#demoBar').hidden = api.mode !== 'demo';
   await api.init();
   header();
