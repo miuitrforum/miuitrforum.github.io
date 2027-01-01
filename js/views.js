@@ -295,7 +295,7 @@ export async function members(el, { query }) {
 }
 
 // ---------- Sabit sayfalar ----------
-const UPDATED = '17 Aralık 2026';
+const UPDATED = '1 Ocak 2027';
 
 export const DISCLAIMER_HTML = `
   <p><b>MIUITR Forum bağımsız bir kullanıcı topluluğudur.</b> Xiaomi Corporation, Xiaomi Communications Co., Ltd., Redmi, POCO, MIUI, HyperOS markaları ve
@@ -380,6 +380,8 @@ export const PRIVACY_HTML = `
 export const CONTACT_HTML = `
   <p>Forum yönetimine aşağıdaki yollardan ulaşabilirsin:</p>
   <ul>
+    <li><b>E-posta:</b> <a href="mailto:fmkosprime@gmail.com">fmkosprime@gmail.com</a>. Soru, öneri, içerik kaldırma ve hesap silme talepleri için yazabilirsin;
+    genellikle 1-2 iş günü içinde dönüş yapılır.</li>
     <li><b>Mesaj:</b> Sağ menüdeki <b>Çevrimiçi yöneticiler</b> listesinden veya <a href="#/members">Üyeler</a> sayfasından bir yöneticinin
     profiline girip profil mesajı bırakabilirsin.</li>
     <li><b>Hukuki bildirim / içerik kaldırma:</b> Hukuka aykırı olduğunu düşündüğün içeriğin bağlantısını ve gerekçeni yöneticiye ilet;
