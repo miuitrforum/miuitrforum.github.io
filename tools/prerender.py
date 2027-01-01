@@ -22,7 +22,8 @@ from seo_govde import RICH_TAG_RE, body_html, description, first_image  # noqa: 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = 'https://miuiforum.tr'
 NAME = 'MIUITR Forum'
-OUT_DIRS = ['konu', 'forum', 'konular']
+OUT_DIRS = ['konu', 'forum', 'konular', 'hakkinda', 'gizlilik', 'kurallar', 'iletisim', 'sorumluluk-reddi', 'yardim']
+THIN_WORDS = 180  # bu kadar kelimenin altındaki konular arama motoruna kapatılır (zayıf içerik sayılmasın)
 MAX_TEXT = 5000  # JSON-LD gövde uzunluğu
 MAX_DEVICES = 6  # bir konuda öne çıkarılan cihaz sayısı
 MAX_RELATED = 10  # sayfa altında bağlanan gerçek konu sayısı
@@ -90,7 +91,7 @@ h1{font-size:26px;line-height:1.3;margin:10px 0}.pfx{display:inline-block;backgr
 h2{font-size:20px;line-height:1.35;margin:22px 0 8px}code{background:#262b36;border-radius:4px;padding:1px 5px}.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid #262b36;padding:7px 10px;text-align:left}blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #ff6900}hr{border:0;border-top:1px solid #262b36}ul.list{padding-left:18px}ul.list li{margin:6px 0}footer{color:#9aa3b2;font-size:13px;text-align:center;padding:30px 16px}"""
 
 
-def page(title, desc, path, body, ld=None, keywords='', image=''):
+def page(title, desc, path, body, ld=None, keywords='', image='', index=True):
     url = SITE + path
     ld_json = json.dumps(ld, ensure_ascii=False).replace('</', '<\\/') if ld else ''
     ld_tag = f'<script type="application/ld+json">{ld_json}</script>' if ld else ''
@@ -103,11 +104,11 @@ def page(title, desc, path, body, ld=None, keywords='', image=''):
 <meta property="og:type" content="article"><meta property="og:site_name" content="{NAME}"><meta property="og:locale" content="tr_TR">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:url" content="{url}">
 <meta property="og:image" content="{html.escape(image or DEFAULT_IMAGE)}">
-<meta name="twitter:card" content="summary_large_image"><meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="twitter:card" content="summary_large_image"><meta name="robots" content="{'index,follow,max-image-preview:large' if index else 'noindex,follow'}">
 <link rel="icon" type="image/png" href="/img/favicon.png?v=2"><link rel="apple-touch-icon" href="/img/logo-180.png?v=2"><meta name="theme-color" content="#12304a">
 <style>{CSS}</style>{ld_tag}<script type="module" src="/js/sayac.js"></script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4466305699687991" crossorigin="anonymous"></script></head>
 <body><header><a href="/"><img src="/img/logo-96.webp?v=2" width="34" height="34" alt="" style="border-radius:8px;vertical-align:middle;margin-right:9px"><span>MIUITR</span> <b>Forum</b></a></header><main>{body}</main>
-<footer>© {datetime.date.today().year} {NAME}. Tüm hakları saklıdır. · <a href="/konular/">Tüm konular</a> · <a href="/#/rules">Şartlar ve kurallar</a> · <a href="/#/privacy">Gizlilik</a><br><small>Bağımsız kullanıcı topluluğudur; Xiaomi, Redmi, POCO, MIUI, HyperOS ve mi.com ile resmi bir bağı yoktur. Markalar sahiplerine aittir.</small></footer></body></html>"""
+<footer>© {datetime.date.today().year} {NAME}. Tüm hakları saklıdır. · <a href="/konular/">Tüm konular</a> · <a href="/hakkinda/">Hakkında</a> · <a href="/kurallar/">Şartlar ve kurallar</a> · <a href="/gizlilik/">Gizlilik</a> · <a href="/iletisim/">İletişim</a> · <a href="/sorumluluk-reddi/">Sorumluluk reddi</a><br><small>Bağımsız kullanıcı topluluğudur; Xiaomi, Redmi, POCO, MIUI, HyperOS ve mi.com ile resmi bir bağı yoktur. Markalar sahiplerine aittir.</small></footer></body></html>"""
 
 
 def write(path, content):
@@ -138,6 +139,10 @@ def topic_ld(t, forum, posts, plain, devs, path, name, image):
     return {'@context': 'https://schema.org', '@graph': [posting, trail]}
 
 
+def topic_words(posts):
+    return sum(len(strip_markup(p['body']).split()) for p in posts)
+
+
 def render_topic(t, forum, posts, users, visible, paths):
     first = posts[0]['body'] if posts else ''
     plain = strip_markup(first)
@@ -163,7 +168,8 @@ def render_topic(t, forum, posts, users, visible, paths):
 {f'<h2>İlgili konular</h2><ul class="list">{rel_html}</ul>' if rel_html else ''}
 <a class="cta" href="{spa}">Tartışmaya katıl →</a>"""
     keywords = ', '.join(dict.fromkeys((t.get('tags') or []) + devs))
-    write(path, page(f'{t["title"]} | {NAME}', desc, path, body, topic_ld(t, forum, posts, plain, devs, path, name, image), keywords, image))
+    write(path, page(f'{t["title"]} | {NAME}', desc, path, body, topic_ld(t, forum, posts, plain, devs, path, name, image), keywords, image,
+                     index=topic_words(posts) >= THIN_WORDS))
 
 
 def render_lists(forums, visible):
@@ -173,11 +179,66 @@ def render_lists(forums, visible):
         desc = f.get('description') or f'{f["name"]} bölümü: Xiaomi, Redmi ve POCO için Türkçe konular, ROM ve rehberler.'
         write(f'/forum/{f["slug"]}/', page(f'{f["name"]} | {NAME}', desc, f'/forum/{f["slug"]}/',
               f'<nav class="crumb"><a href="/">Forum</a></nav><h1>{html.escape(f["name"])}</h1><p>{html.escape(desc)}</p>'
-              f'<a class="cta" href="/#/f/{f["slug"]}">Bölümü forumda aç</a><ul class="list">{lis}</ul>'))
+              f'<a class="cta" href="/#/f/{f["slug"]}">Bölümü forumda aç</a><ul class="list">{lis}</ul>', index=bool(items)))
     lis = ''.join(f'<li><a href="{topic_path(t)}">{html.escape(t["title"])}</a> <span class="meta">· {html.escape(forums[t["forum_id"]]["name"])}</span></li>'
                   for t in sorted(visible, key=lambda t: t['id'], reverse=True))
     write('/konular/', page(f'Tüm konular | {NAME}', 'MIUITR Forum konu arşivi: Xiaomi, Redmi, POCO stock ROM, global ROM, Türkçe ROM, HyperOS, recovery ve rehberler.',
           '/konular/', f'<h1>Tüm konular</h1><a class="cta" href="/">Foruma git</a><ul class="list">{lis}</ul>'))
+
+
+# Kurallar, gizlilik vb. metinler tek kaynaktan (js/views.js) okunur; Google bunları ayrı sayfa olarak görür
+STATIC_UPDATED = '2027-01-01'
+STATIC_PAGES = [  # (adres, başlık, views.js sabiti ya da None, açıklama)
+    ('hakkinda', 'Hakkında', None, 'MIUITR Forum nedir, kimler yazar, içerikler nasıl hazırlanır ve denetlenir.'),
+    ('kurallar', 'Şartlar ve Kurallar', 'RULES_HTML', 'MIUITR Forum kullanım şartları ve topluluk kuralları.'),
+    ('gizlilik', 'Gizlilik Politikası', 'PRIVACY_HTML', 'MIUITR Forum gizlilik politikası: toplanan veriler, çerezler ve reklamlar (KVKK).'),
+    ('iletisim', 'Bize Ulaşın', 'CONTACT_HTML', 'MIUITR Forum yönetimine ulaşma, içerik kaldırma ve hesap silme yolları.'),
+    ('sorumluluk-reddi', 'Sorumluluk Reddi', 'DISCLAIMER_HTML', 'MIUITR Forum sorumluluk reddi ve marka bildirimi.'),
+    ('yardim', 'Yardım', 'HELP_HTML', 'MIUITR Forum kullanımıyla ilgili sık sorulan sorular.'),
+]
+SPA_LINKS = {'#/rules': '/kurallar/', '#/privacy': '/gizlilik/', '#/contact': '/iletisim/', '#/disclaimer': '/sorumluluk-reddi/', '#/help': '/yardim/'}
+
+ABOUT_HTML = """
+<p><b>MIUITR Forum</b>, Xiaomi, Redmi ve POCO telefon kullanan Türkçe konuşan kullanıcıların bir araya geldiği bağımsız bir topluluktur.
+Amacımız; HyperOS güncellemeleri, resmî ROM sürümleri, bootloader, recovery, root ve günlük kullanım sorunları hakkında
+<b>doğru, denenmiş ve anlaşılır Türkçe bilgi</b> sunmaktır.</p>
+<h2>Burada neler bulursunuz?</h2>
+<ul class="list">
+<li>Adım adım kurulum ve sorun giderme rehberleri (bootloader açma, Mi Flash hataları, açılışta takılma, güncelleme sorunları).</li>
+<li>Cihazlara göre kod adları, bölge kodları ve resmî yazılım kaynakları.</li>
+<li>Kullanıcıların kendi deneyimlerini paylaştığı tartışma ve soru-cevap konuları.</li>
+<li>Telefon ve işlemci karşılaştırma araçları, ADB/Fastboot komut rehberleri.</li>
+</ul>
+<h2>İçerikler nasıl hazırlanır?</h2>
+<p>Rehberler site yönetimi ve deneyimli üyeler tarafından yazılır; adımlar mümkün olduğunca gerçek cihazlarda denenir ve
+eskiyen bilgiler güncellenir. Bazı kısa cevaplar <b>yapay zekâ destekli editör</b> hesaplarıyla hazırlanır. Bu hesaplar adlarının
+yanında açıkça etiketlenir, kişisel deneyim uydurmaz, ürün övmez ve yönetim tarafından denetlenir.</p>
+<p>Güvenliğiniz için ROM ve dosya paylaşımı yalnızca yönetim tarafından yapılır; kaynağı belirsiz dosyalara bağlantı verilmez.
+Hukuka aykırı ya da yanıltıcı içerik <a href="/iletisim/">bildirildiğinde</a> incelenir ve kaldırılır.</p>
+<h2>Bağımsızlık</h2>
+<p>MIUITR Forum bir kullanıcı topluluğudur. Xiaomi, Redmi, POCO, MIUI ve HyperOS markalarıyla resmî bir bağı yoktur ve bu kuruluşlarca
+onaylanmaz. Site, giderlerini karşılamak için reklam gösterebilir; reklamlar içeriği ve yönlendirmelerimizi etkilemez.
+Ayrıntılar için <a href="/gizlilik/">Gizlilik Politikası</a> ve <a href="/kurallar/">Şartlar ve Kurallar</a> sayfalarına bakabilirsiniz.</p>
+"""
+
+
+def views_html(name):
+    """js/views.js içindeki `export const NAME = `...`;` metnini okur, ${...} yer tutucularını çözer."""
+    src = (ROOT / 'js' / 'views.js').read_text(encoding='utf8')
+    consts = dict(re.findall(r"const (\w+) = '([^']*)';", src))
+    body = re.search(r'export const ' + name + r' = `(.*?)`;', src, re.S).group(1)
+    body = re.sub(r'\$\{(\w+)\}', lambda m: views_html(m.group(1)) if m.group(1).endswith('_HTML') else consts.get(m.group(1), ''), body)
+    for spa, real in SPA_LINKS.items():
+        body = body.replace(f'href="{spa}"', f'href="{real}"')
+    return re.sub(r'href="#/', 'href="/#/', body).replace('<h3>', '<h2>').replace('</h3>', '</h2>')
+
+
+def render_static():
+    for slug, title, const, desc in STATIC_PAGES:
+        html_body = ABOUT_HTML if const is None else views_html(const)
+        path = f'/{slug}/'
+        write(path, page(f'{title} | {NAME}', desc, path,
+                         f'<nav class="crumb"><a href="/">Forum</a></nav><h1>{html.escape(title)}</h1>{html_body}'))
 
 
 # Başlığı değişen konuların arama motorlarında kayıtlı eski adresleri
@@ -198,7 +259,7 @@ def write_redirects(paths):
                    f'<body><a href="{new}">Konunun yeni adresi</a></body></html>\n')
 
 
-def write_sitemap(forums, visible):
+def write_sitemap(forums, visible, indexed):
     today = datetime.date.today().isoformat()
     urls = [(f'{SITE}/', today, '1.0'), (f'{SITE}/konular/', today, '0.8')]
     latest = {}  # bölüm tarihi = bölümdeki son hareket (her gün "bugün" yazmak yanıltıcıdır)
@@ -207,7 +268,8 @@ def write_sitemap(forums, visible):
         latest = {**latest, t['forum_id']: max(day, latest.get(t['forum_id'], ''))}
     # Konusu olmayan bölümler boş sayfadır, haritaya girmez
     urls += [(f'{SITE}/forum/{f["slug"]}/', latest[f['id']], '0.7') for f in forums.values() if f['id'] in latest]
-    urls += [(SITE + topic_path(t), (t.get('last_post_at') or t['created_at'])[:10], '0.9' if t.get('pinned') else '0.6') for t in visible]
+    urls += [(SITE + topic_path(t), (t.get('last_post_at') or t['created_at'])[:10], '0.9' if t.get('pinned') else '0.6') for t in indexed]
+    urls += [(f'{SITE}/{slug}/', STATIC_UPDATED, '0.3') for slug, *_ in STATIC_PAGES]
     xml = ''.join(f'<url><loc>{html.escape(u)}</loc><lastmod>{m}</lastmod><priority>{p}</priority></url>\n' for u, m, p in urls)
     (ROOT / 'sitemap.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{xml}</urlset>\n',
                                       encoding='utf8', newline='\n')
@@ -246,9 +308,11 @@ def main():
         render_topic(t, forums[t['forum_id']], by_topic.get(t['id'], []), users, visible, paths)
     write_redirects(paths)
     render_lists(forums, visible)
-    n =write_sitemap(forums, visible)
-    write_rss(visible, users)
-    print(f'{len(visible)} konu, {len(forums)} bölüm sayfası, sitemap {n} adres')
+    render_static()
+    indexed = [t for t in visible if topic_words(by_topic.get(t['id'], [])) >= THIN_WORDS]
+    n = write_sitemap(forums, visible, indexed)
+    write_rss(indexed, users)
+    print(f'{len(visible)} konu ({len(visible) - len(indexed)} kısa konu dizine kapalı), {len(forums)} bölüm sayfası, sitemap {n} adres')
 
 
 if __name__ == '__main__':
