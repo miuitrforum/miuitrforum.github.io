@@ -73,6 +73,7 @@ async function details(box, me, go) {
   const birthLocked = Boolean(me.birth_date);
   box.innerHTML = `<form id="dt">
     ${row('E-posta:', `<div class="row" style="gap:10px"><span>${esc(email)}</span><a class="btn sm" href="#/account/guvenlik">Değiştir</a></div>`)}
+    <div id="fkAd"></div>
     ${row('Avatar:', `<label class="acc-av glow" title="Değiştirmek için tıkla"><span id="avPrev">${avatar(me, 96)}</span><input id="avFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
       <p class="hint">Avatarınızı değiştirmek için resme tıklayın. Kare kırpılır, 256×256 boyutuna sıkıştırılır.</p>${me.avatar_url ? '<button type="button" class="btn sm ghost" id="avDel">Resmi kaldır</button>' : ''}`)}
     <hr>
@@ -88,6 +89,8 @@ async function details(box, me, go) {
     ${row('Cihazlar:', devicePicker(me.devices), 'Gerekli alan')}
     ${row('Hakkınızda:', editorHtml('pBio', me.bio || '', 'Kendini tanıt…', { attach: false, max: 3000, rows: 7 }))}
     <div class="acc-save"><button class="btn pri">💾 Kaydet</button></div></form>`;
+
+  fmkosAd($('#fkAd', box), me, go);
 
   // Avatar
   let blob = null; let remove = false;
@@ -136,6 +139,24 @@ async function details(box, me, go) {
 }
 
 // ---------- Şifre ve güvenlik ----------
+/** FMKOS panelinden taşınan hesaplar: otomatik verilen kullanıcı adı bir kez değiştirilebilir. */
+async function fmkosAd(yer, me, go) {
+  const u = api.fmkosUye ? await api.fmkosUye().catch(() => null) : null;
+  if (!yer || !u || !u.bizden || u.ad_degisti) return;
+  yer.innerHTML = row('Kullanıcı adı:', `<div class="row" style="gap:10px;flex-wrap:wrap"><input id="fkYeni" maxlength="24" value="${esc(me.username)}" autocomplete="off" style="max-width:240px">
+    <button type="button" class="btn sm" id="fkKaydet">Değiştir</button></div>
+    <p class="hint">Adınız FMKOS kaydınızdan otomatik verildi. Yalnızca bir kez değiştirebilirsiniz: 3-24 karakter; harf, rakam, nokta, tire, alt çizgi.</p>`);
+  $('#fkKaydet', yer).addEventListener('click', async (e) => {
+    const yeni = $('#fkYeni', yer).value.trim();
+    if (yeni === me.username) { toast('Aynı ad yazıldı.'); return; }
+    if (!/^[A-Za-z0-9_.-]{3,24}$/.test(yeni)) { toast('3-24 karakter; harf, rakam, nokta, tire ve alt çizgi kullanın.', 'err'); return; }
+    if (!confirm(`Kullanıcı adınız "${yeni}" olacak. Bu değişiklik yalnızca bir kez yapılabilir. Onaylıyor musunuz?`)) return;
+    e.target.disabled = true;
+    try { await api.fmkosAdDegistir(yeni); toast('Kullanıcı adınız değişti.'); go('#/account/detaylar'); }
+    catch (err) { toast(errMsg(err), 'err'); e.target.disabled = false; }
+  });
+}
+
 function security(box) {
   box.innerHTML = `<form id="pw">
     <h3 class="acc-sec">Şifre değiştir</h3>

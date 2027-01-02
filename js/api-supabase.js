@@ -257,6 +257,20 @@ export const api = {
     return me;
   },
   async authEmail() { const { data } = await sb.auth.getUser(); return data.user?.email || ''; },
+  /** FMKOS panelinden taşınan hesap mı, adını değiştirebilir mi (yalnız kendi satırı okunur) */
+  async fmkosUye() {
+    if (!me) return null;
+    const { data, error } = await sb.from('fmkos_uye').select('prime, bizden, ad_degisti').eq('user_id', me.id).maybeSingle();
+    return error ? null : data;
+  },
+  /** Panelden taşınan hesabın otomatik kullanıcı adını bir kez değiştirir */
+  async fmkosAdDegistir(yeni) {
+    const { data, error } = await sb.rpc('fmkos_ad_degistir', { p_yeni: yeni });
+    if (error) throw error;
+    const { data: s } = await sb.auth.getSession();
+    await loadMe(s.session?.user);
+    return data;
+  },
   /** E-posta veya şifre değiştirir (e-posta değişikliği onay postası gerektirir) */
   async updateAuth(attrs) { const { error } = await sb.auth.updateUser(attrs); if (error) throw error; },
   async following() {
