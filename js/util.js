@@ -20,6 +20,7 @@ function tables(s) {
     const rows = block.trim().split('\n').filter((r) => !/^\|[\s:|-]+\|$/.test(r.trim()));
     const cells = (r) => r.trim().slice(1, -1).split('|').map((c) => c.trim());
     const [head, ...body] = rows;
+    if (!head) return block; // yalnız "|---|" satırları: tablo değil, yazıyı olduğu gibi bırak
     return `<div class="p-table"><table><thead><tr>${cells(head).map((c) => `<th>${c}</th>`).join('')}</tr></thead>`
       + `<tbody>${body.map((r) => `<tr>${cells(r).map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>\n`;
   });
