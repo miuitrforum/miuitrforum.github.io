@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://miuiforum.tr/</loc><lastmod>2027-01-01</lastmod><priority>1.0</priority></url>
-<url><loc>https://miuiforum.tr/konular/</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+<url><loc>https://miuiforum.tr/</loc><lastmod>2027-01-02</lastmod><priority>1.0</priority></url>
+<url><loc>https://miuiforum.tr/konular/</loc><lastmod>2027-01-02</lastmod><priority>0.8</priority></url>
 <url><loc>https://miuiforum.tr/forum/duyurular/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/haberler/</loc><lastmod>2026-12-27</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/rehberler/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
@@ -57,7 +57,7 @@
 <url><loc>https://miuiforum.tr/forum/xiaomi-pad/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/redmi-sayi/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/fmkos-prime/</loc><lastmod>2026-12-17</lastmod><priority>0.7</priority></url>
-<url><loc>https://miuiforum.tr/forum/tamir/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
+<url><loc>https://miuiforum.tr/forum/tamir/</loc><lastmod>2027-01-02</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/diger-ozel/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/china-dev/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
 <url><loc>https://miuiforum.tr/forum/xiaomi-5/</loc><lastmod>2027-01-01</lastmod><priority>0.7</priority></url>
@@ -339,6 +339,7 @@
 <url><loc>https://miuiforum.tr/konu/245-xiaomi-hesabi-ve-xiaomi-cloud-guvenligi-iki-adimli-dogrulama-cihazi-bu/</loc><lastmod>2027-01-01</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/246-xiaomi-hoparlor-ve-mikrofon-sorunlari-cizirti-dusuk-ses-karsi-taraf-se/</loc><lastmod>2027-01-01</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/konu/247-xiaomi-sarj-olmuyor-veya-kablo-oynayinca-kesiliyor-sarj-girisi-temizli/</loc><lastmod>2027-01-01</lastmod><priority>0.6</priority></url>
+<url><loc>https://miuiforum.tr/konu/248-xiaomi-dokunmatik-ekran-hayalet-dokunma-yapiyor-veya-tepki-vermiyor-ne/</loc><lastmod>2027-01-02</lastmod><priority>0.6</priority></url>
 <url><loc>https://miuiforum.tr/hakkinda/</loc><lastmod>2027-01-01</lastmod><priority>0.3</priority></url>
 <url><loc>https://miuiforum.tr/kurallar/</loc><lastmod>2027-01-01</lastmod><priority>0.3</priority></url>
 <url><loc>https://miuiforum.tr/gizlilik/</loc><lastmod>2027-01-01</lastmod><priority>0.3</priority></url>
