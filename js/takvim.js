@@ -5,9 +5,24 @@ const HICRI = (() => {
   try { return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric', day: 'numeric' }); } catch { return null; }
 })();
 
+// Diyanet düzeltmeleri: Ümmü'l-Kura bir Hicri ayı Diyanet'ten farklı başlatırsa buraya yazılır.
+// bas/son: o Hicri ayın Diyanet'e göre ilk ve son günü (YYYY-AA-GG). gun: +1 = Diyanet ayı bir gün
+// erken başlatıyor (hesap bir gün ileriden yapılır), -1 = bir gün geç başlatıyor.
+// Farklı başlayan her ay ayrı satır ister; yoksa sınırda bir gün iki kez sayılır.
+// Sonucu görmek için: node tools/dini_gunler.mjs <yıl>
+// Her yıl Ocak'ta o yılın Diyanet dini günleriyle karşılaştırılır. Örnek:
+// { bas: '2028-01-27', son: '2028-02-25', gun: 1 }
+export const DIYANET_DUZELTME = [];
+
+const yerel = (s) => { const [y, a, g] = s.split('-').map(Number); return new Date(y, a - 1, g); };
+const DUZELTME = DIYANET_DUZELTME.map((k) => ({ bas: yerel(k.bas), son: yerel(k.son), gun: k.gun }));
+
 function hicri(d) {
   if (!HICRI) return null;
-  const p = Object.fromEntries(HICRI.formatToParts(d).map((x) => [x.type, x.value]));
+  const gun = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const k = DUZELTME.find((x) => gun >= x.bas && gun <= x.son);
+  const hesap = k ? new Date(gun.getFullYear(), gun.getMonth(), gun.getDate() + k.gun, 12) : d;
+  const p = Object.fromEntries(HICRI.formatToParts(hesap).map((x) => [x.type, x.value]));
   return { ay: Number(p.month), gun: Number(p.day) };
 }
 
